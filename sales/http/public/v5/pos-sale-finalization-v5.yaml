@@ -1,0 +1,157 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Sales public finalization API with optional streamed result",
+    "version": "5.0.0",
+    "description": "Opt-in delivery of a minimal authorized sale result in the response to the same original online-sale POST. Published JSON submission and replay are unchanged.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative TLS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Sales",
+      "description": "Owner-specific contractual operations."
+    }
+  ],
+  "paths": {
+    "/sales/finalizations": {
+      "post": {
+        "tags": [
+          "Sales"
+        ],
+        "operationId": "finalizeOnlineSale",
+        "summary": "finalizeOnlineSale",
+        "description": "The existing POST and finalizeOnlineSale operation retain the published v4 JSON body contract, canonicalization, current session, exact allowed Origin, session-bound CSRF and Idempotency-Key. Gateway preserves the original validated UTF-8 body and does not rewrite it for delivery. The existing application/json response, legacy and versioned intentions, status, headers, exact replay bytes and recovery operations are unchanged. The published v4 checks for operating date from Sales receipt time, the authoritative IANA zone and its version, the exact Finance cash shift, resource concealment and pre-acceptance rejection remain mandatory.\n\nSelect application/json-seq only when the client sends exactly one Accept header with the exact value application/json-seq after trimming outer HTTP whitespace. Media parameters, media ranges, lists and wildcards never opt in. An absent Accept or a value accepting application/json retains the published JSON path. Opt-in still sends application/json and requires the versioned intention with expected_branch_time_zone_version. An opt-in request containing a legacy intention returns 400 sales_online_invalid_request, with no submission through the JSON path. The content negotiation is not part of the business intention or its idempotency fingerprint.\n\nBefore sending 202 or any sequence record, Sales must durably accept the intent or verify an existing authorized exact replay. The 202 retains Location bound to the same operation, Idempotency-Replayed and Cache-Control: no-store. The first sequence record is accepted and contains the exact published durable 202 receipt. A replay keeps the original receipt. For the opt-in sequence, Gateway must validate the complete accepted frame against the original authorized POST before emitting public 202 headers or the accepted record and before sending a reveal challenge. The receipt organization_id must equal the original intention context.organization_id, and its operation_id and sale_id must equal those of that intention. Require exactly one Location with the exact relative value /api/v1/sales/finalizations/{operation_id} formed from the original intention operation_id. On a missing or mismatched binding, abort delivery using the published pre-202 failure semantics without forwarding the receipt or its Location, or issuing a reveal challenge. Durable acceptance remains recoverable with current authority. The acceptance alone does not confirm stock, payment or a commercial number.\n\nThe response contains one or two UTF-8 JSON text sequence records in RFC 7464 framing, each with a complete JSON object preceded by RS (0x1E) and followed by LF (0x0A). Reject malformed records or framing, unknown or duplicate object members, sequence gaps, duplicate or trailing records and compressed responses. No per-record information is inferred from transport chunks. The accepted frame is followed at most by an authorized result or a generic pending or unavailable outcome. Neither the internal ready indication, challenge, authority response, nonce, credentials nor stock, cash or other owner detail is exposed through this surface.\n\nReturn a result only after Sales confirms the terminal state in its owned durable store and the operator has current sales.read authority for the exact sale, tenant, branch and POS. The result operation, sale and process must match the accepted receipt, and the version must not regress. A completed result carries the confirmed display number. A rejected or requires_attention result carries no number. Gateway must validate the result frame and clean end of the private HTTP entity and check the remaining reveal budget and effective authentication expiry before writing the public result. The client treats a result as valid only after its complete frame and clean end of the public HTTP entity, independently of TCP connection reuse.\n\nKeep delivery bounded to at most 8000 ms measured monotonically from the start of each owner request, and cap it at effective credential and operation limits. Before 202, the published HTTP error semantics apply. After 202, a missing, malformed, truncated, denied, expired or unavailable result leaves the durable acceptance and stock, cash and completion workflow intact. Keep the original reference for recovery with current authorization. Do not poll, fall back to a GET or resubmit the POST automatically. An explicit exact resubmission retains the original idempotency key and all original intention fields.",
+        "parameters": [
+          {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/parameters/0"
+          },
+          {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/parameters/1"
+          },
+          {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/parameters/2"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Published JSON receipt or its opt-in sequence with an optional authorized terminal result.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/202/headers/Cache-Control"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/202/headers/Idempotency-Replayed"
+              },
+              "Location": {
+                "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/202/headers/Location"
+              },
+              "Vary": {
+                "description": "Required for the opt-in JSON sequence and set to Accept.",
+                "schema": {
+                  "const": "Accept"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v3/sales-types-v3.schema.json#/$defs/HttpAccepted"
+                },
+                "x-producer-schema": {
+                  "$ref": "../../shared/v3/sales-types-v3.schema.json#/$defs/Accepted"
+                }
+              },
+              "application/json-seq": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "x-record-schema": {
+                  "$ref": "../../shared/v5/sales-finalization-stream-v5.schema.json#/$defs/PublicResponseRecord"
+                },
+                "x-ordered-records-schema": {
+                  "$ref": "../../shared/v5/sales-finalization-stream-v5.schema.json#/$defs/PublicResponseSequence"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/400"
+          },
+          "401": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/401"
+          },
+          "403": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/403"
+          },
+          "404": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/404"
+          },
+          "406": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/406"
+          },
+          "409": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/409"
+          },
+          "413": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/413"
+          },
+          "415": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/415"
+          },
+          "422": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/422"
+          },
+          "429": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/429"
+          },
+          "500": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/500"
+          },
+          "503": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/503"
+          },
+          "504": {
+            "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/responses/504"
+          }
+        },
+        "x-permission": "sales.finalize",
+        "x-canonicalization": "sales-request-v1",
+        "requestBody": {
+          "$ref": "../v4/pos-sale-finalization-v4.yaml#/paths/~1sales~1finalizations/post/requestBody"
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-oc_session",
+        "description": "Current session, approved proven device, selected tenant and MFA."
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-error-catalog": "../../../../common/errors/v11/error-catalog-v11.json",
+  "security": [
+    {
+      "session": []
+    }
+  ]
+}

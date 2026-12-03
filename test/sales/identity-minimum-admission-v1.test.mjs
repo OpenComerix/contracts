@@ -13,6 +13,7 @@ import {
   admittedIds, expectedIdentityMinimumRegistry, sourceCommit, verifyIdentityMinimumAdmission,
 } from '../../scripts/sales/identity-minimum-admission-v1.mjs';
 import { nativeCommand, prepareCommand } from '../../scripts/sales/identity-minimum-source-v1.mjs';
+import { beforeIdentityDeliverySource } from '../../scripts/sales/identity-minimum-history-v1.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = createGitReader()(root, sourceCommit);
@@ -24,12 +25,14 @@ const appendSpace = bytes => Buffer.concat([bytes, Buffer.from(' ')]);
 test('the eight selected descriptors and derived indexes bind the immutable source', () => {
   const before = JSON.parse(source(registryPath));
   const registry = expectedIdentityMinimumRegistry(source);
-  assert.deepEqual(JSON.parse(current(registryPath)), registry);
+  assert.deepEqual(JSON.parse(beforeIdentityDeliverySource(registryPath, current(registryPath))), registry);
   assert.deepEqual(registry.contracts.slice(0, before.contracts.length), before.contracts);
   assert.deepEqual(registry.contracts.slice(before.contracts.length).map(row => row.id), admittedIds);
   assert.deepEqual(registry.planned, before.planned.filter(row => !admittedIds.includes(row.id)));
-  for (const domain of ['identity', 'sales'])
-    assert.deepEqual(JSON.parse(current(domain + '/index.json')), domainIndex(registry, domain));
+  for (const domain of ['identity', 'sales']) {
+    const path = domain + '/index.json';
+    assert.deepEqual(JSON.parse(beforeIdentityDeliverySource(path, current(path))), domainIndex(registry, domain));
+  }
 
   for (const id of ['sales.finalization-entry.http.v5', 'identity.workload-token-reuse.schema.v5']) {
     const descriptor = registry.contracts.find(row => row.id === id);

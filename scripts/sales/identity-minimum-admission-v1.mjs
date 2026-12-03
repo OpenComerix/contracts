@@ -7,6 +7,7 @@ import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { operationPointers, parseSource, resolveSelection } from '../../tools/architecture/graph.mjs';
 import { verifyJointDelivery } from '../../tools/architecture/joint-delivery.mjs';
 import { planned } from './identity-minimum-source-v1.mjs';
+import { beforeIdentityDeliverySource } from './identity-minimum-history-v1.mjs';
 
 export const sourceCommit = 'fd7667ad872422eb84a6c1bf8e4e5de6fa2dd30f';
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -144,7 +145,7 @@ export function verifyIdentityMinimumAdmission({ directory = root, finalRevision
     Buffer.from(readCurrent(file).toString('latin1').replaceAll('\r\n', '\n'), 'latin1'));
   return verifyJointDelivery({
     root: directory, sourceCommit, admittedIds, finalRevision, readCurrent: localReader,
-    semanticPaths: [...files], registrySha256,
+    semanticPaths: [...files], registrySha256, projectMetadata: beforeIdentityDeliverySource,
   });
 }
 

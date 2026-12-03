@@ -368,7 +368,7 @@ const toolingPaths = Object.freeze([
   'scripts/observability/pwa-telemetry-admission-v1.mjs',
   'scripts/observability/pwa-telemetry-history-v1.mjs',
 ]);
-const toolingReferenceSha256 = '71348f79b5d5284833dd4a6847fcb290cf1ad9d2ec97da90170b500699d2add7';
+const toolingReferenceSha256 = '3cdd5ca1e5f952dff04411562f2d5b2d4b1a676aa080f16adf270f9a16c3b007';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';

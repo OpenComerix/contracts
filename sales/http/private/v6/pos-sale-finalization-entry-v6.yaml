@@ -1,0 +1,198 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Sales private finalization with entry authority and optional result delivery",
+    "version": "6.0.0",
+    "description": "Private Gateway-to-Sales finalization with the existing JSON representation or a bounded duplex exchange for authorized result delivery.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative TLS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Sales",
+      "description": "Owner-specific contractual operations."
+    }
+  ],
+  "paths": {
+    "/sales/finalizations/with-entry-authority": {
+      "post": {
+        "tags": [
+          "Sales"
+        ],
+        "operationId": "finalizeOnlineSaleWithEntryAuthority",
+        "summary": "Submit the online sale intent with combined delegation and entry authority",
+        "description": "The published v5 private JSON request, new acceptance, exact replay and 202 result are unchanged. Retain the gateway-bff.sales workload, exactly one X-OpenComerix-Sales-Entry-Envelope, the validated Gateway X-OC-Client-Signal and the original Idempotency-Key. Reject a raw origin session or additional delegation header. Sales forwards the opaque envelope only to Identity and reconstructs finalizeOnlineSale on the original public POST path using the exact JSON intention, idempotency key and original Gateway signal. Preserve authority before replay or preparation and all published v5 checks, including Sales ingress time for operating date, a fresh temporal decision before commit, the authoritative IANA zone and version, exact Finance cash shift, and 409 sales_state_conflict or sales_version_conflict with no new effects where applicable.\n\nThe duplex mode uses one direct, private HTTPS HTTP/1.1 POST with both Content-Type and Accept set exactly to application/json-seq, one occurrence each. Do not compress the request or response. Use chunked transfer for the duplex request, with no Content-Length. No mixed media-type request enters the JSON path or triggers a fallback. The request carries exactly one X-OpenComerix-Original-Body-Bytes only in duplex mode. Its canonical decimal value counts the exact original UTF-8 body bytes, excluding the framing RS (0x1E) and LF (0x0A). Read and verify RS, those exact bytes and the ending LF before beginning authority, preparation or replay. The first record is the original validated v5 JSON intention, with no wrapper or re-serialization. Apply the published size limit to its payload.\n\nA verified replay or durable acceptance produces 202 with the existing Location, Idempotency-Replayed and no-store headers and the accepted frame containing the exact published receipt. For the opt-in sequence, Gateway must validate the complete accepted frame against the original authorized POST before emitting public 202 headers or the accepted record and before sending a reveal challenge. The receipt organization_id must equal the original intention context.organization_id, and its operation_id and sale_id must equal those of that intention. Require exactly one Location with the exact relative value /api/v1/sales/finalizations/{operation_id} formed from the original intention operation_id. On a missing or mismatched binding, abort delivery using the published pre-202 failure semantics without forwarding the receipt or its Location, or issuing a reveal challenge. Durable acceptance remains recoverable with current authority. No subsequent delivery failure changes the recorded acceptance or its effects. Wait outside SQL transactions and locks. An outbox notice can wake Sales but cannot provide public data or prove completion. Read the terminal state from committed Sales PostgreSQL data scoped to the authorized operation. Only after confirming that state may Sales send ready with the same operation_id. Ready carries neither authorization nor result and is confined to this private channel.\n\nOnly after verifying the accepted frame and Location against the original intention and receiving ready with that original operation_id may Gateway send one final control record reveal, with the same operation_id and a fresh unpredictable 32-byte base64url challenge, then finish the request body immediately. Encode this JSON control as RS, one JSON object with no raw LF or CR within the payload, and LF. Its payload is bounded to 1024 bytes. Sales verifies matching IDs, the challenge, complete framing and a clean end of the request HTTP entity with no extra record or bytes before calling Identity reveal. A request ending after the intention can leave a receipt but cannot yield a result. In neither direction is a clean end of the HTTP entity a demand to close the TCP connection.\n\nFor duplex new acceptance, keep the second Identity authorization point at checkSalesContinuationAuthority on POST /api/v1/internal/identity/sales-continuation-authorities. In its acceptance phase obtain the fresh temporal decision before writing any new acceptance. Keep the same bounded Identity exchange for reveal. Once the terminal state, Gateway challenge and request end have been verified, send reveal on that exchange. Identity freshly authorizes sales.read for this exact operation and scope before Sales projects or sends any terminal data. A sales.finalize decision, ready, the earlier receipt or a cached snapshot cannot authorize disclosure. A replay with a verified receipt may end without reveal. Failure or revocation closes delivery without data, alternate route, hidden Identity request or automatic retry.\n\nSales checks challenge, operation binding, monotonic reveal deadline and effective credential expiry after waits and before selecting the terminal projection and before writing its result frame. It sends the exact operation_id and challenge with the Identity reveal budget valid_for_ms and finishes the response HTTP entity immediately. The forwarded budget must not exceed the fresh reveal decision. Gateway starts its monotonic reveal timer before sending its challenge and requires matching operation_id, challenge, receipt-bound sale and process, non-regressing version, a complete result frame and clean end of the response entity with no extra records or bytes. Gateway must recheck the bound permission, effective authentication expiry and its remaining reveal budget before writing the public result. Do not infer elapsed time or validity from remote wall clocks.\n\nEach fresh authority phase has at most 2000 ms measured monotonically from before sending it, including credentials, waits, network and validation. Gateway measures reveal from before writing the challenge through validation of the terminal frame, response end and public egress. Limit the entire exchange locally to at most 8000 ms from request start, capped by effective deadlines and credential expiry. Abort operations on close, malformed input, binding mismatch, extra or missing frames, gaps, deadlines or unavailable dependencies. Frame and byte limits bound parsing, and waits hold no SQL locks. Pre-202 failures use the published HTTP problems. Once 202 is sent, failure leaves the accepted sale durable, and its original reference can be recovered with current authority without an automatic GET or POST retry.",
+        "parameters": [
+          {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/parameters/0"
+          },
+          {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/parameters/1"
+          },
+          {
+            "name": "X-OpenComerix-Original-Body-Bytes",
+            "in": "header",
+            "description": "Exactly one occurrence is required in duplex mode and forbidden in JSON mode. Gateway supplies the canonical base-10 integer count of original UTF-8 JSON bytes, excluding sequence framing. Sales validates its value and the exact record boundary before processing the intention.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1048576
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v4/sales-finalize-types-v4.schema.json#/$defs/FinalizeWithBranchZoneVersion"
+              }
+            },
+            "application/json-seq": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              },
+              "x-record-schema": {
+                "$ref": "../../shared/v5/sales-finalization-stream-v5.schema.json#/$defs/PrivateRequestRecord"
+              },
+              "x-ordered-records-schema": {
+                "$ref": "../../shared/v5/sales-finalization-stream-v5.schema.json#/$defs/PrivateRequestSequence"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Published JSON receipt or an opt-in private sequence containing acceptance, optional readiness and an optional authorized result.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations/post/responses/202/headers/Cache-Control"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations/post/responses/202/headers/Idempotency-Replayed"
+              },
+              "Location": {
+                "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations/post/responses/202/headers/Location"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v3/sales-types-v3.schema.json#/$defs/HttpAccepted"
+                },
+                "x-producer-schema": {
+                  "$ref": "../../shared/v3/sales-types-v3.schema.json#/$defs/Accepted"
+                }
+              },
+              "application/json-seq": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "x-record-schema": {
+                  "$ref": "../../shared/v5/sales-finalization-stream-v5.schema.json#/$defs/PrivateResponseRecord"
+                },
+                "x-ordered-records-schema": {
+                  "$ref": "../../shared/v5/sales-finalization-stream-v5.schema.json#/$defs/PrivateResponseSequence"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/400"
+          },
+          "401": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/401"
+          },
+          "403": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/403"
+          },
+          "404": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/404"
+          },
+          "406": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/406"
+          },
+          "409": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/409"
+          },
+          "413": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/413"
+          },
+          "415": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/415"
+          },
+          "422": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/422"
+          },
+          "429": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/429"
+          },
+          "500": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/500"
+          },
+          "503": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/503"
+          },
+          "504": {
+            "$ref": "../v5/pos-sale-finalization-entry-v5.yaml#/paths/~1sales~1finalizations~1with-entry-authority/post/responses/504"
+          }
+        },
+        "x-permission": "sales.finalize",
+        "x-canonicalization": "sales-request-v1",
+        "x-caller": "gateway-bff",
+        "x-audience": "sales-pos.user-api",
+        "x-workload-profile": "gateway-bff.sales",
+        "x-reveal-authority": {
+          "operationId": "checkSalesContinuationAuthority",
+          "method": "POST",
+          "path": "/api/v1/internal/identity/sales-continuation-authorities",
+          "x-reveal-challenge-schema": {
+            "$ref": "../../../../identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json#/$defs/RevealChallenge"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Fixed caller/audience, <=300s, issuer/kid/type/time verified; no authority from signature alone."
+      },
+      "gatewaySessionEnvelope": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-OpenComerix-Sales-Entry-Envelope",
+        "description": "Single use, opaque Gateway envelope addressed to Identity. Format and size follow the Identity GatewaySessionEnvelope schema. Sales only forwards it; a workload credential does not replace the envelope.",
+        "x-envelope-schema": {
+          "$ref": "../../../../identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json#/$defs/GatewaySessionEnvelope"
+        }
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-error-catalog": "../../../../common/errors/v11/error-catalog-v11.json",
+  "security": [
+    {
+      "workload": [],
+      "gatewaySessionEnvelope": []
+    }
+  ]
+}

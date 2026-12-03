@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v6/identity-workload-token-reuse-policy-v6.schema.json",
+  "title": "H1A v6 bounded private workload credential reuse policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "policy_version",
+    "status",
+    "owner",
+    "runtime_demonstrated",
+    "production_enabled",
+    "contract",
+    "supersedes",
+    "profiles",
+    "storage",
+    "lifetime",
+    "acquisition",
+    "authorization",
+    "retirement",
+    "errors",
+    "activation",
+    "sales_authority",
+    "sale_preparation",
+    "online_sale_workload_reuse"
+  ],
+  "properties": {
+    "status": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/status"
+    },
+    "owner": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/owner"
+    },
+    "runtime_demonstrated": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/runtime_demonstrated"
+    },
+    "production_enabled": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/production_enabled"
+    },
+    "profiles": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/profiles"
+    },
+    "storage": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/storage"
+    },
+    "lifetime": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/lifetime"
+    },
+    "acquisition": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/acquisition"
+    },
+    "authorization": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/authorization"
+    },
+    "retirement": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/retirement"
+    },
+    "errors": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/errors"
+    },
+    "activation": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/activation"
+    },
+    "sales_authority": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/sales_authority"
+    },
+    "sale_preparation": {
+      "$ref": "../v5/identity-workload-token-reuse-policy-v5.schema.json#/properties/sale_preparation"
+    },
+    "policy_version": {
+      "const": 6
+    },
+    "contract": {
+      "const": "identity/http/private/v6/identity-internal-auth-v6.yaml"
+    },
+    "supersedes": {
+      "const": "identity/http/private/v5/identity-internal-auth-v5.yaml"
+    },
+    "online_sale_workload_reuse": {
+      "description": "Only these profile and operation combinations qualify. Gateway origin proof authenticates the entry envelope. Sales HTTP entry and continuation require the exact versioned finalizeOnlineSale intention. Each evaluation of human authority remains fresh, with independent sales.read before disclosure. The reuse policy grants only technical authentication.",
+      "const": {
+        "scope": "technical_authentication_only_for_online_sale",
+        "gateway_issuance_exception": "only_the_listed_profile_and_operation_bindings",
+        "profiles": [
+          {
+            "client_id": "gateway-bff.sales-entry",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.sales-entry",
+            "credential_use": "entry_envelope_origin",
+            "operation_id": "createSalesEntryAuthorization",
+            "method": "POST",
+            "path": "/api/v1/internal/identity/sales-entry-authorizations",
+            "intention_operation_id": "finalizeOnlineSale"
+          },
+          {
+            "client_id": "gateway-bff.sales",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.user-api",
+            "credential_use": "http_workload",
+            "operation_id": "finalizeOnlineSaleWithEntryAuthority",
+            "method": "POST",
+            "path": "/api/v1/sales/finalizations/with-entry-authority",
+            "intention_operation_id": "finalizeOnlineSale"
+          },
+          {
+            "client_id": "finance.sales-process-authority",
+            "caller": "finance",
+            "audience": "sales-pos.process-authority",
+            "credential_use": "http_workload",
+            "operation_id": "authorizeSaleProcessStep",
+            "method": "POST",
+            "path": "/api/v1/internal/sales/process-step-authorizations",
+            "step": "finance.record-sale-cash.v1"
+          },
+          {
+            "client_id": "sales-pos.finance-results",
+            "caller": "sales-pos",
+            "audience": "finance.process-results",
+            "credential_use": "http_workload",
+            "operation_id": "getSaleCashResult",
+            "method": "GET",
+            "path": "/api/v1/internal/finance/sale-cash-results/{operation_id}"
+          },
+          {
+            "client_id": "sales-pos.sales-authority",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.sales-authority",
+            "credential_use": "http_workload",
+            "operation_id": "createSalesEntryAuthorization",
+            "method": "POST",
+            "path": "/api/v1/internal/identity/sales-entry-authorizations",
+            "intention_operation_id": "finalizeOnlineSale",
+            "required_intention_field": "expected_branch_time_zone_version"
+          },
+          {
+            "client_id": "sales-pos.sales-authority",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.sales-authority",
+            "credential_use": "http_workload",
+            "operation_id": "checkSalesContinuationAuthority",
+            "method": "POST",
+            "path": "/api/v1/internal/identity/sales-continuation-authorities",
+            "intention_operation_id": "finalizeOnlineSale",
+            "required_intention_field": "expected_branch_time_zone_version"
+          }
+        ]
+      }
+    }
+  }
+}

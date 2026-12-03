@@ -142,7 +142,7 @@ test('historical consumers see their exact prior metadata only for the declared 
   const drift = Buffer.concat([bytes(workflow), Buffer.from(' ')]);
   assert.strictEqual(checkoutContextHistoricalFile(workflow, drift), drift);
   assert.throws(() => includeCheckoutContextPaths(new Set(), live, file => file === workflow ? drift : bytes(file)),
-    /(?:IDENTITY_MINIMUM|CHECKOUT_CONTEXT)_METADATA/);
+    /(?:IDENTITY_DELIVERY|IDENTITY_MINIMUM|CHECKOUT_CONTEXT)_METADATA/);
   actual.contracts[0].purpose += ' unreviewed change';
   const changed = Buffer.from(JSON.stringify(actual, null, 2) + '\n');
   assert.strictEqual(checkoutContextHistoricalFile(registry, changed), changed);

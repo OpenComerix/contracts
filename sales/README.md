@@ -1,5 +1,9 @@
 # Sales — mapa y diseño F1-10A
 
+## Entrega incremental de la finalización
+
+La [variante pública v5](http/public/v5/pos-sale-finalization-v5.yaml) entrega el recibo durable y, si sigue autorizada la lectura, el número. La [ruta privada v6](http/private/v6/pos-sale-finalization-entry-v6.yaml) liga el desafío de Gateway con la decisión vigente de Identity antes de entregar. [Gate local](../scripts/sales/identity-delivery-source-v1.mjs). Fuente candidata pendiente de admisión y CI completa.
+
 
 ## Entrada combinada de venta
 

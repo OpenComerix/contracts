@@ -6,6 +6,26 @@ import { createGitReader } from '../../tools/architecture/git-source.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const base = createGitReader()(root, '168cac71e15846e0b54d0600de4a6cc25ca130e5');
 const registryPath = 'registry/contracts.json';
+const deliveryBase = createGitReader()(root, '18d1117372acc0ccef9999151fdd6f122f2f0859');
+const deliveryScope = 'F1-VENTA-IDENTITY-ENTREGA';
+const deliveryMetadata = new Map([
+  ['registry/contracts.json', 'b595b48ac108d77819e4baba58df5469a5420778e9d5fb66f53156fd78e9b730'],
+  ['identity/index.json', '84131f6ecf0d41d11d73a6fdaa4d5f3054950151511c25d7b0f93dc41993d8ff'],
+  ['sales/index.json', 'c9868a2efb2cb1b1c7e80afb964068960a7c5e35c2d5584e5d46881781b81c31'],
+  ['identity/README.md', '5042f9dde7b5290fc4b515205841ba5863375391e5e47bdee3257a21a64c4e10'],
+  ['sales/README.md', '2889419dc9adf17322ab0098bd75b8241e98024432d77668488665fdb4d3db71'],
+  ['.github/workflows/ci.yml', 'dde4fb9eafc0ede92fd57d8c74e47d51583d88cd62d4cd47d8e46ca9981ef78f'],
+]);
+const deliveryTooling = [
+  'scripts/sales/identity-delivery-source-v1.mjs',
+  'scripts/sales/validate-identity-delivery-v1.sh',
+  'test/sales/identity-delivery-source-v1.test.mjs',
+  'scripts/identity/sales-continuation-authority-v1.mjs',
+  'test/identity/sales-continuation-authority-v1.test.mjs',
+  'scripts/sales/finalization-stream-v1.mjs',
+  'test/sales/finalization-stream-v1.test.mjs',
+  'test/identity/internal-auth-v6.test.mjs',
+];
 const scope = 'F1-VENTA-IDENTITY-MINIMO';
 const sourceCommit = 'fd7667ad872422eb84a6c1bf8e4e5de6fa2dd30f';
 const sourceMetadata = new Map([
@@ -43,21 +63,43 @@ const digest = bytes => createHash('sha256')
 
 // Historical gates get the exact input from the previous admitted checkout.
 // Any other value, including a mutation of today's metadata, remains visible.
+export function beforeIdentityDeliverySource(file, bytes) {
+  if (!deliveryMetadata.has(file) || digest(bytes) !== deliveryMetadata.get(file)) return bytes;
+  return deliveryBase(file);
+}
+
 export function beforeIdentityMinimumSource(file, bytes) {
+  bytes = beforeIdentityDeliverySource(file, bytes);
   if (!sourceMetadata.has(file)) return bytes;
   const hash = digest(bytes);
   return hash === sourceMetadata.get(file) || hash === admissionMetadata.get(file) ? base(file) : bytes;
 }
 
-export function includeIdentityMinimumSourcePaths(allowed, registry, read) {
-  const current = JSON.parse(registry);
+function includeIdentityDeliverySourcePaths(allowed, registry, current, read) {
+  const intentions = current.planned.filter(row => row.materializeIn === deliveryScope);
+  if (!intentions.length) return;
+  for (const [file, hash] of deliveryMetadata) {
+    assert.equal(digest(file === registryPath ? registry : read(file)), hash, 'IDENTITY_DELIVERY_METADATA:' + file);
+  }
+  for (const file of [...intentions.map(row => row.path), ...deliveryTooling]) {
+    assert(read(file).length > 0, 'IDENTITY_DELIVERY_MISSING:' + file);
+    allowed.add(file);
+  }
+}
+
+export function includeIdentityMinimumSourcePaths(allowed, registry, readCurrent) {
+  const live = JSON.parse(registry);
+  includeIdentityDeliverySourcePaths(allowed, registry, live, readCurrent);
+  const projected = beforeIdentityDeliverySource(registryPath, registry);
+  const read = file => beforeIdentityDeliverySource(file, readCurrent(file));
+  const current = projected === registry ? live : JSON.parse(projected);
   const intentions = current.planned.filter(row => row.materializeIn === scope);
   const admissions = current.contracts.filter(row => row.commit === sourceCommit);
   if (!intentions.length && !admissions.length) return;
   assert(!intentions.length || !admissions.length, 'IDENTITY_MINIMUM_MIXED_ADMISSION');
   const metadata = admissions.length ? admissionMetadata : sourceMetadata;
   for (const [file, hash] of metadata) {
-    assert.equal(digest(file === registryPath ? registry : read(file)), hash, 'IDENTITY_MINIMUM_METADATA:' + file);
+    assert.equal(digest(file === registryPath ? projected : read(file)), hash, 'IDENTITY_MINIMUM_METADATA:' + file);
   }
   const paths = [...intentions, ...admissions].map(row => row.path);
   const validators = admissions.length ? [...tooling, ...admissionTooling] : tooling;

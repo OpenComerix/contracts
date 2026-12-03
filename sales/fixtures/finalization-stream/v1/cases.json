@@ -1,0 +1,116 @@
+{
+  "canonicalFinalize": "../../validation/v2/canonical-finalizeonlinesale.json",
+  "acceptedReceipt": "../../validation/v2/accepted.json",
+  "expectedBranchTimeZoneVersion": 91,
+  "commercialNumber": "SALE-00000001",
+  "challenge": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "otherChallenge": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE",
+  "otherOperation": "019a1ad0-0000-7000-8000-000000000099",
+  "cases": [
+    {"label": "request-intention", "schema": "PrivateRequestRecord", "records": ["intention"], "valid": true},
+    {"label": "request-reveal", "schema": "PrivateRequestRecord", "records": ["reveal"], "valid": true},
+    {"label": "request-legacy-intention", "schema": "PrivateRequestRecord", "records": ["legacy"], "valid": false},
+    {"label": "request-unpadded-canonical-challenge", "schema": "PrivateRequestRecord", "records": ["badReveal"], "valid": false},
+    {"label": "request-local-time-field", "schema": "PrivateRequestRecord", "records": ["timeReveal"], "valid": false},
+    {"label": "private-result", "schema": "PrivateResponseRecord", "records": ["privateResult"], "valid": true},
+    {"label": "private-ready", "schema": "PrivateResponseRecord", "records": ["ready"], "valid": true},
+    {"label": "private-ready-no-number", "schema": "PrivateResponseRecord", "records": ["numberedReady"], "valid": false},
+    {"label": "private-result-no-delegate", "schema": "PrivateResponseRecord", "records": ["delegatedResult"], "valid": false},
+    {"label": "private-result-budget-too-long", "schema": "PrivateResponseRecord", "records": ["longResult"], "valid": false},
+    {"label": "private-result-expired-budget", "schema": "PrivateResponseRecord", "records": ["expiredResult"], "valid": false},
+    {"label": "public-accepted", "schema": "PublicResponseRecord", "records": ["accepted"], "valid": true},
+    {"label": "public-completed-projection", "schema": "PublicResponseRecord", "records": ["publicResult"], "valid": true},
+    {"label": "public-rejected-projection", "schema": "PublicResponseRecord", "records": ["rejectedResult"], "valid": true},
+    {"label": "public-attention-projection", "schema": "PublicResponseRecord", "records": ["attentionResult"], "valid": true},
+    {"label": "public-pending-delivery", "schema": "PublicResponseRecord", "records": ["pending"], "valid": true},
+    {"label": "public-no-private-ready", "schema": "PublicResponseRecord", "records": ["ready"], "valid": false},
+    {"label": "public-no-private-result", "schema": "PublicResponseRecord", "records": ["privateResult"], "valid": false},
+    {"label": "public-receipt-no-origin-credential", "schema": "PublicResponseRecord", "records": ["leakedAccepted"], "valid": false},
+    {"label": "public-completed-requires-number", "schema": "PublicResponseRecord", "records": ["numberlessResult"], "valid": false},
+    {"label": "public-rejected-forbids-number", "schema": "PublicResponseRecord", "records": ["numberedRejection"], "valid": false},
+    {"label": "public-result-no-cash-detail", "schema": "PublicResponseRecord", "records": ["cashResult"], "valid": false},
+    {"label": "public-unavailable-no-data", "schema": "PublicResponseRecord", "records": ["leakedUnavailable"], "valid": false},
+    {"label": "request-intention-only", "schema": "PrivateRequestSequence", "records": ["intention"], "valid": true},
+    {"label": "request-clean-reveal", "schema": "PrivateRequestSequence", "records": ["intention", "reveal"], "valid": true},
+    {"label": "request-reveal-before-intention", "schema": "PrivateRequestSequence", "records": ["reveal", "intention"], "valid": false},
+    {"label": "request-no-extra-after-reveal", "schema": "PrivateRequestSequence", "records": ["intention", "reveal", "reveal"], "valid": false},
+    {"label": "private-accepted-only", "schema": "PrivateResponseSequence", "records": ["accepted"], "valid": true},
+    {"label": "private-ready-without-result", "schema": "PrivateResponseSequence", "records": ["accepted", "ready"], "valid": true},
+    {"label": "private-reveal-result", "schema": "PrivateResponseSequence", "records": ["accepted", "ready", "privateResult"], "valid": true},
+    {"label": "private-result-requires-ready", "schema": "PrivateResponseSequence", "records": ["accepted", "privateResult"], "valid": false},
+    {"label": "private-no-extra-after-result", "schema": "PrivateResponseSequence", "records": ["accepted", "ready", "privateResult", "ready"], "valid": false},
+    {"label": "public-accepted-only", "schema": "PublicResponseSequence", "records": ["accepted"], "valid": true},
+    {"label": "public-authorized-result", "schema": "PublicResponseSequence", "records": ["accepted", "publicResult"], "valid": true},
+    {"label": "public-generic-unavailable", "schema": "PublicResponseSequence", "records": ["accepted", "unavailable"], "valid": true},
+    {"label": "public-no-result-before-acceptance", "schema": "PublicResponseSequence", "records": ["publicResult"], "valid": false},
+    {"label": "public-only-one-terminal-frame", "schema": "PublicResponseSequence", "records": ["accepted", "pending", "publicResult"], "valid": false},
+    {"label": "public-no-empty-sequence", "schema": "PublicResponseSequence", "records": [], "valid": false}
+  ],
+  "deliveryCases": [
+    {"label": "bound-fresh-clean-delivery", "valid": true},
+    {"label": "closed-intention-without-reveal", "change": {"reveal": null}, "valid": false},
+    {"label": "extra-private-request-record", "change": {"requestEnd": "extra"}, "valid": false},
+    {"label": "private-response-truncated-after-result", "change": {"privateEnd": "truncated"}, "valid": false},
+    {"label": "extra-private-response-record", "change": {"privateEnd": "extra"}, "valid": false},
+    {"label": "public-response-truncated-after-result", "change": {"publicEnd": "truncated"}, "valid": false},
+    {"label": "extra-public-response-record", "change": {"publicEnd": "extra"}, "valid": false},
+    {"label": "no-result-after-revocation", "change": {"currentReadAuthority": false}, "valid": false},
+    {"label": "no-result-after-workload-expiry", "change": {"credentialsCurrent": false}, "valid": false},
+    {
+      "label": "wrong-accepted-organization",
+      "change": {"receiptChanges": {"organization_id": "019a1ad0-0000-7000-8000-000000000099"}},
+      "validReceipt": false,
+      "valid": false
+    },
+    {
+      "label": "wrong-accepted-sale-with-matching-result",
+      "change": {
+        "receiptChanges": {"sale_id": "019a1ad0-0000-7000-8000-000000000099"},
+        "privateResult": "otherSaleResult"
+      },
+      "validReceipt": false,
+      "valid": false
+    },
+    {
+      "label": "wrong-accepted-operation-with-matching-followup",
+      "change": {
+        "receiptChanges": {"operation_id": "019a1ad0-0000-7000-8000-000000000099"},
+        "locations": ["/api/v1/sales/finalizations/019a1ad0-0000-7000-8000-000000000099"],
+        "ready": "otherReady",
+        "reveal": "otherReveal",
+        "privateResult": "otherOperationResult"
+      },
+      "validReceipt": false,
+      "valid": false
+    },
+    {
+      "label": "wrong-accepted-location",
+      "change": {"locations": ["/api/v1/sales/finalizations/019a1ad0-0000-7000-8000-000000000099"]},
+      "validReceipt": false,
+      "valid": false
+    },
+    {"label": "missing-accepted-location", "change": {"locations": []}, "validReceipt": false, "valid": false},
+    {
+      "label": "repeated-accepted-location",
+      "change": {
+        "locations": [
+          "/api/v1/sales/finalizations/019a1ad0-0000-7000-8000-000000000008",
+          "/api/v1/sales/finalizations/019a1ad0-0000-7000-8000-000000000008"
+        ]
+      },
+      "validReceipt": false,
+      "valid": false
+    },
+    {"label": "wrong-reveal-operation", "change": {"reveal": "otherReveal"}, "valid": false},
+    {"label": "wrong-result-operation", "change": {"privateResult": "otherOperationResult"}, "valid": false},
+    {"label": "wrong-returned-challenge", "change": {"privateResult": "otherChallengeResult"}, "valid": false},
+    {"label": "mismatched-sale", "change": {"privateResult": "otherSaleResult"}, "valid": false},
+    {"label": "mismatched-process", "change": {"privateResult": "otherProcessResult"}, "valid": false},
+    {"label": "private-phase-budget-exhausted", "change": {"salesRevealElapsedMs": 2000}, "valid": false},
+    {"label": "gateway-phase-budget-exhausted-after-end", "change": {"gatewayRevealElapsedMs": 2000}, "valid": false},
+    {"label": "bounded-by-shorter-reveal-decision", "change": {"privateResult": "shortResult"}, "valid": false},
+    {"label": "total-budget-exhausted", "change": {"totalElapsedMs": 8000}, "valid": false},
+    {"label": "terminal-version-regression", "change": {"receiptChanges": {"version": 5}}, "valid": false},
+    {"label": "before-timers-start", "change": {"gatewayRevealElapsedMs": -1}, "valid": false}
+  ]
+}

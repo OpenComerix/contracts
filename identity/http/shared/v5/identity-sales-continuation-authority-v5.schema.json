@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+  "title": "Identity sales continuation authority records v5",
+  "$defs": {
+    "RequestFrame": {
+      "oneOf": [
+        {"$ref": "#/$defs/CommitRequest"},
+        {"$ref": "#/$defs/RevealRequest"}
+      ]
+    },
+    "ResponseFrame": {
+      "oneOf": [
+        {"$ref": "#/$defs/CommitResponse"},
+        {"$ref": "#/$defs/RevealResponse"}
+      ]
+    },
+    "CommitRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "request", "client_signal", "delegation_jwt"],
+      "properties": {
+        "kind": {"const": "commit"},
+        "request": {"$ref": "../v3/identity-sales-authority-v3.schema.json#/$defs/FinalizeCanonicalRequest"},
+        "client_signal": {"$ref": "../v3/identity-sales-authority-v3.schema.json#/$defs/AuthorizationRequest/properties/client_signal"},
+        "delegation_jwt": {
+          "$ref": "../v3/identity-sales-authority-v3.schema.json#/$defs/AuthorizationRequest/properties/delegation_jwt",
+          "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "CommitResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "authorization"],
+      "properties": {
+        "kind": {"const": "commit"},
+        "authorization": {
+          "description": "The complete temporal result produced by checkSalesTemporalAuthorization v3, restricted to the original finalizeOnlineSale request.",
+          "allOf": [
+            {"$ref": "../v1/identity-sales-temporal-authority-v1.schema.json#/$defs/Result"},
+            {
+              "properties": {
+                "authorization": {
+                  "properties": {
+                    "operation_id": {"const": "finalizeOnlineSale"},
+                    "permission": {"const": "sales.finalize"}
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "RevealChallenge": {
+      "description": "Exactly 32 unpredictable bytes in canonical unpadded base64url. Bound to one operation and one continuation exchange.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "RevealRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "operation_id", "challenge"],
+      "properties": {
+        "kind": {"const": "reveal"},
+        "operation_id": {"$ref": "../../../../sales/http/shared/v3/sales-types-v3.schema.json#/$defs/UUID"},
+        "challenge": {"$ref": "#/$defs/RevealChallenge"}
+      }
+    },
+    "RevealResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "operation_id", "challenge", "valid_for_ms"],
+      "properties": {
+        "kind": {"const": "reveal"},
+        "operation_id": {"$ref": "../../../../sales/http/shared/v3/sales-types-v3.schema.json#/$defs/UUID"},
+        "challenge": {"$ref": "#/$defs/RevealChallenge"},
+        "valid_for_ms": {
+          "description": "Remaining read decision budget, bounded by the current authorities and exchange lifetime. The receiver also counts elapsed time since before sending the phase request.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        }
+      }
+    }
+  }
+}

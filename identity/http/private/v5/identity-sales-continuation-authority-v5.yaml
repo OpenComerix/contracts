@@ -1,0 +1,80 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Identity online sale continuation authority v5",
+    "version": "5.0.0",
+    "description": "Two fresh, independently bounded decisions for the same versioned online sale on one private HTTP exchange.",
+    "license": {"name": "Proprietary", "identifier": "LicenseRef-Proprietary"},
+    "contact": {"name": "OpenComerix"}
+  },
+  "servers": [{"url": "https://owner.internal.example/api/v1", "description": "Illustrative direct private TLS endpoint."}],
+  "tags": [{"name": "Sales", "description": "Current Identity authority for online sale continuation."}],
+  "security": [{"workload": []}],
+  "paths": {
+    "/internal/identity/sales-continuation-authorities": {
+      "post": {
+        "tags": ["Sales"],
+        "operationId": "checkSalesContinuationAuthority",
+        "summary": "Check authority for acceptance and then for disclosure on the same exchange",
+        "description": "Sales opens one direct private TLS HTTP/1.1 exchange supporting simultaneous request and response bodies with incremental flush. Both bodies use chunked application/json-seq and no compression, buffering intermediary, query fields, cookies, trailers or additional credentials. Each frame is exactly one bounded UTF-8 JSON object framed by one RS (0x1E) and one final LF (0x0A) under RFC 7464. Validate each record under its direction schema before processing. Reject unknown and duplicate JSON fields, empty records, malformed UTF-8, truncation and repeated or out-of-order frames. Do not resynchronize after an invalid frame. Each request and response frame is limited to 131072 bytes including framing. No phase logs or persists the bodies, challenge, client signal, bearer or delegate. Keep only the minimum bindings in private request memory between phases and release them on every terminal path.\n\nAuthenticate exactly one outer service bearer under the existing sales-pos.sales-authority profile, signed caller sales-pos and audience identity-tenancy.sales-authority. Verify issuer, key, type and current lifetime. The first request and response are the commit pair. Apply checkSalesTemporalAuthorization v3 to the same versioned finalizeOnlineSale request, client signal and active delegate established by the entry authorization. This includes exact current actor, permissions, branch/POS scope, request binding and the authoritative branch zone and version. Return the complete temporal result only on successful commit authority. Sales retains all owner-side checks before accepting the sale. The commit decision authorizes only the exact acceptance; it grants no right to disclose the number. Complete this phase and release its SQL connection, transaction and locks before waiting for the next phase.\n\nOnly after durable acceptance and after the result is ready may Sales forward the fresh challenge requested by Gateway. The reveal frame must use the same operation_id as the original finalize body and the exact challenge supplied for this operation. Exactly one reveal frame is allowed, after the commit response, on the same exchange. Sales ends its HTTP body cleanly immediately after sending reveal. Identity validates the complete challenge, operation and normal end of that body before initiating any reveal authority lookup. Identity obtains a new current decision for sales.read on the bound sale and branch/POS scope. Check current account, credential, session, organization, membership, MFA, approved proven device, approval, delegate binding and revocation using the original actor and context. Current sales.finalize and validity of the earlier commit decision are not conditions for reveal. The original delegate and outer workload must still be valid. A reveal grant cannot be carried to another operation, stream, challenge or retry. Return only the bound operation_id, challenge and remaining validity in the reveal frame, then end the HTTP response body cleanly. Identity does not read or return the sale or its number.\n\nFrom before sending each phase request, use a separate monotonic budget of at most 2000 ms, including credential waits, network, frame parsing, execution and response transit. Identity bounds each decision by its remaining phase and exchange budgets and all applicable credential and human-authority expiries. Sales and Gateway apply the remaining reveal budget, including the normal end of body, and recheck before forwarding or emitting the number. A fresh reveal decision neither inherits nor extends the commit decision. Identity starts a local monotonic exchange deadline of at most 8000 ms at HTTP request ingress, before waiting for or parsing the first record. This deadline covers the entire exchange, including an absent, delayed or incomplete first record, and does not restart on receiving any frame. Abort the exchange at the deadline and end earlier on expired workload or delegate. Treat uncertain lifetime as expired.\n\nOnly before sending the 200 and first response frame may Identity return a normal non-200 status. Once the stream is open, reject by terminating the exchange without another status, a trailer or an error record. Treat a premature EOF, truncated or additional frame, mismatched binding, denial, timeout, cancellation or unavailable dependency as failure without a number. A complete reveal response followed by a normal end of its body is required for success. No retry or fallback on this exchange. A failed exchange neither undoes durable acceptance nor prevents independent completion. Any later result lookup requires separate, explicit authorized recovery through the existing routes.",
+        "x-caller": "sales-pos",
+        "x-audience": "identity-tenancy.sales-authority",
+        "x-workload-profile": "sales-pos.sales-authority",
+        "x-streaming": {
+          "rfc": 7464,
+          "httpVersion": "1.1",
+          "phaseBudgetMs": 2000,
+          "exchangeBudgetMs": 8000
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json-seq": {
+              "schema": {"type": "string", "description": "An incremental UTF-8 sequence of framed request records."},
+              "x-record-schema": {"$ref": "../../shared/v5/identity-sales-continuation-authority-v5.schema.json#/$defs/RequestFrame"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Incremental decision sequence. Receipt of this status or the commit frame does not authorize disclosure.",
+            "headers": {
+              "Cache-Control": {"description": "Forbid storage of the response.", "required": true, "schema": {"const": "no-store"}},
+              "Pragma": {"description": "Forbid legacy cache reuse.", "required": true, "schema": {"const": "no-cache"}}
+            },
+            "content": {
+              "application/json-seq": {
+                "schema": {"type": "string", "description": "An incremental UTF-8 sequence of framed authority records."},
+                "x-record-schema": {"$ref": "../../shared/v5/identity-sales-continuation-authority-v5.schema.json#/$defs/ResponseFrame"}
+              }
+            }
+          },
+          "400": {"$ref": "../v3/identity-sales-temporal-authority-v3.yaml#/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/400"},
+          "401": {"$ref": "../v3/identity-sales-temporal-authority-v3.yaml#/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/401"},
+          "403": {"$ref": "../v3/identity-sales-temporal-authority-v3.yaml#/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/403"},
+          "406": {"$ref": "../v3/identity-sales-temporal-authority-v3.yaml#/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/406"},
+          "413": {"$ref": "../v3/identity-sales-temporal-authority-v3.yaml#/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/413"},
+          "415": {"$ref": "../v3/identity-sales-temporal-authority-v3.yaml#/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/415"},
+          "429": {"$ref": "../v3/identity-sales-temporal-authority-v3.yaml#/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/429"},
+          "500": {"$ref": "../v3/identity-sales-temporal-authority-v3.yaml#/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/500"},
+          "503": {"$ref": "../v3/identity-sales-temporal-authority-v3.yaml#/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/503"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Current Sales workload with fixed caller and audience. Human decisions are checked independently for each phase."
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-error-catalog": "../../../../common/errors/v11/error-catalog-v11.json",
+  "x-policy": "../../shared/v1/identity-branch-time-zone-policy-v1.json"
+}
