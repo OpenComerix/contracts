@@ -2,7 +2,7 @@
 
 ## Continuación privada de autoridad para ventas
 
-La [continuación v5](http/private/v5/identity-sales-continuation-authority-v5.yaml) transmite la decisión temporal y la decisión fresca de lectura por una solicitud TLS privada. [H1A v6](http/private/v6/identity-internal-auth-v6.yaml) admite dos usos técnicos acotados del caller de Sales. Las decisiones humanas conservan su propia vigencia. Fuente candidata pendiente de admisión y CI completa.
+La [continuación v5](http/private/v5/identity-sales-continuation-authority-v5.yaml) transmite la decisión temporal y la decisión fresca de lectura por una solicitud TLS privada. [H1A v6](http/private/v6/identity-internal-auth-v6.yaml) admite dos usos técnicos acotados del caller de Sales. Las decisiones humanas conservan su propia vigencia. La [admisión conjunta](../sales/README.md#entrega-incremental-de-la-finalización) requiere CI completa del SHA final antes del consumo.
 
 
 ## Entrada de venta y credenciales técnicas

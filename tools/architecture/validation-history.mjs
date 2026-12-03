@@ -359,6 +359,8 @@ const toolingPaths = Object.freeze([
   'scripts/sales/identity-minimum-history-v1.mjs',
   'scripts/sales/identity-minimum-admission-v1.mjs',
   'test/sales/identity-minimum-admission-v1.test.mjs',
+  'scripts/sales/identity-delivery-admission-v1.mjs',
+  'test/sales/identity-delivery-admission-v1.test.mjs',
   'scripts/sales/checkout-context-admission-v1.mjs',
   'test/sales/checkout-context-admission-v1.test.mjs',
   'scripts/sales/preparation-window-consumer-exports.mjs',
@@ -368,7 +370,7 @@ const toolingPaths = Object.freeze([
   'scripts/observability/pwa-telemetry-admission-v1.mjs',
   'scripts/observability/pwa-telemetry-history-v1.mjs',
 ]);
-const toolingReferenceSha256 = '3cdd5ca1e5f952dff04411562f2d5b2d4b1a676aa080f16adf270f9a16c3b007';
+const toolingReferenceSha256 = 'aa8ac559122e1d1b488eec4d036d46ba7aec6f60b9824281e92c3c7140abed2f';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';
