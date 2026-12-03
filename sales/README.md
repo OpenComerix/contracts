@@ -8,6 +8,8 @@ Para una intención versionada nueva, la zona confirmada como ausente o el turno
 
 Los sucesores de [delegación y autorización v3](../identity/http/private/v3/identity-sales-authority-v3.yaml) y [autoridad temporal v3](../identity/http/private/v3/identity-sales-temporal-authority-v3.yaml) preservan la forma del sobre, rutas, permisos y límites. [Vectores](fixtures/checkout-context/v1/requests.json) y [gate](../scripts/sales/checkout-context-v1.mjs). La admisión y la CI completa preceden al consumo.
 
+La admisión candidata registra siete raíces de la fuente `87917f64062b19c4135bac91bc41de45e2569c48`. El [verificador de admisión](../scripts/sales/checkout-context-admission-v1.mjs) comprueba la procedencia, el cierre y la preservación de los consumidores para la revisión exacta. La adopción queda pendiente de la CI completa.
+
 Propietario semántico: `sales-pos`. **E prepara la admisión conjunta y el release H4; candidato local sin publicación, consumo habilitado ni runtime.** Arquitectura compartida y protocolo de autoridad/historia en [ADR-063](../../../docs/arquitectura/decisiones/ADR-063-intencion-durable-y-finalizacion-de-venta-online.md); secuencia, aceptación y cortes en [F1-10](../../../docs/arquitectura/fase-1/F1-10.md). Este mapa define el transporte de ventas; no duplica un motor de procesos ni traslada stock/caja al dominio.
 
 ## Inventario vigente y compatibilidad

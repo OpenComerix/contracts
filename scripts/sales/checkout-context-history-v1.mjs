@@ -19,6 +19,13 @@ const hashes = new Map([
   ['scripts/sales/preparation-window-admission-v1.mjs', 'a856d20416e70d6fc828b9f3192ec72bafd9d55e2ea262cbb727ac1e1243c9c5'],
   ['test/sales/preparation-window-admission-v1.test.mjs', '4ede61e9aa313d0a392281a903ef96ef772e5d437795467fdc1e6526dc96772c'],
 ]);
+const admissionHashes = new Map([...hashes,
+  [registryPath, 'd9689e39bfb1bc3f47218561f94d70c451301daaa960852f88242b546978dee9'],
+  ['identity/index.json', 'cfc622539a36a496327849dcd7a48e5d66a102bb1726c89196877054ed4be499'],
+  ['sales/index.json', 'dad5d1693f52eb63cf1f7ebc42624ae8f86401c409f6115160e369decd2abf86'],
+  ['sales/README.md', 'cb8ba2f994299a821dd5ad03d71081106499a1afdb9956e5be3f35991fe54030'],
+  ['.github/workflows/ci.yml', '25443f54eb34e36731c8d23bd497c1558254b5694823635510c244b4a8c884e2'],
+]);
 const sources = [
   'identity/http/private/v3/identity-sales-authority-v3.yaml',
   'identity/http/private/v3/identity-sales-temporal-authority-v3.yaml',
@@ -34,12 +41,18 @@ const tooling = [
   'scripts/sales/validate-checkout-context-v1.sh',
   'test/sales/checkout-context-v1.test.mjs',
 ];
+const admissionTooling = [
+  'scripts/sales/checkout-context-admission-v1.mjs',
+  'test/sales/checkout-context-admission-v1.test.mjs',
+];
 const digest = bytes => createHash('sha256')
   .update(Buffer.from(bytes).toString('latin1').replaceAll('\r\n', '\n'), 'latin1').digest('hex');
 
 export function checkoutContextHistoricalFile(file, bytes) {
   const expected = hashes.get(file);
-  return expected && digest(bytes) === expected ? previous(file) : bytes;
+  if (!expected) return bytes;
+  const actual = digest(bytes);
+  return actual === expected || actual === admissionHashes.get(file) ? previous(file) : bytes;
 }
 
 export function checkoutContextHistoricalDocument(file, value) {
@@ -55,15 +68,22 @@ export function checkoutContextHistoricalDocument(file, value) {
 // Only for repository path scopes. The current validators use the real inputs.
 export function includeCheckoutContextPaths(allowed, registry, read) {
   const current = JSON.parse(registry);
-  if (!current.planned.some(row => row.materializeIn === draft || sources.includes(row.path))) return;
+  const inScope = row => row.materializeIn === draft || sources.includes(row.path);
+  const planned = current.planned.filter(inScope);
+  const admitted = current.contracts.filter(inScope);
+  if (!planned.length && !admitted.length) return;
+  assert(!planned.length || !admitted.length, 'CHECKOUT_CONTEXT_MIXED_ADMISSION');
   const baseline = JSON.parse(previous(registryPath));
-  const additions = current.planned.filter(row => row.materializeIn === draft);
+  const additions = admitted.length ? admitted : planned;
   assert.deepEqual(additions.map(row => row.path).sort(), sources, 'CHECKOUT_CONTEXT_INTENTIONS');
-  assert.deepEqual({ ...current, planned: current.planned.filter(row => row.materializeIn !== draft) },
-    baseline, 'CHECKOUT_CONTEXT_PRIOR_REGISTRY');
-  for (const [file, hash] of hashes) {
+  assert.deepEqual({
+    ...current, planned: current.planned.filter(row => !inScope(row)), contracts: current.contracts.filter(row => !inScope(row)),
+  }, baseline, 'CHECKOUT_CONTEXT_PRIOR_REGISTRY');
+  const scope = admitted.length ? admissionHashes : hashes;
+  const files = [...sources, ...tooling, ...(admitted.length ? admissionTooling : [])];
+  for (const [file, hash] of scope) {
     assert.equal(digest(file === registryPath ? registry : read(file)), hash, `CHECKOUT_CONTEXT_METADATA:${file}`);
   }
-  for (const file of [...sources, ...tooling]) assert(read(file).length > 0, `CHECKOUT_CONTEXT_MISSING:${file}`);
-  for (const file of [...hashes.keys(), ...sources, ...tooling]) allowed.add(file);
+  for (const file of files) assert(read(file).length > 0, `CHECKOUT_CONTEXT_MISSING:${file}`);
+  for (const file of [...scope.keys(), ...files]) allowed.add(file);
 }

@@ -133,14 +133,15 @@ test('historical consumers see their exact prior metadata only for the declared 
   assert(surfaces.every(file => allowed.has(file)));
   const prior = JSON.parse(checkoutContextHistoricalFile(registry, live));
   const actual = JSON.parse(live);
-  assert.deepEqual(actual.contracts, prior.contracts);
-  assert.equal(actual.planned.length - prior.planned.length, 7);
+  assert.deepEqual(actual.contracts.slice(0, prior.contracts.length), prior.contracts);
+  assert.equal(actual.planned.length + actual.contracts.length - prior.planned.length - prior.contracts.length, 7);
+  assert.deepEqual(actual.planned.slice(0, prior.planned.length), prior.planned);
   assert(!checkoutContextHistoricalFile(workflow, bytes(workflow)).includes(prepare));
   const drift = Buffer.concat([bytes(workflow), Buffer.from(' ')]);
   assert.strictEqual(checkoutContextHistoricalFile(workflow, drift), drift);
   assert.throws(() => includeCheckoutContextPaths(new Set(), live, file => file === workflow ? drift : bytes(file)),
     /CHECKOUT_CONTEXT_METADATA/);
-  actual.contracts[0].status = 'draft';
+  actual.contracts[0].purpose += ' unreviewed change';
   const changed = Buffer.from(JSON.stringify(actual, null, 2) + '\n');
   assert.strictEqual(checkoutContextHistoricalFile(registry, changed), changed);
   assert.throws(() => includeCheckoutContextPaths(new Set(), changed, bytes), /CHECKOUT_CONTEXT_PRIOR_REGISTRY/);

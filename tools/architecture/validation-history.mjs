@@ -356,6 +356,8 @@ const toolingPaths = Object.freeze([
   'scripts/identity/internal-auth-v3-history.mjs',
   'scripts/sales/preparation-window-history-v1.mjs',
   'scripts/sales/checkout-context-history-v1.mjs',
+  'scripts/sales/checkout-context-admission-v1.mjs',
+  'test/sales/checkout-context-admission-v1.test.mjs',
   'scripts/sales/preparation-window-consumer-exports.mjs',
   'scripts/sales/iana-native-v1.mjs',
   'scripts/sales/validate-iana-v1.sh',
@@ -363,7 +365,7 @@ const toolingPaths = Object.freeze([
   'scripts/observability/pwa-telemetry-admission-v1.mjs',
   'scripts/observability/pwa-telemetry-history-v1.mjs',
 ]);
-const toolingReferenceSha256 = '7b9cf7f1b83317722c0f6e3eb3be98dff93435ea1c391a4083cb2b913fae5010';
+const toolingReferenceSha256 = '58a1ea9c93a407b54ae56b4f9e467323376b5026be4b3e1de3a60f7caf6c18ef';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';
