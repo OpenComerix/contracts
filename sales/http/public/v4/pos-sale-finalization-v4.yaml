@@ -1,0 +1,149 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Sales public finalization API v4",
+    "version": "4.0.0",
+    "description": "The versioned intention includes expected_branch_time_zone_version. Validate it against Identity temporal authority before accepting a new sale. A mismatch returns sales_version_conflict with no new effects. Legacy requests of the same route and accepted replays keep their existing behavior. The complete body remains bound to delegation and to the immutable intention.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative TLS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Sales",
+      "description": "Owner-specific contractual operations."
+    }
+  ],
+  "paths": {
+    "/sales/finalizations": {
+      "post": {
+        "tags": [
+          "Sales"
+        ],
+        "operationId": "finalizeOnlineSale",
+        "summary": "finalizeOnlineSale",
+        "description": "Current human authority before read, commit or exact replay; unknown/duplicate JSON/query rejected, no compressed body, <=1MiB. Immutable accepted snapshot; 202 is not completed. Resume cannot edit the intent and first resolves unknown results; completed query 404 before final commit. The versioned intention includes expected_branch_time_zone_version. The complete body remains bound to delegation and to the immutable intention. Legacy requests and accepted replays retain existing behavior. For a new versioned intention, check the exact cash shift with Finance and derive the operating date from Sales receipt time and the bound Identity branch zone before acceptance. Return 409 sales_state_conflict when Identity confirms the branch zone is unconfigured or Finance confirms that the requested authorized cash shift is closed, including when a replacement is open. Return 409 sales_version_conflict for a mismatch in the observed date, zone or zone version. These confirmed pre-acceptance rejections create no acceptance, stock or payment effects. Preserve existing authorization and resource concealment for missing, foreign or unauthorized references. Dependency failures or unverified outcomes remain uncertain; a 503, transport failure or timeout requires recovery by operation reference. After a confirmed context rejection on the initial submission, retain the cart, refresh the context and require explicit confirmation of a new intention. Never switch shifts automatically or change an unresolved intention.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Same as body.operation_id; keep the original after timeout. For resume this is the action id, while path operation_id identifies the immutable finalization."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "Exact allowed origin."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "description": "Current session token held only in RAM."
+          }
+        ],
+        "responses": {
+          "202": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/202"
+          },
+          "400": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/400"
+          },
+          "401": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/401"
+          },
+          "403": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/403"
+          },
+          "404": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/404"
+          },
+          "406": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/406"
+          },
+          "409": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/409"
+          },
+          "413": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/413"
+          },
+          "415": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/415"
+          },
+          "422": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/422"
+          },
+          "429": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/429"
+          },
+          "500": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/500"
+          },
+          "503": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/503"
+          },
+          "504": {
+            "$ref": "../v3/pos-sales-v3.yaml#/paths/~1sales~1finalizations/post/responses/504"
+          }
+        },
+        "x-permission": "sales.finalize",
+        "x-canonicalization": "sales-request-v1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v4/sales-finalize-types-v4.schema.json#/$defs/Finalize"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-oc_session",
+        "description": "Current session, approved proven device, selected tenant and MFA."
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-error-catalog": "../../../../common/errors/v11/error-catalog-v11.json",
+  "security": [
+    {
+      "session": []
+    }
+  ]
+}

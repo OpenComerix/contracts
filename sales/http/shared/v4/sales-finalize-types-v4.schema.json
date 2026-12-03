@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+  "title": "Sale finalization with an observed branch time-zone version",
+  "$defs": {
+    "Finalize": {
+      "oneOf": [
+        {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/Finalize"
+        },
+        {
+          "$ref": "#/$defs/FinalizeWithBranchZoneVersion"
+        }
+      ]
+    },
+    "FinalizeWithBranchZoneVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "sale_id",
+        "context",
+        "occurred_at",
+        "operating_date",
+        "lines",
+        "observed_total",
+        "payment",
+        "expected_branch_time_zone_version"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "context": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/RequestContext",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "operating_date": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/OperatingDate",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference",
+              "physical_presence_confirmed"
+            ],
+            "properties": {
+              "reference": {
+                "$ref": "../v3/sales-types-v3.schema.json#/$defs/FinalizeLine",
+                "x-data-classification": {
+                  "sensitivity": "RESTRICTED",
+                  "categories": [
+                    "COMMERCIAL",
+                    "FISCAL",
+                    "OPERATIONAL"
+                  ]
+                },
+                "x-data-purpose": "immutable operation and future authorized reconstruction",
+                "x-log-policy": "no payload or field values, bounded codes only",
+                "x-retention-profile": "commercial"
+              },
+              "physical_presence_confirmed": {
+                "type": "boolean",
+                "x-data-classification": {
+                  "sensitivity": "RESTRICTED",
+                  "categories": [
+                    "COMMERCIAL",
+                    "FISCAL",
+                    "OPERATIONAL"
+                  ]
+                },
+                "x-data-purpose": "immutable operation and future authorized reconstruction",
+                "x-log-policy": "no payload or field values, bounded codes only",
+                "x-retention-profile": "commercial"
+              }
+            }
+          },
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "observed_total": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          },
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "payment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "payment_id",
+            "method",
+            "currency",
+            "applied",
+            "received"
+          ],
+          "properties": {
+            "payment_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "x-data-classification": {
+                "sensitivity": "RESTRICTED",
+                "categories": [
+                  "COMMERCIAL",
+                  "FISCAL",
+                  "OPERATIONAL"
+                ]
+              },
+              "x-data-purpose": "immutable operation and future authorized reconstruction",
+              "x-log-policy": "no payload or field values, bounded codes only",
+              "x-retention-profile": "commercial"
+            },
+            "method": {
+              "const": "cash",
+              "x-data-classification": {
+                "sensitivity": "RESTRICTED",
+                "categories": [
+                  "COMMERCIAL",
+                  "FISCAL",
+                  "OPERATIONAL"
+                ]
+              },
+              "x-data-purpose": "immutable operation and future authorized reconstruction",
+              "x-log-policy": "no payload or field values, bounded codes only",
+              "x-retention-profile": "commercial"
+            },
+            "currency": {
+              "const": "ARS",
+              "x-data-classification": {
+                "sensitivity": "RESTRICTED",
+                "categories": [
+                  "COMMERCIAL",
+                  "FISCAL",
+                  "OPERATIONAL"
+                ]
+              },
+              "x-data-purpose": "immutable operation and future authorized reconstruction",
+              "x-log-policy": "no payload or field values, bounded codes only",
+              "x-retention-profile": "commercial"
+            },
+            "applied": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+              "not": {
+                "const": "0.00"
+              },
+              "x-data-classification": {
+                "sensitivity": "RESTRICTED",
+                "categories": [
+                  "COMMERCIAL",
+                  "FISCAL",
+                  "OPERATIONAL"
+                ]
+              },
+              "x-data-purpose": "immutable operation and future authorized reconstruction",
+              "x-log-policy": "no payload or field values, bounded codes only",
+              "x-retention-profile": "commercial"
+            },
+            "received": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+              "not": {
+                "const": "0.00"
+              },
+              "x-data-classification": {
+                "sensitivity": "RESTRICTED",
+                "categories": [
+                  "COMMERCIAL",
+                  "FISCAL",
+                  "OPERATIONAL"
+                ]
+              },
+              "x-data-purpose": "immutable operation and future authorized reconstruction",
+              "x-log-policy": "no payload or field values, bounded codes only",
+              "x-retention-profile": "commercial"
+            }
+          },
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "expected_branch_time_zone_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "Branch time-zone configuration version observed by the cashier before confirming. Current temporal authority must match this version for a new acceptance. This precondition grants no authority.",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "detect changes to the branch configuration before acceptance",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        }
+      }
+    }
+  }
+}

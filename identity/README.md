@@ -1,5 +1,9 @@
 # Contratos de identidad y tenencia
 
+## Autoridad de venta con versión de zona — F1-VENTA-APERTURA-CAJA
+
+Fuente candidata de [delegación y autorización v3](http/private/v3/identity-sales-authority-v3.yaml), [autoridad temporal v3](http/private/v3/identity-sales-temporal-authority-v3.yaml) y [schema v3](http/shared/v3/identity-sales-authority-v3.schema.json). La forma anterior y la intención de venta con versión de zona se vinculan completas a la decisión. Se conservan caller, audiencia, vigencia y comprobaciones actuales; Sales compara la versión con la configuración devuelta por Identity. [Mapa de Sales y evidencia requerida](../sales/README.md#contexto-al-abrir-caja--f1-venta-apertura-caja).
+
 ## ECO-M6 — Admisión seleccionada H1A v2 (candidata)
 
 Se admiten localmente solo las cuatro raíces H1A v2 desde `af6e8b3f5115d51f56a1ef94a36ae9f33cce3337`, con hashes y cierres mínimos. [CI fuente completa 23/23](https://github.com/OpenComerix/contracts/actions/runs/42493498581) verificada por SHA/ref exactos. HTTP 2.0.0, política/schema/fixtures v2; 206 raíces, 236 artefactos preservados, dos planned ajenos y siete consumidores intactos. V1 y todos los pins anteriores se conservan. Las secciones candidatas siguientes describen la entrega fuente histórica.

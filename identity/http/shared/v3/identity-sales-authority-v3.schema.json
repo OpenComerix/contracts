@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+  "title": "Sales authority request with an observed branch time-zone version",
+  "$defs": {
+    "CanonicalRequest": {
+      "oneOf": [
+        {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/CanonicalRequest"
+        },
+        {
+          "$ref": "#/$defs/FinalizeCanonicalRequest"
+        }
+      ]
+    },
+    "FinalizeCanonicalRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization_version",
+        "operation_id",
+        "method",
+        "path",
+        "query",
+        "body",
+        "idempotency_key"
+      ],
+      "properties": {
+        "canonicalization_version": {
+          "const": "sales-request-v1",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "operation_id": {
+          "const": "finalizeOnlineSale",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "method": {
+          "const": "POST",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/api/v1/sales/finalizations$",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {},
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "body": {
+          "$ref": "../../../../sales/http/shared/v4/sales-finalize-types-v4.schema.json#/$defs/FinalizeWithBranchZoneVersion",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        }
+      }
+    },
+    "DelegationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/CanonicalRequest",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "SECURITY",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "bound short-lived request verification",
+          "x-log-policy": "no values or raw digest",
+          "x-retention-profile": "ephemeral_authority"
+        }
+      }
+    },
+    "AuthorizationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "delegation_jwt"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/CanonicalRequest",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "SECURITY",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "bound short-lived request verification",
+          "x-log-policy": "no values or raw digest",
+          "x-retention-profile": "ephemeral_authority"
+        },
+        "delegation_jwt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "SECURITY",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "bound short-lived request verification",
+          "x-log-policy": "no values or raw digest",
+          "x-retention-profile": "ephemeral_authority"
+        }
+      }
+    }
+  }
+}

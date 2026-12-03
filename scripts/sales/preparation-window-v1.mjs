@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { domainIndex } from '../../tools/architecture/registry.mjs';
 import { projectPreparationWindowConsumerFile } from './preparation-window-consumer-exports.mjs';
+import { checkoutContextHistoricalFile } from './checkout-context-history-v1.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const base = 'b0c742ca4cebdf70afffd2bf8b6dbb485c059186';
@@ -86,9 +87,10 @@ export function verifyDocuments(current = read) {
 }
 
 export function verifyMetadata(current = read) {
+  const historical = file => checkoutContextHistoricalFile(file, current(file));
   const original = createGitReader()(root, base);
   const baseline = json(original, registryPath);
-  const currentRegistry = json(current, registryPath);
+  const currentRegistry = json(historical, registryPath);
   const ids = new Set(roots.map(entry => entry.id));
   const planned = currentRegistry.planned.filter(entry => ids.has(entry.id));
   const admitted = currentRegistry.contracts.filter(entry => ids.has(entry.id));
@@ -107,7 +109,7 @@ export function verifyMetadata(current = read) {
     planned: currentRegistry.planned.filter(entry => !ids.has(entry.id)),
   }, baseline, 'ID04_REGISTRY_PRESERVATION');
   for (const domain of new Set(roots.map(entry => entry.domain))) {
-    assert.deepEqual(json(current, `${domain}/index.json`), domainIndex(currentRegistry, domain), `ID04_INDEX:${domain}`);
+    assert.deepEqual(json(historical, `${domain}/index.json`), domainIndex(currentRegistry, domain), `ID04_INDEX:${domain}`);
   }
   for (const file of ['index', ...baseline.requiredConsumers].map(name => `registry/consumers/${name}.json`)) {
     assert(projectPreparationWindowConsumerFile(file, current(file)).equals(original(file)), `ID04_CONSUMER_PRESERVATION:${file}`);

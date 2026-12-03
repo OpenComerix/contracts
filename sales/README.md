@@ -1,5 +1,13 @@
 # Sales — mapa y diseño F1-10A
 
+## Contexto al abrir caja — F1-VENTA-APERTURA-CAJA
+
+Fuente candidata de [finalización pública v4](http/public/v4/pos-sale-finalization-v4.yaml), [finalización privada v4](http/private/v4/pos-sale-finalization-internal-v4.yaml) y [tipos v4](http/shared/v4/sales-finalize-types-v4.schema.json). El mismo POST admite la intención anterior y la que declara `expected_branch_time_zone_version`. Para una aceptación nueva, Sales compara la versión con la fuente temporal de Identity y ante divergencia devuelve `409 sales_version_conflict` sin efectos. La fecha operativa conserva la hora de recepción y el turno conserva sus verificaciones de Finance. La versión queda vinculada al cuerpo e idempotencia; un replay aceptado conserva su resultado original con autoridad vigente.
+
+Para una intención versionada nueva, la zona confirmada como ausente o el turno exacto confirmado como cerrado produce `409 sales_state_conflict` antes de aceptar, aunque haya otro turno abierto. La caja puede conservar el carrito y volver a pedir confirmación después de refrescar el contexto. Ante resultados inciertos se recupera la operación por referencia. Los contratos HTTP fijan el detalle de errores y preservan la ocultación de recursos.
+
+Los sucesores de [delegación y autorización v3](../identity/http/private/v3/identity-sales-authority-v3.yaml) y [autoridad temporal v3](../identity/http/private/v3/identity-sales-temporal-authority-v3.yaml) preservan la forma del sobre, rutas, permisos y límites. [Vectores](fixtures/checkout-context/v1/requests.json) y [gate](../scripts/sales/checkout-context-v1.mjs). La admisión y la CI completa preceden al consumo.
+
 Propietario semántico: `sales-pos`. **E prepara la admisión conjunta y el release H4; candidato local sin publicación, consumo habilitado ni runtime.** Arquitectura compartida y protocolo de autoridad/historia en [ADR-063](../../../docs/arquitectura/decisiones/ADR-063-intencion-durable-y-finalizacion-de-venta-online.md); secuencia, aceptación y cortes en [F1-10](../../../docs/arquitectura/fase-1/F1-10.md). Este mapa define el transporte de ventas; no duplica un motor de procesos ni traslada stock/caja al dominio.
 
 ## Inventario vigente y compatibilidad

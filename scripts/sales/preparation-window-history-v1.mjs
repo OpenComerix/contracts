@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { consumerExportHashes } from './preparation-window-consumer-exports.mjs';
+import { checkoutContextHistoricalDocument, checkoutContextHistoricalFile, includeCheckoutContextPaths } from './checkout-context-history-v1.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const base = createGitReader()(root, 'b0c742ca4cebdf70afffd2bf8b6dbb485c059186');
@@ -61,12 +62,14 @@ const digest = bytes => createHash('sha256').update(decoder.decode(bytes).replac
 // Older gates receive their exact previous inputs only for this closed delta.
 // Current registry and source checks use the actual checkout.
 export function projectPreparationWindowFile(file, bytes) {
+  bytes = checkoutContextHistoricalFile(file, bytes);
   if (!Object.hasOwn(metadata, file) && !Object.hasOwn(admissionMetadata, file)) return bytes;
   const actual = digest(bytes);
   return actual === metadata[file] || actual === admissionMetadata[file] ? base(file) : bytes;
 }
 
 export function projectPreparationWindowDocument(file, value) {
+  value = checkoutContextHistoricalDocument(file, value);
   if (!file.endsWith('.json') || (!Object.hasOwn(metadata, file) && !Object.hasOwn(admissionMetadata, file))) return value;
   let encoded;
   try {
@@ -81,16 +84,24 @@ export function projectPreparationWindowDocument(file, value) {
 }
 
 export function includePreparationWindowPaths(allowed, registry, read) {
+  const inputs = new Map([[registryPath, registry]]);
+  const current = file => {
+    if (!inputs.has(file)) inputs.set(file, read(file));
+    return inputs.get(file);
+  };
+  includeCheckoutContextPaths(allowed, registry, current);
+  const historical = file => checkoutContextHistoricalFile(file, current(file));
+  registry = historical(registryPath);
   const actual = JSON.parse(registry);
   const planned = actual.planned.some(row => row.materializeIn === 'ID-04' || Object.hasOwn(source, row.path));
   const admitted = actual.contracts.some(row => Object.hasOwn(source, row.path));
   if (!planned && !admitted) return;
   assert(!(planned && admitted), 'ID04_MIXED_SCOPE');
   const scope = admitted ? { ...metadata, ...source, ...admissionMetadata, ...admissionFiles } : { ...metadata, ...source };
-  const script = read(validationScript);
+  const script = historical(validationScript);
   if (admitted && digest(script) === consumerExportScope[validationScript]) Object.assign(scope, consumerExportScope);
   for (const [file, expected] of Object.entries(scope)) {
-    const bytes = file === registryPath ? registry : file === validationScript ? script : read(file);
+    const bytes = file === registryPath ? registry : file === validationScript ? script : historical(file);
     assert.equal(digest(bytes), expected, 'ID04_SOURCE_SCOPE:' + file);
     allowed.add(file);
   }

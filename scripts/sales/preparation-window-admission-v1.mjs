@@ -10,6 +10,7 @@ import { verifyJointDelivery } from '../../tools/architecture/joint-delivery.mjs
 import { domainIndex } from '../../tools/architecture/registry.mjs';
 import { consumerExportBase, consumerExportHashes, verifyPreparationWindowConsumerExports } from './preparation-window-consumer-exports.mjs';
 import { contracts } from './preparation-window-v1.mjs';
+import { checkoutContextHistoricalFile } from './checkout-context-history-v1.mjs';
 
 export const sourceCommit = '58da655b33cbb0d83b10ba5be6dd5fe4917f1031';
 export const registryPath = 'registry/contracts.json';
@@ -129,9 +130,12 @@ export function verifyPreparationWindowAdmission(root, finalRevision = null, rea
   // The original admission must still pass without projecting a single input.
   verifyJointDelivery({ ...options, finalRevision: consumerExportBase });
   const current = finalRevision === null ? (readCurrent ?? worktreeReader(root)) : gitReader(root, finalRevision);
-  const read = file => finalRevision === null
-    ? Buffer.from(current(file).toString('latin1').replaceAll('\r\n', '\n'), 'latin1')
-    : current(file);
+  const read = file => {
+    const bytes = current(file);
+    return checkoutContextHistoricalFile(file, finalRevision === null
+      ? Buffer.from(bytes.toString('latin1').replaceAll('\r\n', '\n'), 'latin1')
+      : bytes);
+  };
   assert.equal(sha256(read(registryPath)), registrySha256, 'ID04_EXPORT_REGISTRY');
   verifyPreparationWindowConsumerExports(read);
   const indexPath = 'registry/consumers/index.json';

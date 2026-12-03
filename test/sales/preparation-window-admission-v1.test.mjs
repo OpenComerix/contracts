@@ -12,9 +12,11 @@ import { admissionDomains, admissionRegistry, admittedIds, registryPath,
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { worktreeReader } from '../../tools/architecture/graph.mjs';
 import { domainIndex } from '../../tools/architecture/registry.mjs';
+import { checkoutContextHistoricalFile } from '../../scripts/sales/checkout-context-history-v1.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const current = worktreeReader(root);
+const historical = file => checkoutContextHistoricalFile(file, current(file));
 const source = createGitReader()(root, sourceCommit);
 const workflowPath = '.github/workflows/ci.yml';
 const producer = 'validate_sales_contracts';
@@ -87,7 +89,7 @@ test('ID-04 connects Redocly, the exact Git admission and Sourcemeta to the exis
 });
 
 test('ID-04 adds its commands without changing the workflow of the audited source', () => {
-  const workflow = parse(current(workflowPath).toString('utf8'));
+  const workflow = parse(historical(workflowPath).toString('utf8'));
   const previous = parse(source(workflowPath).toString('utf8'));
   const run = step(workflow.jobs[producer], 'Run original validation commands');
   const additions = validations.slice(1);
@@ -99,10 +101,10 @@ test('ID-04 adds its commands without changing the workflow of the audited sourc
 
 test('ID-04 admits only the seven source intentions and derives the affected indexes', () => {
   const expected = admissionRegistry(source);
-  assert.deepEqual(JSON.parse(current(registryPath)), expected);
+  assert.deepEqual(JSON.parse(historical(registryPath)), expected);
   assert.equal(admittedIds.length, 7);
   for (const domain of admissionDomains) {
-    assert.deepEqual(JSON.parse(current(`${domain}/index.json`)), domainIndex(expected, domain));
+    assert.deepEqual(JSON.parse(historical(`${domain}/index.json`)), domainIndex(expected, domain));
   }
 });
 
@@ -131,7 +133,7 @@ test('ID-04 verifies the exact synthetic Git revision and rejects semantic drift
     git('add', '--', file);
   };
   for (const file of [registryPath, ...admissionDomains.map(domain => `${domain}/index.json`)]) {
-    put(file, current(file));
+    put(file, historical(file));
   }
   const revision = git('commit-tree', git('write-tree'), '-p', sourceCommit, '-m', 'Synthetic admission');
   const proof = verifyPreparationWindowAdmission(dir, revision);
