@@ -956,6 +956,7 @@ jobs:
           node scripts/sales/iana-native-v1.mjs prepare
           node scripts/sales/preparation-window-v1.mjs prepare .ci-artifacts/sales-v2-id04-ci
           node scripts/sales/checkout-context-v1.mjs prepare .ci-artifacts/sales-v2-checkout-context-ci
+          node scripts/sales/identity-minimum-source-v1.mjs prepare .ci-artifacts/sales-v2-identity-minimum-ci
           node scripts/sales/checkout-context-admission-v1.mjs --revision "$GITHUB_SHA"
           node scripts/sales/preparation-window-admission-v1.mjs --revision "$GITHUB_SHA"
         env:
@@ -1019,6 +1020,8 @@ jobs:
         run: docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh -v "$PWD:/workspace" -w /workspace ghcr.io/sourcemeta/jsonschema:v16.10.0 -ec 'sh scripts/sales/validate-preparation-window-v1.sh .ci-artifacts/sales-v2-id04-ci'
       - name: Validate checkout context schemas and vectors
         run: docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh -v "$PWD:/workspace:ro" -w /workspace ghcr.io/sourcemeta/jsonschema:v16.10.0 -ec 'sh scripts/sales/validate-checkout-context-v1.sh .ci-artifacts/sales-v2-checkout-context-ci'
+      - name: Validate combined sale entry and technical credential reuse
+        run: docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh -v "$PWD:/workspace:ro" -w /workspace ghcr.io/sourcemeta/jsonschema:v16.10.0 -ec 'sh scripts/sales/validate-identity-minimum-v1.sh .ci-artifacts/sales-v2-identity-minimum-ci'
   validate_sale_flow_integration:
     name: validate:sale-flow-integration
     needs: [validation_scope]

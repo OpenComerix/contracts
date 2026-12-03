@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+  "title": "Identity sales entry authority v4",
+  "$defs": {
+    "GatewaySessionEnvelope": {
+      "description": "JWE Compact with five unpadded base64url segments. The JWE protected header follows JweProtectedHeader. The plaintext is the GatewaySignedEnvelope. Only Identity opens the JWE. Sales relays the opaque value. Identity rejects non-canonical base64url segments.",
+      "type": "string",
+      "maxLength": 8192,
+      "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{512,}\\.[A-Za-z0-9_-]{16}\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{21}[AQgw]$",
+      "x-data-classification": {"sensitivity": "RESTRICTED", "categories": ["SECURITY", "OPERATIONAL"]},
+      "x-data-purpose": "single-use gateway session transfer to Identity for an exact sale intake",
+      "x-log-policy": "no ciphertext, plaintext or raw digest",
+      "x-retention-profile": "ephemeral_authority"
+    },
+    "JweProtectedHeader": {
+      "description": "The entire JWE protected header. Identity selects an encryption-only RSA key of at least 3072 bits from local admitted configuration. Gateway obtains the public key through authenticated prior configuration. The private key stays in Identity. The request cannot add key material, key URLs, compression or extra headers.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "enc", "kid", "typ"],
+      "properties": {
+        "alg": {"const": "RSA-OAEP-256"},
+        "enc": {"const": "A256GCM"},
+        "kid": {"$ref": "#/$defs/KeyId"},
+        "typ": {"const": "opencomerix-sales-entry-session-v1+jwe"}
+      }
+    },
+    "GatewaySignedEnvelope": {
+      "description": "JWS Compact signing the entire UTF-8 EnvelopeClaims. This proof is confined to the encrypted plaintext. It authenticates the Gateway origin and does not issue authority or act as an internal JWT. Identity verifies the ES256 signature with a configured Gateway public key dedicated to this purpose and independently checks the live Gateway workload proof within the signed claims.",
+      "type": "string",
+      "maxLength": 5500,
+      "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{85}[AQgw]$"
+    },
+    "GatewaySignatureHeader": {
+      "description": "The entire JWS protected header. The Gateway key is dedicated to signing entry envelopes and is separate from Identity JWT keys. Identity resolves the public key from admitted local configuration. Key material, key URLs and extra headers are forbidden.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "kid", "typ"],
+      "properties": {
+        "alg": {"const": "ES256"},
+        "kid": {"$ref": "#/$defs/KeyId"},
+        "typ": {"const": "opencomerix-sales-entry-origin-v1+jws"}
+      }
+    },
+    "EnvelopeClaims": {
+      "description": "Validate only inside Identity after JWE authentication and JWS signature verification. This representation is never an HTTP input or response. Identity checks exact encodings, times, request and signal binding and a current Gateway workload proof before deciding.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "purpose", "request_hash", "client_signal_hash", "nonce", "issued_at", "expires_at", "session_credential", "gateway_workload_jwt"],
+      "properties": {
+        "version": {"const": "sales-entry-session-v1"},
+        "purpose": {"const": "finalizeOnlineSale"},
+        "request_hash": {"$ref": "#/$defs/Sha256"},
+        "client_signal_hash": {"$ref": "#/$defs/Sha256"},
+        "nonce": {
+          "description": "32 unpredictable bytes, canonically encoded in unpadded base64url. This is the single-use identifier, independent of encryption parameters.",
+          "$ref": "#/$defs/Base64Url32"
+        },
+        "issued_at": {"$ref": "#/$defs/Instant"},
+        "expires_at": {"$ref": "#/$defs/Instant"},
+        "session_credential": {
+          "description": "Current value of the Gateway session credential, confined to the protected envelope and Identity's private memory after opening.",
+          "$ref": "#/$defs/Base64Url32"
+        },
+        "gateway_workload_jwt": {
+          "description": "Identity-issued ES256 service token for client_id gateway-bff.sales-entry, signed caller gateway-bff and audience identity-tenancy.sales-entry. Accepted only as the protected origin proof for this operation.",
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 3000,
+          "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+        }
+      },
+      "x-data-classification": {"sensitivity": "RESTRICTED", "categories": ["SECURITY", "OPERATIONAL"]},
+      "x-data-purpose": "authenticate, bind and consume one gateway session transfer in Identity",
+      "x-log-policy": "no values or raw digests",
+      "x-retention-profile": "ephemeral_authority"
+    },
+    "EntryRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request", "client_signal", "gateway_session_envelope"],
+      "properties": {
+        "request": {"$ref": "#/$defs/FinalizeEntryIntention"},
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal",
+          "x-data-classification": {"sensitivity": "RESTRICTED", "categories": ["SECURITY", "OPERATIONAL"]},
+          "x-data-purpose": "bind separately to the exact gateway request",
+          "x-log-policy": "no values or raw digests",
+          "x-retention-profile": "ephemeral_authority"
+        },
+        "gateway_session_envelope": {"$ref": "#/$defs/GatewaySessionEnvelope"}
+      }
+    },
+    "FinalizeEntryIntention": {
+      "description": "The canonical operation and route are finalizeOnlineSale and POST /api/v1/sales/finalizations even when the private Sales entry path differs. The complete v3 request is bound, including the idempotency key and the required expected_branch_time_zone_version for the IANA branch time zone.",
+      "$ref": "../v3/identity-sales-authority-v3.schema.json#/$defs/FinalizeCanonicalRequest"
+    },
+    "EntryResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delegation", "authorization"],
+      "properties": {
+        "delegation": {
+          "allOf": [
+            {"$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/Delegation"},
+            {"properties": {"operation_id": {"const": "finalizeOnlineSale"}}}
+          ]
+        },
+        "authorization": {
+          "allOf": [
+            {"$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/Authorization"},
+            {"properties": {"operation_id": {"const": "finalizeOnlineSale"}, "permission": {"const": "sales.finalize"}}}
+          ]
+        }
+      }
+    },
+    "KeyId": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"},
+    "Sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "Base64Url32": {"type": "string", "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"},
+    "Instant": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"}
+  }
+}

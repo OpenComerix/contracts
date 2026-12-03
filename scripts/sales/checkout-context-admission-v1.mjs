@@ -4,8 +4,9 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sha256 } from '../../tools/architecture/consumer-gate.mjs';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
-import { operationPointers, parseSource, resolveSelection, worktreeReader } from '../../tools/architecture/graph.mjs';
+import { operationPointers, parseSource, resolveSelection } from '../../tools/architecture/graph.mjs';
 import { verifyJointDelivery } from '../../tools/architecture/joint-delivery.mjs';
+import { beforeIdentityMinimumSource } from './identity-minimum-history-v1.mjs';
 
 export const sourceCommit = '87917f64062b19c4135bac91bc41de45e2569c48';
 const registryPath = 'registry/contracts.json';
@@ -91,11 +92,7 @@ export function verifyCheckoutContextAdmission({ directory = root, finalRevision
   const financeClosure = resolveSelection(source, finance, {
     version: finance.version, operations: ['checkFinanceSaleContext'], pointers: [],
   }, registry);
-  let candidateReader;
-  if (finalRevision === null) {
-    const worktree = readCurrent ?? worktreeReader(directory);
-    candidateReader = file => Buffer.from(worktree(file).toString('latin1').replaceAll('\r\n', '\n'), 'latin1');
-  } else {
+  if (finalRevision !== null) {
     assert(fullSha.test(finalRevision), 'CHECKOUT_FINAL_REVISION');
     assert(!readCurrent, 'JOINT_MIXED_READERS');
     const git = (...args) => execFileSync('git', ['-C', directory, '--no-replace-objects', ...args],
@@ -104,8 +101,10 @@ export function verifyCheckoutContextAdmission({ directory = root, finalRevision
     assert(fullSha.test(initial), 'CHECKOUT_ADMISSION_LINEAGE');
     assert.equal(git('rev-list', '--parents', '-n', '1', initial), `${initial} ${sourceCommit}`, 'CHECKOUT_ADMISSION_LINEAGE');
   }
+  const localReader = readCurrent && (file => Buffer.from(readCurrent(file).toString('latin1').replaceAll('\r\n', '\n'), 'latin1'));
   return verifyJointDelivery({
-    root: directory, sourceCommit, admittedIds, finalRevision, readCurrent: candidateReader,
+    root: directory, sourceCommit, admittedIds, finalRevision, readCurrent: localReader,
+    projectMetadata: beforeIdentityMinimumSource,
     semanticPaths: [...semanticPaths, ...financeClosure.files.map(file => file.path)],
     registrySha256: sha256(JSON.stringify(registry, null, 2) + '\n'),
   });

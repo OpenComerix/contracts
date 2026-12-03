@@ -8,10 +8,14 @@ import { domainIndex } from './registry.mjs';
 // Called once by the capacity's admission verifier, never by a per-file projection.
 // Coverage remains a real owner test of workflow commands/inputs, not a boolean here.
 export function verifyJointDelivery({ root, sourceCommit, admittedIds,
-  finalRevision = null, readCurrent, semanticPaths = [], registrySha256 = null }) {
+  finalRevision = null, readCurrent, semanticPaths = [], registrySha256 = null, projectMetadata }) {
   const git = args => execFileSync('git', ['-C', root, ...args], { windowsHide: true }).toString().trim();
   const sha = value => assert(/^[a-f0-9]{40}$/.test(value ?? ''), 'JOINT_UNRESOLVED_REVISION');
   sha(sourceCommit);
+  if (projectMetadata !== undefined) {
+    assert(typeof projectMetadata === 'function' && /^[a-f0-9]{64}$/.test(registrySha256 ?? ''),
+      'JOINT_METADATA_PROJECTION_REQUIRES_PIN');
+  }
   const reader = createGitReader(), source = reader(root, sourceCommit);
   if (finalRevision !== null) { sha(finalRevision); assert(!readCurrent, 'JOINT_MIXED_READERS'); }
   const head = finalRevision ?? git(['rev-parse', 'HEAD']);
@@ -25,9 +29,11 @@ export function verifyJointDelivery({ root, sourceCommit, admittedIds,
     if (!live.has(file)) live.set(file, Buffer.from(current(file)));
     return Buffer.from(live.get(file));
   };
+  // Historical metadata can be projected onto a pinned registry. Closure and consumer reads stay raw.
+  const readMetadata = file => projectMetadata ? projectMetadata(file, read(file)) : read(file);
   const json = (from, file) => JSON.parse(from(file));
   const before = json(source, 'registry/contracts.json');
-  const registryBytes = read('registry/contracts.json');
+  const registryBytes = readMetadata('registry/contracts.json');
   if (registrySha256 !== null) assert.equal(sha256(registryBytes), registrySha256, 'JOINT_REGISTRY_HASH');
   const after = JSON.parse(registryBytes);
   assert(Array.isArray(admittedIds) && admittedIds.length > 0 &&
@@ -62,7 +68,7 @@ export function verifyJointDelivery({ root, sourceCommit, admittedIds,
     ...consumerIndex.consumers.map(row => 'registry/consumers/' + row.file)])
     assert(read(file).equals(source(file)), 'JOINT_CONSUMER:' + file);
   for (const domain of new Set([...after.contracts, ...after.planned].map(row => row.domain)))
-    assert.deepEqual(json(read, domain + '/index.json'), domainIndex(after, domain), 'JOINT_INDEX');
+    assert.deepEqual(json(readMetadata, domain + '/index.json'), domainIndex(after, domain), 'JOINT_INDEX');
   return { sourceCommit, checkedCommit: finalRevision, publication: 'unverified',
     evidence: finalRevision ? 'git-revision' : 'local-candidate',
     admittedIds: [...admittedIds], closureFiles: files.size, currentReads: live.size };

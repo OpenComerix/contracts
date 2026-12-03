@@ -1,5 +1,12 @@
 # Contratos de identidad y tenencia
 
+
+## Entrada de venta y credenciales técnicas
+
+El [intercambio de entrada v4](http/private/v4/identity-sales-entry-authority-v4.yaml) emite el delegado y verifica `sales.finalize` al entrar a Sales. El sobre de Gateway se abre solo en Identity. La segunda decisión temporal conserva su punto antes del commit.
+
+[H1A v5](http/private/v5/identity-internal-auth-v5.yaml) limita la reutilización adicional a cuatro usos técnicos de la venta online. La admisión y la CI completa preceden a su consumo.
+
 ## Autoridad de venta con versión de zona — F1-VENTA-APERTURA-CAJA
 
 Fuente candidata de [delegación y autorización v3](http/private/v3/identity-sales-authority-v3.yaml), [autoridad temporal v3](http/private/v3/identity-sales-temporal-authority-v3.yaml) y [schema v3](http/shared/v3/identity-sales-authority-v3.schema.json). La forma anterior y la intención de venta con versión de zona se vinculan completas a la decisión. Se conservan caller, audiencia, vigencia y comprobaciones actuales; Sales compara la versión con la configuración devuelta por Identity. [Mapa de Sales y evidencia requerida](../sales/README.md#contexto-al-abrir-caja--f1-venta-apertura-caja).

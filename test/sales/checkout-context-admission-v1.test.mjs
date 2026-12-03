@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { parse } from 'yaml';
@@ -8,6 +11,8 @@ import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { resolveSelection } from '../../tools/architecture/graph.mjs';
 import { admittedIds, expectedCheckoutContextRegistry, sourceCommit, verifyCheckoutContextAdmission } from '../../scripts/sales/checkout-context-admission-v1.mjs';
 
+import { beforeIdentityMinimumSource } from '../../scripts/sales/identity-minimum-history-v1.mjs';
+
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = createGitReader()(root, sourceCommit);
 const current = file => readFileSync(new URL(`../../${file}`, import.meta.url));
@@ -15,7 +20,7 @@ const registryPath = 'registry/contracts.json';
 
 test('the seven roots admit precisely the immutable Sales and Identity source', () => {
   const before = JSON.parse(source(registryPath));
-  const actual = JSON.parse(current(registryPath));
+  const actual = JSON.parse(beforeIdentityMinimumSource(registryPath, current(registryPath)));
   const expected = expectedCheckoutContextRegistry(source);
   assert.deepEqual(actual, expected);
   assert.deepEqual(actual.contracts.slice(0, before.contracts.length), before.contracts);
@@ -59,6 +64,48 @@ test('joint delivery rejects changes to source, semantic dependencies, existing 
     }), error, file);
   }
   assert.throws(() => verifyCheckoutContextAdmission({ finalRevision: sourceCommit }), /CHECKOUT_ADMISSION_LINEAGE/);
+});
+
+test('historical admission projects only the requested commit with an older local HEAD', t => {
+  const parent = realpathSync(tmpdir());
+  const directory = mkdtempSync(join(parent, 'oc-checkout-exact-'));
+  t.after(() => {
+    const target = realpathSync(directory);
+    assert.equal(target, directory);
+    assert.equal(dirname(target), parent);
+    rmSync(target, { recursive: true });
+  });
+  const git = (...args) => execFileSync('git', ['-C', directory, '-c', 'core.autocrlf=false',
+    '-c', 'commit.gpgsign=false', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', ...args],
+  { encoding: 'utf8', windowsHide: true }).trim();
+  const objects = execFileSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-path', 'objects'],
+    { encoding: 'utf8', windowsHide: true }).trim();
+  const previousAdmission = '168cac71e15846e0b54d0600de4a6cc25ca130e5';
+  git('init', '-q', '-b', 'fixture');
+  writeFileSync(join(directory, '.git/objects/info/alternates'), objects + '\n');
+  const olderHead = git('rev-parse', sourceCommit + '^');
+  git('update-ref', 'refs/heads/fixture', olderHead);
+  git('read-tree', previousAdmission);
+  const put = (file, bytes) => {
+    const path = join(directory, file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, bytes);
+    git('add', '--', file);
+  };
+  for (const file of [registryPath, 'identity/index.json', 'sales/index.json']) {
+    put(file, current(file).toString('utf8').replaceAll('\r\n', '\n'));
+  }
+  const revision = git('commit-tree', git('write-tree'), '-p', previousAdmission, '-m', 'Synthetic metadata successor');
+  const proof = verifyCheckoutContextAdmission({ directory, finalRevision: revision });
+  assert.equal(git('rev-parse', 'HEAD'), olderHead);
+  assert.equal(proof.checkedCommit, revision);
+  assert.equal(proof.evidence, 'git-revision');
+  assert.equal(proof.publication, 'unverified');
+
+  const contract = 'sales/http/public/v4/pos-sale-finalization-v4.yaml';
+  put(contract, Buffer.concat([source(contract), Buffer.from(' ')]));
+  const changed = git('commit-tree', git('write-tree'), '-p', revision, '-m', 'Synthetic contract drift');
+  assert.throws(() => verifyCheckoutContextAdmission({ directory, finalRevision: changed }), /JOINT_CLOSURE:/);
 });
 
 const fixturePath = '.ci-artifacts/sales-v2-checkout-context-ci';

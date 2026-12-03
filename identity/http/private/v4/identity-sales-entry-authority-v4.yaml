@@ -1,0 +1,68 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Identity sales entry authority v4",
+    "version": "4.0.0",
+    "description": "Private sale entry for the versioned finalize request. Identity joins creation of the exact delegated request and the fresh entry decision. The final temporal decision remains a separate operation before acceptance.",
+    "license": {"name": "Proprietary", "identifier": "LicenseRef-Proprietary"},
+    "contact": {"name": "OpenComerix"}
+  },
+  "servers": [{"url": "https://owner.internal.example/api/v1", "description": "Illustrative private HTTPS host."}],
+  "tags": [{"name": "Sales", "description": "Identity authority for online sale entry."}],
+  "security": [{"workload": []}],
+  "paths": {
+    "/internal/identity/sales-entry-authorizations": {
+      "post": {
+        "tags": ["Sales"],
+        "operationId": "createSalesEntryAuthorization",
+        "summary": "Create a delegated sale entry and its current authority decision",
+        "description": "Sales calls at ingress before any replay lookup, preparation or data disclosure. Authenticate the outer Sales workload with issuer, key, type, caller, audience and current lifetime. Accept only application/json without compression, unknown or duplicate names, query fields, session cookies or separate origin credentials. Bind the exact public finalizeOnlineSale request and its idempotency key, including the required expected_branch_time_zone_version, by lowercase hexadecimal SHA-256 of RFC 8785 JCS. Bind client_signal separately by lowercase hexadecimal SHA-256 of its exact UTF-8 bytes. Do not substitute the private Sales path or operationId in the canonical request.\n\nThe Gateway envelope is a JWE Compact using RSA-OAEP-256 and A256GCM. Version and key id are authenticated in the protected header. Its plaintext is a JWS Compact with ES256 and an exclusive Gateway entry signing key. Verify origin with that signature and the independent current Identity-issued gateway-bff.sales-entry workload proof. Resolve keys only from admitted local configuration, with separate signing and encryption uses. Reject duplicate header and claims names, other algorithms, compression, external keys and non-canonical encodings. The session credential remains inside the encrypted envelope on the wire. Sales cannot open it. The envelope expires at most 2000 ms after Gateway seals it and must still be valid when Identity commits its consumption. Require issued_at <= Identity time < expires_at. Clock uncertainty cannot extend the expiry.\n\nIdentity checks the current active account, session, credential, organization, membership, MFA, approved proven device, approval, sales.finalize and exact branch/POS scope. In the same local transaction, consume the Gateway nonce once, store the delegation and preserve the existing delegation audit. The consumption record is a scoped nonce digest, with uniqueness across Identity replicas until the envelope is no longer acceptable. A duplicate or mismatched envelope produces no grant. Revalidate after waits and before committing the grant. Issued delegation remains ES256 with caller gateway-bff, audience sales-pos.user-api and maximum 60 seconds. The entry decision is bound to that same delegation and exact request. Sales verifies the returned delegation under v3 and checks the organization, operation, canonicalization version and request hash agree across the request, delegation and decision. Its budget is at most 2000 ms from before the Sales call, including network, credential waits and authority checks. Cap the budget at effective workload, delegation and human-authority expiry. Authentication, denial, timeout or dependency failures close the operation without fallback or automatic retry. Keep the envelope, inner signature, plaintext session credential, raw nonce and tokens out of persistence, history, logs and telemetry. Preserve the existing delegation request and signal digests and the minimal replay marker in the restricted Identity store.\n\nThe entry decision can only authorize the exact replay lookup and preparation under the existing bounded ID-04 window. Before new durable acceptance, Sales sends the same request, signal and returned delegate to checkSalesTemporalAuthorization v3 for another current decision and current branch zone. The entry decision does not replace that check or permit reading sale status after acceptance. Existing private and public operations remain compatible.",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "../../shared/v4/identity-sales-entry-authority-v4.schema.json#/$defs/EntryRequest"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Exact bound delegation and entry decision from one local Identity authority check. No session credential or envelope in the response.",
+            "headers": {
+              "Cache-Control": {"description": "Forbid storage of the response.", "required": true, "schema": {"const": "no-store"}},
+              "Pragma": {"description": "Forbid legacy cache reuse.", "required": true, "schema": {"const": "no-cache"}}
+            },
+            "content": {"application/json": {"schema": {"$ref": "../../shared/v4/identity-sales-entry-authority-v4.schema.json#/$defs/EntryResponse"}}}
+          },
+          "400": {"$ref": "../v2/identity-sales-authority-v2.yaml#/paths/~1internal~1identity~1sales-authorizations/post/responses/400"},
+          "401": {"$ref": "../v2/identity-sales-authority-v2.yaml#/paths/~1internal~1identity~1sales-authorizations/post/responses/401"},
+          "403": {"$ref": "../v2/identity-sales-authority-v2.yaml#/paths/~1internal~1identity~1sales-authorizations/post/responses/403"},
+          "406": {"$ref": "../v2/identity-sales-authority-v2.yaml#/paths/~1internal~1identity~1sales-authorizations/post/responses/406"},
+          "413": {"$ref": "../v2/identity-sales-authority-v2.yaml#/paths/~1internal~1identity~1sales-authorizations/post/responses/413"},
+          "415": {"$ref": "../v2/identity-sales-authority-v2.yaml#/paths/~1internal~1identity~1sales-authorizations/post/responses/415"},
+          "429": {"$ref": "../v2/identity-sales-authority-v2.yaml#/paths/~1internal~1identity~1sales-authorizations/post/responses/429"},
+          "500": {"$ref": "../v2/identity-sales-authority-v2.yaml#/paths/~1internal~1identity~1sales-authorizations/post/responses/500"},
+          "503": {"$ref": "../v2/identity-sales-authority-v2.yaml#/paths/~1internal~1identity~1sales-authorizations/post/responses/503"}
+        },
+        "x-caller": "sales-pos",
+        "x-audience": "identity-tenancy.sales-authority",
+        "x-gateway-origin": {
+          "clientId": "gateway-bff.sales-entry",
+          "caller": "gateway-bff",
+          "audience": "identity-tenancy.sales-entry",
+          "proofLocation": "inside-signed-and-encrypted-gateway-session-envelope"
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Current Sales workload for this fixed caller and audience. Gateway identity is verified separately inside the envelope."
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-error-catalog": "../../../../common/errors/v11/error-catalog-v11.json"
+}

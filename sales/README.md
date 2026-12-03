@@ -1,5 +1,12 @@
 # Sales — mapa y diseño F1-10A
 
+
+## Entrada combinada de venta
+
+La [ruta privada v5](http/private/v5/pos-sale-finalization-entry-v5.yaml) conserva la intención pública, el recibo 202 y la segunda decisión temporal. Recibe el sobre opaco de Gateway y pide a Identity delegación y autoridad de entrada juntas. La ruta publicada conserva los pedidos anteriores.
+
+El [gate de fuente](../scripts/sales/identity-minimum-source-v1.mjs) prepara la validación nativa de la entrada y de la política técnica. La admisión y la CI completa preceden a su consumo.
+
 ## Contexto al abrir caja — F1-VENTA-APERTURA-CAJA
 
 Fuente candidata de [finalización pública v4](http/public/v4/pos-sale-finalization-v4.yaml), [finalización privada v4](http/private/v4/pos-sale-finalization-internal-v4.yaml) y [tipos v4](http/shared/v4/sales-finalize-types-v4.schema.json). El mismo POST admite la intención anterior y la que declara `expected_branch_time_zone_version`. Para una aceptación nueva, Sales compara la versión con la fuente temporal de Identity y ante divergencia devuelve `409 sales_version_conflict` sin efectos. La fecha operativa conserva la hora de recepción y el turno conserva sus verificaciones de Finance. La versión queda vinculada al cuerpo e idempotencia; un replay aceptado conserva su resultado original con autoridad vigente.

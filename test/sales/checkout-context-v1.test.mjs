@@ -5,6 +5,7 @@ import test from 'node:test';
 import { parse } from 'yaml';
 import { fixtures, read, surfaces } from '../../scripts/sales/checkout-context-v1.mjs';
 import { checkoutContextHistoricalFile, includeCheckoutContextPaths } from '../../scripts/sales/checkout-context-history-v1.mjs';
+import { beforeIdentityMinimumSource } from '../../scripts/sales/identity-minimum-history-v1.mjs';
 
 const priorSales = 'sales/http/shared/v3/sales-types-v3.schema.json';
 const nextSales = 'sales/http/shared/v4/sales-finalize-types-v4.schema.json';
@@ -132,7 +133,8 @@ test('historical consumers see their exact prior metadata only for the declared 
   includeCheckoutContextPaths(allowed, live, bytes);
   assert(surfaces.every(file => allowed.has(file)));
   const prior = JSON.parse(checkoutContextHistoricalFile(registry, live));
-  const actual = JSON.parse(live);
+  const checkoutRegistry = beforeIdentityMinimumSource(registry, live);
+  const actual = JSON.parse(checkoutRegistry);
   assert.deepEqual(actual.contracts.slice(0, prior.contracts.length), prior.contracts);
   assert.equal(actual.planned.length + actual.contracts.length - prior.planned.length - prior.contracts.length, 7);
   assert.deepEqual(actual.planned.slice(0, prior.planned.length), prior.planned);
@@ -140,7 +142,7 @@ test('historical consumers see their exact prior metadata only for the declared 
   const drift = Buffer.concat([bytes(workflow), Buffer.from(' ')]);
   assert.strictEqual(checkoutContextHistoricalFile(workflow, drift), drift);
   assert.throws(() => includeCheckoutContextPaths(new Set(), live, file => file === workflow ? drift : bytes(file)),
-    /CHECKOUT_CONTEXT_METADATA/);
+    /(?:IDENTITY_MINIMUM|CHECKOUT_CONTEXT)_METADATA/);
   actual.contracts[0].purpose += ' unreviewed change';
   const changed = Buffer.from(JSON.stringify(actual, null, 2) + '\n');
   assert.strictEqual(checkoutContextHistoricalFile(registry, changed), changed);
