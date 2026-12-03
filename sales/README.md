@@ -5,7 +5,7 @@
 
 La [ruta privada v5](http/private/v5/pos-sale-finalization-entry-v5.yaml) conserva la intención pública, el recibo 202 y la segunda decisión temporal. Recibe el sobre opaco de Gateway y pide a Identity delegación y autoridad de entrada juntas. La ruta publicada conserva los pedidos anteriores.
 
-El [gate de fuente](../scripts/sales/identity-minimum-source-v1.mjs) prepara la validación nativa de la entrada y de la política técnica. La admisión y la CI completa preceden a su consumo.
+El [gate de fuente](../scripts/sales/identity-minimum-source-v1.mjs) prepara la validación nativa de la entrada y de la política técnica. La admisión local registra las ocho raíces de `fd7667ad872422eb84a6c1bf8e4e5de6fa2dd30f`. El [verificador de admisión](../scripts/sales/identity-minimum-admission-v1.mjs) conserva la procedencia, el cierre y los consumidores. La CI completa del SHA final precede a su consumo.
 
 ## Contexto al abrir caja — F1-VENTA-APERTURA-CAJA
 

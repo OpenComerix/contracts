@@ -5,7 +5,7 @@
 
 El [intercambio de entrada v4](http/private/v4/identity-sales-entry-authority-v4.yaml) emite el delegado y verifica `sales.finalize` al entrar a Sales. El sobre de Gateway se abre solo en Identity. La segunda decisión temporal conserva su punto antes del commit.
 
-[H1A v5](http/private/v5/identity-internal-auth-v5.yaml) limita la reutilización adicional a cuatro usos técnicos de la venta online. La admisión y la CI completa preceden a su consumo.
+[H1A v5](http/private/v5/identity-internal-auth-v5.yaml) limita la reutilización adicional a cuatro usos técnicos de la venta online. La [admisión local conjunta](../sales/README.md#entrada-combinada-de-venta) conserva los perfiles y contratos ya publicados. La CI completa del SHA final precede a su consumo.
 
 ## Autoridad de venta con versión de zona — F1-VENTA-APERTURA-CAJA
 
