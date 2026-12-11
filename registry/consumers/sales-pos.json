@@ -2,9 +2,9 @@
   "formatVersion": 1,
   "publication": "published",
   "sourceRepository": "opencomerix/sales-pos",
-  "sourceCommit": "c50d24e71fa9f57f244d2943a6b1daa4f034dc06",
-  "manifestSha256": "aa6fa469c8db632566977b095167b0dfb9c9f1a7407c92ea54f17ba7edfabd8d",
-  "lockSha256": "55b6c865252208628529b66a0c797c49412b4168f673aa04f95c8862f8f91f49",
+  "sourceCommit": "a0b6ae80fcfa2596d9f9c12a3907cc4cd88710f2",
+  "manifestSha256": "0e2daf6d88a12bb3f5969cd562111a3de23d392cf3e5e243777a796a21e43f2c",
+  "lockSha256": "1fb288529ccf2ad09d83a9a4c00f9460dfcdcf3674fed71376cbbe186c305517",
   "manifest": {
     "formatVersion": 1,
     "service": "sales-pos",
@@ -1132,6 +1132,190 @@
           "pnpm contracts:metadata",
           "pnpm test:preparation-connected --id-04"
         ]
+      },
+      {
+        "id": "sales.checkout-context.http-private.v4",
+        "role": "producer",
+        "version": "4.0.0",
+        "operations": [
+          "finalizeOnlineSale"
+        ],
+        "pointers": [],
+        "purpose": "F1-VENTA-APERTURA-CAJA — versión de zona vinculada y validación de contexto antes de aceptar.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:cov",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
+      },
+      {
+        "id": "identity.sales-authority.http.v3",
+        "role": "consumer",
+        "version": "3.0.0",
+        "operations": [
+          "checkSalesAuthorization"
+        ],
+        "pointers": [],
+        "purpose": "F1-VENTA-APERTURA-CAJA — versión de zona vinculada y validación de contexto antes de aceptar.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:cov",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
+      },
+      {
+        "id": "identity.sales-temporal-authority.http.v3",
+        "role": "consumer",
+        "version": "3.0.0",
+        "operations": [
+          "checkSalesTemporalAuthorization"
+        ],
+        "pointers": [],
+        "purpose": "F1-VENTA-APERTURA-CAJA — versión de zona vinculada y validación de contexto antes de aceptar.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:cov",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
+      },
+      {
+        "id": "sales.finalization-stream.http-private.v6",
+        "role": "producer",
+        "version": "6.0.0",
+        "operations": [
+          "finalizeOnlineSaleWithEntryAuthority"
+        ],
+        "pointers": [],
+        "purpose": "Accept a versioned intent and optionally deliver an authorized terminal result over one private stream.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:unit",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
+      },
+      {
+        "id": "sales.finalization-stream.types.v5",
+        "role": "validation",
+        "version": "v5",
+        "operations": [],
+        "pointers": [
+          "/$defs/AcceptedFrame",
+          "/$defs/ReadyFrame",
+          "/$defs/RevealRequest",
+          "/$defs/PrivateResultFrame"
+        ],
+        "purpose": "Validate each bounded private sequence record.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:unit",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
+      },
+      {
+        "id": "identity.sales-entry-authority.http.v4",
+        "role": "consumer",
+        "version": "4.0.0",
+        "operations": [
+          "createSalesEntryAuthorization"
+        ],
+        "pointers": [],
+        "purpose": "Exchange the opaque Gateway envelope for a bound delegation and fresh entry authority.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:unit",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
+      },
+      {
+        "id": "identity.sales-entry-authority.types.v4",
+        "role": "validation",
+        "version": "v4",
+        "operations": [],
+        "pointers": [
+          "/$defs/EntryRequest",
+          "/$defs/EntryResponse",
+          "/$defs/GatewaySessionEnvelope"
+        ],
+        "purpose": "Validate entry and envelope without opening the protected value.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:unit",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
+      },
+      {
+        "id": "identity.sales-continuation-authority.http.v5",
+        "role": "consumer",
+        "version": "5.0.0",
+        "operations": [
+          "checkSalesContinuationAuthority"
+        ],
+        "pointers": [],
+        "purpose": "Obtain current temporal commit and independent reveal decisions in the same exchange.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:unit",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
+      },
+      {
+        "id": "identity.sales-continuation-authority.types.v5",
+        "role": "validation",
+        "version": "v5",
+        "operations": [],
+        "pointers": [
+          "/$defs/CommitRequest",
+          "/$defs/CommitResponse",
+          "/$defs/RevealRequest",
+          "/$defs/RevealResponse"
+        ],
+        "purpose": "Validate the Identity commit and reveal records for the same stream.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:unit",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
+      },
+      {
+        "id": "identity.internal-auth.v6",
+        "role": "consumer",
+        "version": "6.0.0",
+        "operations": [
+          "issueInternalServiceToken"
+        ],
+        "pointers": [],
+        "purpose": "Acquire only the bound technical credentials admitted for online sales.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:unit",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
+      },
+      {
+        "id": "identity.workload-token-reuse.policy.v6",
+        "role": "validation",
+        "version": "v6",
+        "operations": [],
+        "pointers": [
+          ""
+        ],
+        "purpose": "Bind technical reuse to fixed Identity entry and continuation profiles and Finance result reads.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm test:unit",
+          "pnpm test:integration",
+          "pnpm test:preparation-connected"
+        ]
       }
     ],
     "assets": [
@@ -1701,6 +1885,41 @@
         "destination": "test/contract/id-04/contracts/sales/fixtures/preparation-window/v1/scenarios.json",
         "representation": "exact",
         "purpose": "validation"
+      },
+      {
+        "contractId": "sales.checkout-context.http-private.v4",
+        "sourcePath": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+        "destination": "src/modules/sale-process/transport/contracts/sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+        "representation": "exact",
+        "purpose": "runtime"
+      },
+      {
+        "contractId": "identity.sales-authority.http.v3",
+        "sourcePath": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+        "destination": "src/modules/sale-process/transport/contracts/identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+        "representation": "exact",
+        "purpose": "runtime"
+      },
+      {
+        "contractId": "sales.finalization-stream.types.v5",
+        "sourcePath": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+        "destination": "src/modules/sale-process/transport/contracts/sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+        "representation": "exact",
+        "purpose": "runtime"
+      },
+      {
+        "contractId": "identity.sales-entry-authority.types.v4",
+        "sourcePath": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+        "destination": "src/modules/sale-process/transport/contracts/identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+        "representation": "exact",
+        "purpose": "runtime"
+      },
+      {
+        "contractId": "identity.sales-continuation-authority.types.v5",
+        "sourcePath": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+        "destination": "src/modules/sale-process/transport/contracts/identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+        "representation": "exact",
+        "purpose": "runtime"
       }
     ],
     "bindings": []
@@ -1708,7 +1927,7 @@
   "lock": {
     "formatVersion": 1,
     "service": "sales-pos",
-    "manifestSha256": "aa6fa469c8db632566977b095167b0dfb9c9f1a7407c92ea54f17ba7edfabd8d",
+    "manifestSha256": "0e2daf6d88a12bb3f5969cd562111a3de23d392cf3e5e243777a796a21e43f2c",
     "entries": [
       {
         "id": "sales.inventory-step-authority.http.v1",
@@ -11115,6 +11334,3152 @@
         ],
         "selectionSha256": "daddb54b675b2cebf505a2a36524aa2f82150d7d3b811acca21ba2f14d3826bd",
         "runtimeSha256": "daddb54b675b2cebf505a2a36524aa2f82150d7d3b811acca21ba2f14d3826bd"
+      },
+      {
+        "id": "sales.checkout-context.http-private.v4",
+        "role": "producer",
+        "version": "4.0.0",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "87917f64062b19c4135bac91bc41de45e2569c48",
+        "tag": null,
+        "tagObject": null,
+        "root": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+        "operations": [
+          "finalizeOnlineSale"
+        ],
+        "pointers": [],
+        "files": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "sha256": "4784e607671f090bf701d5f5bbedf87f5c658aa77562e8cb90fa44e359c74df4"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "sha256": "501a9f509edc765afa1bf2e5a112cf13dba71596d7b67544b93da3b049660c24"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "sha256": "e04940c30b5484ff1996dfceaed5e8da74d4c6a5d5ea959a62dd12e60924b9a3"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "sha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "sha256": "cb95603d0c140a979aa0fca03481df65b77b59e722d81cac8ad753560a9ce112"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "sha256": "709e36b3308e91902d41f15026f29d2e59567f38c17544882b78138ae50c5e93"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "sha256": "9e0a728a9da726e934e91362726a2b8ca5406bdab940016b2efb3ed91699965c"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "sha256": "db9addeea987e8c5894632379891816b2dfc544fc853aa38255f381ac4edce6a"
+          }
+        ],
+        "units": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/PriceDecimal",
+            "sha256": "77b628299a28c7c5527866227c4a321dea60b2fd3d83985d0dcca80188fedf65"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/QuantityDecimal",
+            "sha256": "db5209c8639a290aff3ea548240f91c73bc69de060104d9a8c1e24c545ed5e7b"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "00798d0bb587f228b92253c4ff035dd1092ab9c9ff74adc675b4bb0ff9fdd329"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$defs/TaxCode",
+            "sha256": "5c452204213aa7b3076a5b080d1c7da9be5c8feabfcb60ce7aa3d7f0cac00476"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "a8d82890391e595dfe7bcc47f0c594e2b237c9ff83d62feec3489135cfb0f723"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$defs/Reference",
+            "sha256": "894c01e5719a7ae434ef165230323c5f7fb17900ad3d988be70473958d3709a6"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "be88c80c7a10c2894aaa5bb5cbdb1d3ffe2e95663b3f9255039994bbc5e3de69"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "",
+            "sha256": "579114db9b319c285958c1655f605f8e96fb666234155c887edadde11f92653b"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "1091f451ad2cd705658e6477f777bbfe9976e969ee5727e08dfca6648b25d9aa"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/202",
+            "sha256": "b75e5a5b8e3db416050775d2df3dc5a02355cce8a4b77577eafe4e50b73a5538"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/400",
+            "sha256": "10683997b234701a7352d555e0c240b7e5170e1549649e395d1e8c0cec1b1ecf"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/401",
+            "sha256": "6a85ba7aab26d55c452cbf7495b2fcc4ab9652fd424a6a83d4e6deb72886aea3"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/403",
+            "sha256": "e7e1c0b159a7a08a9dafba60d8a1f7ea42fe051bbf49068b9a6f813e93fab9df"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/404",
+            "sha256": "2daf612574c0109bec0467b2f23a8dba004d57e45e652ed3d01dcd6c551c9d63"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/406",
+            "sha256": "28eb1b44c302bd236d3c1a729caa9fde2aa69f1cffa9e081ac3e2dcc0a545ee8"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/409",
+            "sha256": "0090537bec1d66674b5af1502abde6f0b99dba2fde88eb56721837db0e54e0fa"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/413",
+            "sha256": "de3a6851b7c502b7c0e69ec810669b0f2dad4c9496942fcb1527ec874ee09abb"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/415",
+            "sha256": "0951e6b8204cc8c4b4fe7e9accade63101113a1d67339fc1738d04411dbc4736"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/422",
+            "sha256": "30e2e5836efb9c29d7b9e50147a61dc548d441cf4627fc834749c2db26f804fd"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/429",
+            "sha256": "15d8ebe3d0bc01ddca1aa56b7d32f9be8a9763c8ed12c2435f80db0d52eacd1d"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/500",
+            "sha256": "78dfb6144e6f89cb0a2a91078b50ed1f09cbc686001a7ed00bd46befb79e6f4a"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/503",
+            "sha256": "9c387f755d5fb257aec56b7238994e79a580994ebe5d84c2c72d39fa6c25d881"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/504",
+            "sha256": "0695ed35d0920cbbc43613b196104b0a2e891db85e7fcb7e0f46800bdefa212b"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/components/securitySchemes/delegation",
+            "sha256": "84d2a648d545df2f230f37013d002c67de3edbdcccd07d8b6fd3924ec66162e3"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/components/securitySchemes/workload",
+            "sha256": "e9d1a7e57dae884db73f0ed577ace8ba662aa9170bde055f11019d42b2210e37"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post",
+            "sha256": "b50a3d3ab8b35a34b93432f80bdb61e7a2a4bae168ff3e811c5266fde876f8c7"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/security",
+            "sha256": "31bc6fa95175f3ce7bdd040053dca5dbbb17cd76b62133759d3865d434456568"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/servers",
+            "sha256": "20c8200500a010bc4ce144688aac1259b8c32b6893fc07b0a8e55108b89016a3"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/Accepted",
+            "sha256": "a53c8fc0bc42c00513fbcd4fe5f56532ea07ca6e39514335d5bd37b3fab16ffc"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/Finalize",
+            "sha256": "466489b4b2778b823074b872ad7137f97dc3c2dc2cedf2d1123b8324e083bf65"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/FinalizeLine",
+            "sha256": "d9a5e781e57cfd96e7866de342a86c29b6eaa1ed6a72cd15c356435fafb2575e"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/HttpAccepted",
+            "sha256": "12a43d35551d674692ce1c15593128764b9793131aa757d8da0686621f9dff5b"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/OperatingDate",
+            "sha256": "88eb97b4de973ff8deea520aec91536e973b0c842424d0d5d0fb0d46b4364158"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/RequestContext",
+            "sha256": "b6f7c2da2601351941e796d4f966d5b5ecdb35d950ef1ac91117cc2d89117c26"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "49d8ecd13649199685b01529ec1e6a05c0075502cf4ff0dff2093fe3790e87e9"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$defs/Finalize",
+            "sha256": "616246ee510a70e0ab4a9568a8bd4c19d0ae28636be5fee77e05b60280e337b2"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$defs/FinalizeWithBranchZoneVersion",
+            "sha256": "46f94fcf8cc771eff00d86a1a9a0e964280db4e3fa54e77d87803fcb6a1bdd80"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "fe4f477ee211ccdceaf396c1022639393cee15031946bb33aa34b035136bf29f"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "cd9193b314e76c009b98261c61d2cb66ace6bac53ffab3dffa5e7addcc94590d",
+        "runtimeSha256": "26a8f2b0cf17530d44948f81a76205e8ab97d5775764ef131d916a1a5bc05127"
+      },
+      {
+        "id": "identity.sales-authority.http.v3",
+        "role": "consumer",
+        "version": "3.0.0",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "87917f64062b19c4135bac91bc41de45e2569c48",
+        "tag": null,
+        "tagObject": null,
+        "root": "identity/http/private/v3/identity-sales-authority-v3.yaml",
+        "operations": [
+          "checkSalesAuthorization"
+        ],
+        "pointers": [],
+        "files": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "sha256": "4784e607671f090bf701d5f5bbedf87f5c658aa77562e8cb90fa44e359c74df4"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "sha256": "501a9f509edc765afa1bf2e5a112cf13dba71596d7b67544b93da3b049660c24"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "sha256": "e04940c30b5484ff1996dfceaed5e8da74d4c6a5d5ea959a62dd12e60924b9a3"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "sha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "sha256": "73a80297aa9922cf564e85b5b3d9b7a26067a1ecb5175fc5c1c25fdd9f0abac1"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-authority-v3.yaml",
+            "sha256": "a3bcdb1d3f7652d52c562269b577ecaa3a98bb968933b4a6234f614079129b0b"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "sha256": "e91b4422886e6b0712969a05afde56a901f75b912ea5ebd319f6c0a85cfcf728"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "sha256": "e918f4d04da58079c1464654d78316d7f8e74289231f7d1063fb15fca56eb683"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "sha256": "9e0a728a9da726e934e91362726a2b8ca5406bdab940016b2efb3ed91699965c"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "sha256": "db9addeea987e8c5894632379891816b2dfc544fc853aa38255f381ac4edce6a"
+          }
+        ],
+        "units": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/PriceDecimal",
+            "sha256": "77b628299a28c7c5527866227c4a321dea60b2fd3d83985d0dcca80188fedf65"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/QuantityDecimal",
+            "sha256": "db5209c8639a290aff3ea548240f91c73bc69de060104d9a8c1e24c545ed5e7b"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "00798d0bb587f228b92253c4ff035dd1092ab9c9ff74adc675b4bb0ff9fdd329"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$defs/TaxCode",
+            "sha256": "5c452204213aa7b3076a5b080d1c7da9be5c8feabfcb60ce7aa3d7f0cac00476"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "a8d82890391e595dfe7bcc47f0c594e2b237c9ff83d62feec3489135cfb0f723"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$defs/Reference",
+            "sha256": "894c01e5719a7ae434ef165230323c5f7fb17900ad3d988be70473958d3709a6"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "be88c80c7a10c2894aaa5bb5cbdb1d3ffe2e95663b3f9255039994bbc5e3de69"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "",
+            "sha256": "579114db9b319c285958c1655f605f8e96fb666234155c887edadde11f92653b"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "1091f451ad2cd705658e6477f777bbfe9976e969ee5727e08dfca6648b25d9aa"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/200",
+            "sha256": "92db07b4772aa73b09cdd6d8106590e495bd198acb2202a28b5ca6460b7ac19c"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/400",
+            "sha256": "0dab196fb4366d04d580e0b3b2cd266949c9c911009976977400a539a8afdc33"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/401",
+            "sha256": "b019a7b0ef6325ba30394e9521dfffcfc8bc68d8312dfab915ed0037b61dea61"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/403",
+            "sha256": "7cc6a49edc11c5096429290fe34d41b2d26c7df5031a63dc1ca04c9841f5d362"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/406",
+            "sha256": "28eb1b44c302bd236d3c1a729caa9fde2aa69f1cffa9e081ac3e2dcc0a545ee8"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/413",
+            "sha256": "de3a6851b7c502b7c0e69ec810669b0f2dad4c9496942fcb1527ec874ee09abb"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/415",
+            "sha256": "0951e6b8204cc8c4b4fe7e9accade63101113a1d67339fc1738d04411dbc4736"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/429",
+            "sha256": "15d8ebe3d0bc01ddca1aa56b7d32f9be8a9763c8ed12c2435f80db0d52eacd1d"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/500",
+            "sha256": "78dfb6144e6f89cb0a2a91078b50ed1f09cbc686001a7ed00bd46befb79e6f4a"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/503",
+            "sha256": "9c387f755d5fb257aec56b7238994e79a580994ebe5d84c2c72d39fa6c25d881"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-authority-v3.yaml",
+            "pointer": "/components/securitySchemes/workload",
+            "sha256": "e9d1a7e57dae884db73f0ed577ace8ba662aa9170bde055f11019d42b2210e37"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-authority-v3.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-authority-v3.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post",
+            "sha256": "e7a15971d444547363b7f1d070edac2b06c62bfb536ea594cf17c5f86d7055f5"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-authority-v3.yaml",
+            "pointer": "/servers",
+            "sha256": "20c8200500a010bc4ce144688aac1259b8c32b6893fc07b0a8e55108b89016a3"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/Authorization",
+            "sha256": "54481e21e4088f160139c2e976db721b867d0c4b382da870242f5a68c1647b1c"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/CanonicalRequest",
+            "sha256": "69aee455f8b3e10eb511d05acc293b6dcc7abdf238160a986febdedfa914c3b9"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/ClientSignal",
+            "sha256": "f88086f9ff0fdd7b28ae03628f4f33d507eeb36dd325120955fc395658577f0b"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$id",
+            "sha256": "e928675c500fbccae66afc8c68cec08a254447693283ffd7c0cd0e41a279820f"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/AuthorizationRequest",
+            "sha256": "197730d33fe92dc0c52b774c62149ebfeb0e28680576b168d5ef44957264922c"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/CanonicalRequest",
+            "sha256": "85614ff0ccfc098a6fba72399320746a535eec58f6e8ef282540685f55632d84"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/FinalizeCanonicalRequest",
+            "sha256": "7c229d1aafc07b5bb7592fa7eecba93357b35e26fe88d5949feb9da3cef0f963"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "2e665a094364bd5ec56073b824e76ae65565f3143675f48feed14851be47be29"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/Finalize",
+            "sha256": "466489b4b2778b823074b872ad7137f97dc3c2dc2cedf2d1123b8324e083bf65"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/FinalizeLine",
+            "sha256": "d9a5e781e57cfd96e7866de342a86c29b6eaa1ed6a72cd15c356435fafb2575e"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/HistoryRequest",
+            "sha256": "1e6e3bc40a06f918078116aa823eabdc099a3d70b1193dcb3a0b86f7f94d69b6"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/OperatingDate",
+            "sha256": "88eb97b4de973ff8deea520aec91536e973b0c842424d0d5d0fb0d46b4364158"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/RequestContext",
+            "sha256": "b6f7c2da2601351941e796d4f966d5b5ecdb35d950ef1ac91117cc2d89117c26"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/Resume",
+            "sha256": "18e52f5d3635486b0d9841f756b814cc943b3ca8603011d212d9da026720a244"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "49d8ecd13649199685b01529ec1e6a05c0075502cf4ff0dff2093fe3790e87e9"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$defs/FinalizeWithBranchZoneVersion",
+            "sha256": "46f94fcf8cc771eff00d86a1a9a0e964280db4e3fa54e77d87803fcb6a1bdd80"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "fe4f477ee211ccdceaf396c1022639393cee15031946bb33aa34b035136bf29f"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "03d0deaa81b9e7de5c2d2aad7e3b848e76b52611bb70b5541f97a9152e2f27b1",
+        "runtimeSha256": "3a64369fb8b7e8a80f52634923c862ff0364e9d21123c83077d24e706bcf7f9a"
+      },
+      {
+        "id": "identity.sales-temporal-authority.http.v3",
+        "role": "consumer",
+        "version": "3.0.0",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "87917f64062b19c4135bac91bc41de45e2569c48",
+        "tag": null,
+        "tagObject": null,
+        "root": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+        "operations": [
+          "checkSalesTemporalAuthorization"
+        ],
+        "pointers": [],
+        "files": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "sha256": "4784e607671f090bf701d5f5bbedf87f5c658aa77562e8cb90fa44e359c74df4"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "sha256": "501a9f509edc765afa1bf2e5a112cf13dba71596d7b67544b93da3b049660c24"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "sha256": "e04940c30b5484ff1996dfceaed5e8da74d4c6a5d5ea959a62dd12e60924b9a3"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "sha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "sha256": "1bf7a255bdab2db1320a73c1c5c49819cfe9ec9ce98d09687aa8ccb6bae6b745"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "sha256": "a3338873a6974e936231b29cb01416dd7bf58db5b9ea59ef6736a2067cdaa7dd"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "sha256": "470e1168751c4cf4426b7fa0111a8f5efad5ad6c81ae924436de6cfbaffd1dfd"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "sha256": "347a212d558e7054aed87358b09cee62b2aaf7f3a8ba617eb4ca0344205af860"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "sha256": "87222f8e1b7df115a66b789d226360e362e566de0f22e93feb8a7c8cf2b202b1"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "sha256": "e91b4422886e6b0712969a05afde56a901f75b912ea5ebd319f6c0a85cfcf728"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "sha256": "e918f4d04da58079c1464654d78316d7f8e74289231f7d1063fb15fca56eb683"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "sha256": "9e0a728a9da726e934e91362726a2b8ca5406bdab940016b2efb3ed91699965c"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "sha256": "db9addeea987e8c5894632379891816b2dfc544fc853aa38255f381ac4edce6a"
+          }
+        ],
+        "units": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/PriceDecimal",
+            "sha256": "77b628299a28c7c5527866227c4a321dea60b2fd3d83985d0dcca80188fedf65"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/QuantityDecimal",
+            "sha256": "db5209c8639a290aff3ea548240f91c73bc69de060104d9a8c1e24c545ed5e7b"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "00798d0bb587f228b92253c4ff035dd1092ab9c9ff74adc675b4bb0ff9fdd329"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$defs/TaxCode",
+            "sha256": "5c452204213aa7b3076a5b080d1c7da9be5c8feabfcb60ce7aa3d7f0cac00476"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "a8d82890391e595dfe7bcc47f0c594e2b237c9ff83d62feec3489135cfb0f723"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$defs/Reference",
+            "sha256": "894c01e5719a7ae434ef165230323c5f7fb17900ad3d988be70473958d3709a6"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "be88c80c7a10c2894aaa5bb5cbdb1d3ffe2e95663b3f9255039994bbc5e3de69"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "",
+            "sha256": "579114db9b319c285958c1655f605f8e96fb666234155c887edadde11f92653b"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "1091f451ad2cd705658e6477f777bbfe9976e969ee5727e08dfca6648b25d9aa"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/200",
+            "sha256": "7916634aefd40b75643b5f2dee81e957b9e215f50a325f4f15e9a00a047bc65b"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/400",
+            "sha256": "0dab196fb4366d04d580e0b3b2cd266949c9c911009976977400a539a8afdc33"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/401",
+            "sha256": "b019a7b0ef6325ba30394e9521dfffcfc8bc68d8312dfab915ed0037b61dea61"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/403",
+            "sha256": "7cc6a49edc11c5096429290fe34d41b2d26c7df5031a63dc1ca04c9841f5d362"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/406",
+            "sha256": "28eb1b44c302bd236d3c1a729caa9fde2aa69f1cffa9e081ac3e2dcc0a545ee8"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/413",
+            "sha256": "de3a6851b7c502b7c0e69ec810669b0f2dad4c9496942fcb1527ec874ee09abb"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/415",
+            "sha256": "0951e6b8204cc8c4b4fe7e9accade63101113a1d67339fc1738d04411dbc4736"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/429",
+            "sha256": "15d8ebe3d0bc01ddca1aa56b7d32f9be8a9763c8ed12c2435f80db0d52eacd1d"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/500",
+            "sha256": "78dfb6144e6f89cb0a2a91078b50ed1f09cbc686001a7ed00bd46befb79e6f4a"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/503",
+            "sha256": "9c387f755d5fb257aec56b7238994e79a580994ebe5d84c2c72d39fa6c25d881"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/components/securitySchemes/workload",
+            "sha256": "e9d1a7e57dae884db73f0ed577ace8ba662aa9170bde055f11019d42b2210e37"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post",
+            "sha256": "d144b7505495b8b153e4a8e5be98f688c18fabca6b5e77b1c109cd756417f9fc"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/servers",
+            "sha256": "20c8200500a010bc4ce144688aac1259b8c32b6893fc07b0a8e55108b89016a3"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "pointer": "/$defs/HttpSnapshot",
+            "sha256": "2c6acd591126692bc240e821eb95a6e9adaf9fa28aae88678f5563fd6bcdffbc"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "pointer": "/$defs/Snapshot",
+            "sha256": "69c42e59d1871dd09f27c3315f645842c87e819eb4f949825ff865c25bcd0e14"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "590072bbac83d27cfc6e3e1ba1fb53b49923dadbb0dec8eb30213c0ed0573bd1"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "pointer": "/$defs/Authorization",
+            "sha256": "54481e21e4088f160139c2e976db721b867d0c4b382da870242f5a68c1647b1c"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "b852500ace8def973c801e14e233d858aca53d36eca1e2de055cc4b89b3dc772"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "pointer": "/$defs/HttpResult",
+            "sha256": "374fc0505c9da29858eb5c1d4dd2d5f23a5f31239c13ef521e37fa54c5e4aaa5"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "pointer": "/$defs/Result",
+            "sha256": "b59108f6a8a3b0261429d37dc5b5c37ca9aca8bcbaec4bb457de199a9383b309"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "5622232146237151ce4e9f9afaf736ba2324eeffd0a75aabd5f1494b36fdea1c"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/CanonicalRequest",
+            "sha256": "69aee455f8b3e10eb511d05acc293b6dcc7abdf238160a986febdedfa914c3b9"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/ClientSignal",
+            "sha256": "f88086f9ff0fdd7b28ae03628f4f33d507eeb36dd325120955fc395658577f0b"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$id",
+            "sha256": "e928675c500fbccae66afc8c68cec08a254447693283ffd7c0cd0e41a279820f"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/AuthorizationRequest",
+            "sha256": "197730d33fe92dc0c52b774c62149ebfeb0e28680576b168d5ef44957264922c"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/CanonicalRequest",
+            "sha256": "85614ff0ccfc098a6fba72399320746a535eec58f6e8ef282540685f55632d84"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/FinalizeCanonicalRequest",
+            "sha256": "7c229d1aafc07b5bb7592fa7eecba93357b35e26fe88d5949feb9da3cef0f963"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "2e665a094364bd5ec56073b824e76ae65565f3143675f48feed14851be47be29"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/Finalize",
+            "sha256": "466489b4b2778b823074b872ad7137f97dc3c2dc2cedf2d1123b8324e083bf65"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/FinalizeLine",
+            "sha256": "d9a5e781e57cfd96e7866de342a86c29b6eaa1ed6a72cd15c356435fafb2575e"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/HistoryRequest",
+            "sha256": "1e6e3bc40a06f918078116aa823eabdc099a3d70b1193dcb3a0b86f7f94d69b6"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/OperatingDate",
+            "sha256": "88eb97b4de973ff8deea520aec91536e973b0c842424d0d5d0fb0d46b4364158"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/RequestContext",
+            "sha256": "b6f7c2da2601351941e796d4f966d5b5ecdb35d950ef1ac91117cc2d89117c26"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/Resume",
+            "sha256": "18e52f5d3635486b0d9841f756b814cc943b3ca8603011d212d9da026720a244"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "49d8ecd13649199685b01529ec1e6a05c0075502cf4ff0dff2093fe3790e87e9"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$defs/FinalizeWithBranchZoneVersion",
+            "sha256": "46f94fcf8cc771eff00d86a1a9a0e964280db4e3fa54e77d87803fcb6a1bdd80"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "fe4f477ee211ccdceaf396c1022639393cee15031946bb33aa34b035136bf29f"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "03738129d11f417ea28c9dc95a5fecc5517926a2f87082542b4fc7b670398bae",
+        "runtimeSha256": "b7c28ad409bd8e4ed7ae2426995df5a06e23794500f5be99b484d7275dc73703"
+      },
+      {
+        "id": "sales.finalization-stream.http-private.v6",
+        "role": "producer",
+        "version": "6.0.0",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "f902593952fc9c74b66d92c2ed8c18e4fd150b4e",
+        "tag": null,
+        "tagObject": null,
+        "root": "sales/http/private/v6/pos-sale-finalization-entry-v6.yaml",
+        "operations": [
+          "finalizeOnlineSaleWithEntryAuthority"
+        ],
+        "pointers": [],
+        "files": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "sha256": "4784e607671f090bf701d5f5bbedf87f5c658aa77562e8cb90fa44e359c74df4"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "sha256": "501a9f509edc765afa1bf2e5a112cf13dba71596d7b67544b93da3b049660c24"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "sha256": "e04940c30b5484ff1996dfceaed5e8da74d4c6a5d5ea959a62dd12e60924b9a3"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "sha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "sha256": "e91b4422886e6b0712969a05afde56a901f75b912ea5ebd319f6c0a85cfcf728"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "sha256": "9f3ec305b410961e62eea4eb2780682785ea2aae3cf54073831de0bcf0469fab"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "sha256": "baf7a9c64a5bff4870ae102e972275e51b64e82bca1ec493dca7db21620d2bee"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "sha256": "cb95603d0c140a979aa0fca03481df65b77b59e722d81cac8ad753560a9ce112"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "sha256": "709e36b3308e91902d41f15026f29d2e59567f38c17544882b78138ae50c5e93"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "sha256": "5b2f7a2552f1a652ca1792f71f28c953dd49177c6c40b285ac3e3b4bfbe3500e"
+          },
+          {
+            "path": "sales/http/private/v6/pos-sale-finalization-entry-v6.yaml",
+            "sha256": "d1bc674c48e396236f4556523c3554716c58e683558fa030e7603ad3df45e027"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "sha256": "9e0a728a9da726e934e91362726a2b8ca5406bdab940016b2efb3ed91699965c"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "sha256": "db9addeea987e8c5894632379891816b2dfc544fc853aa38255f381ac4edce6a"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "sha256": "9fb2a3f1bf40131083817a3e5e15a812b90d519967b2e56a441ce277efb3cd17"
+          }
+        ],
+        "units": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/PriceDecimal",
+            "sha256": "77b628299a28c7c5527866227c4a321dea60b2fd3d83985d0dcca80188fedf65"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/QuantityDecimal",
+            "sha256": "db5209c8639a290aff3ea548240f91c73bc69de060104d9a8c1e24c545ed5e7b"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "00798d0bb587f228b92253c4ff035dd1092ab9c9ff74adc675b4bb0ff9fdd329"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$defs/TaxCode",
+            "sha256": "5c452204213aa7b3076a5b080d1c7da9be5c8feabfcb60ce7aa3d7f0cac00476"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "a8d82890391e595dfe7bcc47f0c594e2b237c9ff83d62feec3489135cfb0f723"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$defs/Reference",
+            "sha256": "894c01e5719a7ae434ef165230323c5f7fb17900ad3d988be70473958d3709a6"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "be88c80c7a10c2894aaa5bb5cbdb1d3ffe2e95663b3f9255039994bbc5e3de69"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "",
+            "sha256": "579114db9b319c285958c1655f605f8e96fb666234155c887edadde11f92653b"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "1091f451ad2cd705658e6477f777bbfe9976e969ee5727e08dfca6648b25d9aa"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/ClientSignal",
+            "sha256": "f88086f9ff0fdd7b28ae03628f4f33d507eeb36dd325120955fc395658577f0b"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$id",
+            "sha256": "e928675c500fbccae66afc8c68cec08a254447693283ffd7c0cd0e41a279820f"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$defs/GatewaySessionEnvelope",
+            "sha256": "0e7f22068d11453e52046bba9c5fe107cfde63a76de0e75fc318f2496942c051"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "35998b3323f1ec5ca8d3177abbc48b8d8ffc9093968c279554f049a6b83459ed"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RevealChallenge",
+            "sha256": "6e6164f0f07a698db18da679f869290ef70b5e577a7682fc672e456dff43ce9c"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RevealRequest",
+            "sha256": "3eb017e356b60e5dbb71b7602a4acaf71e8cc92bdcb63ce4beb6fa2dffcb4cd5"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$id",
+            "sha256": "f1e927c88ac9979d44074839968fc45d323bd8fa94a939f818b0cdfb6d012ce6"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/202/headers/Cache-Control",
+            "sha256": "e229b2760cdacfa4bc9c82c4b121363050aaffcbbea7468515f672a4f7bfc45a"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/202/headers/Idempotency-Replayed",
+            "sha256": "4656ad4103e33ff5bb327ba989087d3fd53a11260cd2499a0b3911f55481b470"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/202/headers/Location",
+            "sha256": "ac82ba52d51bcacca1b3ef36224d3a215215e2c66c96605e69bc830dd698ba5f"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/400",
+            "sha256": "10683997b234701a7352d555e0c240b7e5170e1549649e395d1e8c0cec1b1ecf"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/401",
+            "sha256": "6a85ba7aab26d55c452cbf7495b2fcc4ab9652fd424a6a83d4e6deb72886aea3"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/403",
+            "sha256": "e7e1c0b159a7a08a9dafba60d8a1f7ea42fe051bbf49068b9a6f813e93fab9df"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/404",
+            "sha256": "2daf612574c0109bec0467b2f23a8dba004d57e45e652ed3d01dcd6c551c9d63"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/406",
+            "sha256": "28eb1b44c302bd236d3c1a729caa9fde2aa69f1cffa9e081ac3e2dcc0a545ee8"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/409",
+            "sha256": "0090537bec1d66674b5af1502abde6f0b99dba2fde88eb56721837db0e54e0fa"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/413",
+            "sha256": "de3a6851b7c502b7c0e69ec810669b0f2dad4c9496942fcb1527ec874ee09abb"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/415",
+            "sha256": "0951e6b8204cc8c4b4fe7e9accade63101113a1d67339fc1738d04411dbc4736"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/422",
+            "sha256": "30e2e5836efb9c29d7b9e50147a61dc548d441cf4627fc834749c2db26f804fd"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/429",
+            "sha256": "15d8ebe3d0bc01ddca1aa56b7d32f9be8a9763c8ed12c2435f80db0d52eacd1d"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/500",
+            "sha256": "78dfb6144e6f89cb0a2a91078b50ed1f09cbc686001a7ed00bd46befb79e6f4a"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/503",
+            "sha256": "9c387f755d5fb257aec56b7238994e79a580994ebe5d84c2c72d39fa6c25d881"
+          },
+          {
+            "path": "sales/http/private/v3/pos-sales-internal-v3.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/504",
+            "sha256": "0695ed35d0920cbbc43613b196104b0a2e891db85e7fcb7e0f46800bdefa212b"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/parameters/0",
+            "sha256": "29e66c78c2f471085f42705711f73f00d4d3bd043f23082c37cc82fe8cf2ffd2"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/400",
+            "sha256": "9db6d537fb2b4456b1c1bf558f63ad1f6da6e85ad48df097f5df6b8b653f190d"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/401",
+            "sha256": "0d9f79057380573b74ff30c9ea1de9d95ed2d4c86c9976e1aacb85101ac2674e"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/403",
+            "sha256": "e25dc79d618d05a27fc9c5c4361deacdc225bf8c14bd2cc19276285f49255a6e"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/404",
+            "sha256": "08d562e7004717dd1116606f0406a87284dcce2edf9ff2c4938a5633bc60a86c"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/406",
+            "sha256": "57a2398c28d89a9b88e8507ab71020766269fd3252cbda7bf260aaa28f138b40"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/409",
+            "sha256": "907452a62fb24b316280a5963c84108d0b3957be631d3d67a07b1aaf0334772a"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/413",
+            "sha256": "ab4a31bbeeb6bdd3fb1d13e22ff5bdbd2ed43d040a73a89805609d57d76f1851"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/415",
+            "sha256": "970dd1f7a48a3c5885e31ee8716aff160f923d918b02b1e28dd46af21595f34b"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/422",
+            "sha256": "3086a29463f480979fe866ea1670039ce3a353e2beb572d47e1334239e050709"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/429",
+            "sha256": "a42234c70354f56cab709d000fccc314da9ca4cb9290e74cb39e6de051bbe255"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/500",
+            "sha256": "c8110412e2d4545773dc989683169069436f73abf4dd394c0a8c329a845f080b"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/503",
+            "sha256": "d1492daa2ba93dcd71a003babff03a74b82750bda347bccd43bbbf10be96cfb3"
+          },
+          {
+            "path": "sales/http/private/v4/pos-sale-finalization-internal-v4.yaml",
+            "pointer": "/paths/~1sales~1finalizations/post/responses/504",
+            "sha256": "68849d23f21c3fffbe31aa9a922efee85b2dd23041d562646e5d3df07f9e94a4"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/parameters/0",
+            "sha256": "067b930157b264f1ca8a48efbc1f12af08f38b797e6118e55fdc7b8ca7fa4918"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/parameters/1",
+            "sha256": "25c2592bcbd4072cc466f2608b79046fea5b3dc2a2355ba09d7f9ba554a7440b"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/400",
+            "sha256": "05b77f10852e71be2589ced3518dd148373073156e85ac3c02cbcbb189ee5481"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/401",
+            "sha256": "f2916fda8eec6fac9a7dc7341c28205dfb783caad531307e21f697bd39c7441a"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/403",
+            "sha256": "f131845aa8377099a5875f2b6930f6b168c94cad3e9d3160575e2a94dea73eec"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/404",
+            "sha256": "c4f15af733fa23360fc0467e8847396dd255c926da1d82994589c5d71abcd537"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/406",
+            "sha256": "9b92ad214418733a5139cfdb85d700cb745cd46cce66959abd6964186d0ddd15"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/409",
+            "sha256": "bb2d4712e70538f7b6091dda7652634a17bcaa3a22b89b47207aca6cee036e90"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/413",
+            "sha256": "f3275f3157303d7f67469fb9de0bd4e72da0808911ade365306ea60ca0b9bd31"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/415",
+            "sha256": "ef04d299f46592c72abdbae72c8666890eec13d645335a07c0147d856f578a2c"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/422",
+            "sha256": "bb1de3dea8c607581b8bedd33f39bc3f9b41747ce34a9dfe78de2aed12ef7a40"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/429",
+            "sha256": "fcb9a6b811e57a88747cc4dc94019b9fb0f667d24019c6d50fb71b4a71908af2"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/500",
+            "sha256": "e21a3fe12cfc31dc91ad75cfc2dc5e2e5061fd1a1953a74020adc603a89154ab"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/503",
+            "sha256": "685971b698560aefce8fdc67adf97ef58880fa5db221a1678164a73139f2f1f8"
+          },
+          {
+            "path": "sales/http/private/v5/pos-sale-finalization-entry-v5.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post/responses/504",
+            "sha256": "0f6368de98392d41ba55825dc5592e8d0f1e8677a5c0ee6870a6f8f68f9a6d23"
+          },
+          {
+            "path": "sales/http/private/v6/pos-sale-finalization-entry-v6.yaml",
+            "pointer": "/components/securitySchemes/gatewaySessionEnvelope",
+            "sha256": "0b97ad3c9dbcf77bd4785327424588bfc518ff6e760881cafc83e78e04fce6bc"
+          },
+          {
+            "path": "sales/http/private/v6/pos-sale-finalization-entry-v6.yaml",
+            "pointer": "/components/securitySchemes/workload",
+            "sha256": "e9d1a7e57dae884db73f0ed577ace8ba662aa9170bde055f11019d42b2210e37"
+          },
+          {
+            "path": "sales/http/private/v6/pos-sale-finalization-entry-v6.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/private/v6/pos-sale-finalization-entry-v6.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "sales/http/private/v6/pos-sale-finalization-entry-v6.yaml",
+            "pointer": "/paths/~1sales~1finalizations~1with-entry-authority/post",
+            "sha256": "4fe2054866cdd5875a81a49728af7d66b110c1a22ddbdeac9b5cf5b939730d64"
+          },
+          {
+            "path": "sales/http/private/v6/pos-sale-finalization-entry-v6.yaml",
+            "pointer": "/security",
+            "sha256": "12c297f614f1a54c231a32e61fd9ceeb4ed5c9b04cb74527dbfd0bdcb3cd6ab2"
+          },
+          {
+            "path": "sales/http/private/v6/pos-sale-finalization-entry-v6.yaml",
+            "pointer": "/servers",
+            "sha256": "20c8200500a010bc4ce144688aac1259b8c32b6893fc07b0a8e55108b89016a3"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/Accepted",
+            "sha256": "a53c8fc0bc42c00513fbcd4fe5f56532ea07ca6e39514335d5bd37b3fab16ffc"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/CommercialNumber/properties/display_number",
+            "sha256": "a0bce8c0ed760ea88cd95e417bda6628aa5cb17cc18244c58ef013f94b063236"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/FinalizeLine",
+            "sha256": "d9a5e781e57cfd96e7866de342a86c29b6eaa1ed6a72cd15c356435fafb2575e"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/HttpAccepted",
+            "sha256": "12a43d35551d674692ce1c15593128764b9793131aa757d8da0686621f9dff5b"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/OperatingDate",
+            "sha256": "88eb97b4de973ff8deea520aec91536e973b0c842424d0d5d0fb0d46b4364158"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/RequestContext",
+            "sha256": "b6f7c2da2601351941e796d4f966d5b5ecdb35d950ef1ac91117cc2d89117c26"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/UUID",
+            "sha256": "cd7f78bbd629521987bb93b6280be9ae5f81e9a08dd9583ec0c7b637ef0cd9a2"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/Version",
+            "sha256": "ea288f4ef558f5f1682c9ec4c9395734bd8290c18c696889964cd2b24e1dcfe8"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "49d8ecd13649199685b01529ec1e6a05c0075502cf4ff0dff2093fe3790e87e9"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$defs/FinalizeWithBranchZoneVersion",
+            "sha256": "46f94fcf8cc771eff00d86a1a9a0e964280db4e3fa54e77d87803fcb6a1bdd80"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "fe4f477ee211ccdceaf396c1022639393cee15031946bb33aa34b035136bf29f"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/AcceptedFrame",
+            "sha256": "ed6a91beef93c8e6cd4ab7a5d7a62fd228d1e3d39e8a381ecb5fca8026bb08b0"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/PrivateRequestRecord",
+            "sha256": "7cee78cf9afb5cb89fac5291f15fb2a4415a604fbf83b9751ea3beb21e8fae80"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/PrivateRequestSequence",
+            "sha256": "723bee02cf1c330eb1dca45e1f965703e695406a8d6a9bbcf68cd7f817a7be52"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/PrivateResponseRecord",
+            "sha256": "45594cf31a3675bfba9392a577e5aac8db904220b9305183d5af66339bccd895"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/PrivateResponseSequence",
+            "sha256": "54c6cb9fedb7e6c3937f4f42f65854a932db6dc453d9bbd441aefa80224c014f"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/PrivateResultFrame",
+            "sha256": "2c2a8d246f553ff6014e8d6a3a54e41fb08f14b8b81b144215cc3db4da459cc3"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/ReadyFrame",
+            "sha256": "5cd7ee6f5c6c7916484f0c279952a12668c35e5d31f72414e7a22945e85aad78"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/Result",
+            "sha256": "c6c70edc14a26819f99834d7675d2edf898c8a203da3efe33b93d87bc43d1960"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/RevealRequest",
+            "sha256": "1cb8d959d022a8414d2f2d67be162431b8ea12907f532e9e9f7b24988c03963b"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$id",
+            "sha256": "d506bc41709794c10e82fb0e8a5b2c5d63c9ea1737028f6cb4bac44de08d6313"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "9e2f0762b7fd451d15c5220d11fcd8a228c7dde01f4f8186c924e64d6fbeace6",
+        "runtimeSha256": "2d39bb624f4412d240118644d12b8f0f91ffe7c21c0dbd55576e4a713dbd4d43"
+      },
+      {
+        "id": "sales.finalization-stream.types.v5",
+        "role": "validation",
+        "version": "v5",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "f902593952fc9c74b66d92c2ed8c18e4fd150b4e",
+        "tag": null,
+        "tagObject": null,
+        "root": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+        "operations": [],
+        "pointers": [
+          "/$defs/AcceptedFrame",
+          "/$defs/ReadyFrame",
+          "/$defs/RevealRequest",
+          "/$defs/PrivateResultFrame"
+        ],
+        "files": [
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "sha256": "baf7a9c64a5bff4870ae102e972275e51b64e82bca1ec493dca7db21620d2bee"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "sha256": "9e0a728a9da726e934e91362726a2b8ca5406bdab940016b2efb3ed91699965c"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "sha256": "9fb2a3f1bf40131083817a3e5e15a812b90d519967b2e56a441ce277efb3cd17"
+          }
+        ],
+        "units": [
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RevealChallenge",
+            "sha256": "6e6164f0f07a698db18da679f869290ef70b5e577a7682fc672e456dff43ce9c"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RevealRequest",
+            "sha256": "3eb017e356b60e5dbb71b7602a4acaf71e8cc92bdcb63ce4beb6fa2dffcb4cd5"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$id",
+            "sha256": "f1e927c88ac9979d44074839968fc45d323bd8fa94a939f818b0cdfb6d012ce6"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/Accepted",
+            "sha256": "a53c8fc0bc42c00513fbcd4fe5f56532ea07ca6e39514335d5bd37b3fab16ffc"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/CommercialNumber/properties/display_number",
+            "sha256": "a0bce8c0ed760ea88cd95e417bda6628aa5cb17cc18244c58ef013f94b063236"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/UUID",
+            "sha256": "cd7f78bbd629521987bb93b6280be9ae5f81e9a08dd9583ec0c7b637ef0cd9a2"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/Version",
+            "sha256": "ea288f4ef558f5f1682c9ec4c9395734bd8290c18c696889964cd2b24e1dcfe8"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "49d8ecd13649199685b01529ec1e6a05c0075502cf4ff0dff2093fe3790e87e9"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/AcceptedFrame",
+            "sha256": "ed6a91beef93c8e6cd4ab7a5d7a62fd228d1e3d39e8a381ecb5fca8026bb08b0"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/PrivateResultFrame",
+            "sha256": "2c2a8d246f553ff6014e8d6a3a54e41fb08f14b8b81b144215cc3db4da459cc3"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/ReadyFrame",
+            "sha256": "5cd7ee6f5c6c7916484f0c279952a12668c35e5d31f72414e7a22945e85aad78"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/Result",
+            "sha256": "c6c70edc14a26819f99834d7675d2edf898c8a203da3efe33b93d87bc43d1960"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$defs/RevealRequest",
+            "sha256": "1cb8d959d022a8414d2f2d67be162431b8ea12907f532e9e9f7b24988c03963b"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$id",
+            "sha256": "d506bc41709794c10e82fb0e8a5b2c5d63c9ea1737028f6cb4bac44de08d6313"
+          },
+          {
+            "path": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "733124ece937e8ad6832c001fe475b0b8522166d1270e2fde9f01f3037ab1e58",
+        "runtimeSha256": "733124ece937e8ad6832c001fe475b0b8522166d1270e2fde9f01f3037ab1e58"
+      },
+      {
+        "id": "identity.sales-entry-authority.http.v4",
+        "role": "consumer",
+        "version": "4.0.0",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "fd7667ad872422eb84a6c1bf8e4e5de6fa2dd30f",
+        "tag": null,
+        "tagObject": null,
+        "root": "identity/http/private/v4/identity-sales-entry-authority-v4.yaml",
+        "operations": [
+          "createSalesEntryAuthorization"
+        ],
+        "pointers": [],
+        "files": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "sha256": "4784e607671f090bf701d5f5bbedf87f5c658aa77562e8cb90fa44e359c74df4"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "sha256": "501a9f509edc765afa1bf2e5a112cf13dba71596d7b67544b93da3b049660c24"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "sha256": "e04940c30b5484ff1996dfceaed5e8da74d4c6a5d5ea959a62dd12e60924b9a3"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "sha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "sha256": "73a80297aa9922cf564e85b5b3d9b7a26067a1ecb5175fc5c1c25fdd9f0abac1"
+          },
+          {
+            "path": "identity/http/private/v4/identity-sales-entry-authority-v4.yaml",
+            "sha256": "af0164ea6c92cd55c9369033d9faa1da0a4ccec35f0e3ac3cf7b1b81dcfe9480"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "sha256": "e91b4422886e6b0712969a05afde56a901f75b912ea5ebd319f6c0a85cfcf728"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "sha256": "e918f4d04da58079c1464654d78316d7f8e74289231f7d1063fb15fca56eb683"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "sha256": "9f3ec305b410961e62eea4eb2780682785ea2aae3cf54073831de0bcf0469fab"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "sha256": "9e0a728a9da726e934e91362726a2b8ca5406bdab940016b2efb3ed91699965c"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "sha256": "db9addeea987e8c5894632379891816b2dfc544fc853aa38255f381ac4edce6a"
+          }
+        ],
+        "units": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/PriceDecimal",
+            "sha256": "77b628299a28c7c5527866227c4a321dea60b2fd3d83985d0dcca80188fedf65"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/QuantityDecimal",
+            "sha256": "db5209c8639a290aff3ea548240f91c73bc69de060104d9a8c1e24c545ed5e7b"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "00798d0bb587f228b92253c4ff035dd1092ab9c9ff74adc675b4bb0ff9fdd329"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$defs/TaxCode",
+            "sha256": "5c452204213aa7b3076a5b080d1c7da9be5c8feabfcb60ce7aa3d7f0cac00476"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "a8d82890391e595dfe7bcc47f0c594e2b237c9ff83d62feec3489135cfb0f723"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$defs/Reference",
+            "sha256": "894c01e5719a7ae434ef165230323c5f7fb17900ad3d988be70473958d3709a6"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "be88c80c7a10c2894aaa5bb5cbdb1d3ffe2e95663b3f9255039994bbc5e3de69"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "",
+            "sha256": "579114db9b319c285958c1655f605f8e96fb666234155c887edadde11f92653b"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "1091f451ad2cd705658e6477f777bbfe9976e969ee5727e08dfca6648b25d9aa"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/400",
+            "sha256": "0dab196fb4366d04d580e0b3b2cd266949c9c911009976977400a539a8afdc33"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/401",
+            "sha256": "b019a7b0ef6325ba30394e9521dfffcfc8bc68d8312dfab915ed0037b61dea61"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/403",
+            "sha256": "7cc6a49edc11c5096429290fe34d41b2d26c7df5031a63dc1ca04c9841f5d362"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/406",
+            "sha256": "28eb1b44c302bd236d3c1a729caa9fde2aa69f1cffa9e081ac3e2dcc0a545ee8"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/413",
+            "sha256": "de3a6851b7c502b7c0e69ec810669b0f2dad4c9496942fcb1527ec874ee09abb"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/415",
+            "sha256": "0951e6b8204cc8c4b4fe7e9accade63101113a1d67339fc1738d04411dbc4736"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/429",
+            "sha256": "15d8ebe3d0bc01ddca1aa56b7d32f9be8a9763c8ed12c2435f80db0d52eacd1d"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/500",
+            "sha256": "78dfb6144e6f89cb0a2a91078b50ed1f09cbc686001a7ed00bd46befb79e6f4a"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-authorizations/post/responses/503",
+            "sha256": "9c387f755d5fb257aec56b7238994e79a580994ebe5d84c2c72d39fa6c25d881"
+          },
+          {
+            "path": "identity/http/private/v4/identity-sales-entry-authority-v4.yaml",
+            "pointer": "/components/securitySchemes/workload",
+            "sha256": "991312931985c421081291ecb69f0cd10a7a5aa7248067bc50a831622131e3a3"
+          },
+          {
+            "path": "identity/http/private/v4/identity-sales-entry-authority-v4.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v4/identity-sales-entry-authority-v4.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/private/v4/identity-sales-entry-authority-v4.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-entry-authorizations/post",
+            "sha256": "7af83e8cd44b72639363011524c0999c756a68eb199ce6304bee93a045ecf141"
+          },
+          {
+            "path": "identity/http/private/v4/identity-sales-entry-authority-v4.yaml",
+            "pointer": "/security",
+            "sha256": "829b6e8804bab205ee2937ee50e402005b7eeceb0c85ba55116f664856994a8a"
+          },
+          {
+            "path": "identity/http/private/v4/identity-sales-entry-authority-v4.yaml",
+            "pointer": "/servers",
+            "sha256": "57c6a65362bc188190fdd8675e7753bf25a3b3c6f5388057b8df706b417f879d"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/Authorization",
+            "sha256": "54481e21e4088f160139c2e976db721b867d0c4b382da870242f5a68c1647b1c"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/ClientSignal",
+            "sha256": "f88086f9ff0fdd7b28ae03628f4f33d507eeb36dd325120955fc395658577f0b"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/Delegation",
+            "sha256": "5b8b4c4b8ad6c8e97a21118a865615c6ccbe4df1e12d901ec43376866e217833"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$id",
+            "sha256": "e928675c500fbccae66afc8c68cec08a254447693283ffd7c0cd0e41a279820f"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/FinalizeCanonicalRequest",
+            "sha256": "7c229d1aafc07b5bb7592fa7eecba93357b35e26fe88d5949feb9da3cef0f963"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "2e665a094364bd5ec56073b824e76ae65565f3143675f48feed14851be47be29"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$defs/EntryRequest",
+            "sha256": "c9936b4d280b995ae4f8ce931cf1fa7b53ef9d4abb83c45b8fc751f3299cace9"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$defs/EntryResponse",
+            "sha256": "ed060ddff93e83b5ae901f84012ef5d475b2a98e4c3d91429320b32382b85bd7"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$defs/FinalizeEntryIntention",
+            "sha256": "af561acdec416556fa265d0c177603e142ccf026250d70f53c848394fc95492e"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$defs/GatewaySessionEnvelope",
+            "sha256": "0e7f22068d11453e52046bba9c5fe107cfde63a76de0e75fc318f2496942c051"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "35998b3323f1ec5ca8d3177abbc48b8d8ffc9093968c279554f049a6b83459ed"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/FinalizeLine",
+            "sha256": "d9a5e781e57cfd96e7866de342a86c29b6eaa1ed6a72cd15c356435fafb2575e"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/OperatingDate",
+            "sha256": "88eb97b4de973ff8deea520aec91536e973b0c842424d0d5d0fb0d46b4364158"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/RequestContext",
+            "sha256": "b6f7c2da2601351941e796d4f966d5b5ecdb35d950ef1ac91117cc2d89117c26"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "49d8ecd13649199685b01529ec1e6a05c0075502cf4ff0dff2093fe3790e87e9"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$defs/FinalizeWithBranchZoneVersion",
+            "sha256": "46f94fcf8cc771eff00d86a1a9a0e964280db4e3fa54e77d87803fcb6a1bdd80"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "fe4f477ee211ccdceaf396c1022639393cee15031946bb33aa34b035136bf29f"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "985061214b0add532a781629dd3e7fd265cc813b5acc965d77ba9615c4334d63",
+        "runtimeSha256": "ac7564b2f3e927833cb3e24ac9ed8b5e588e9883b845e13e8740161f31ec269a"
+      },
+      {
+        "id": "identity.sales-entry-authority.types.v4",
+        "role": "validation",
+        "version": "v4",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "fd7667ad872422eb84a6c1bf8e4e5de6fa2dd30f",
+        "tag": null,
+        "tagObject": null,
+        "root": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+        "operations": [],
+        "pointers": [
+          "/$defs/EntryRequest",
+          "/$defs/EntryResponse",
+          "/$defs/GatewaySessionEnvelope"
+        ],
+        "files": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "sha256": "4784e607671f090bf701d5f5bbedf87f5c658aa77562e8cb90fa44e359c74df4"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "sha256": "501a9f509edc765afa1bf2e5a112cf13dba71596d7b67544b93da3b049660c24"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "sha256": "e04940c30b5484ff1996dfceaed5e8da74d4c6a5d5ea959a62dd12e60924b9a3"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "sha256": "e91b4422886e6b0712969a05afde56a901f75b912ea5ebd319f6c0a85cfcf728"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "sha256": "e918f4d04da58079c1464654d78316d7f8e74289231f7d1063fb15fca56eb683"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "sha256": "9f3ec305b410961e62eea4eb2780682785ea2aae3cf54073831de0bcf0469fab"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "sha256": "9e0a728a9da726e934e91362726a2b8ca5406bdab940016b2efb3ed91699965c"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "sha256": "db9addeea987e8c5894632379891816b2dfc544fc853aa38255f381ac4edce6a"
+          }
+        ],
+        "units": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/PriceDecimal",
+            "sha256": "77b628299a28c7c5527866227c4a321dea60b2fd3d83985d0dcca80188fedf65"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/QuantityDecimal",
+            "sha256": "db5209c8639a290aff3ea548240f91c73bc69de060104d9a8c1e24c545ed5e7b"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "00798d0bb587f228b92253c4ff035dd1092ab9c9ff74adc675b4bb0ff9fdd329"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$defs/TaxCode",
+            "sha256": "5c452204213aa7b3076a5b080d1c7da9be5c8feabfcb60ce7aa3d7f0cac00476"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "a8d82890391e595dfe7bcc47f0c594e2b237c9ff83d62feec3489135cfb0f723"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$defs/Reference",
+            "sha256": "894c01e5719a7ae434ef165230323c5f7fb17900ad3d988be70473958d3709a6"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "be88c80c7a10c2894aaa5bb5cbdb1d3ffe2e95663b3f9255039994bbc5e3de69"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/Authorization",
+            "sha256": "54481e21e4088f160139c2e976db721b867d0c4b382da870242f5a68c1647b1c"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/ClientSignal",
+            "sha256": "f88086f9ff0fdd7b28ae03628f4f33d507eeb36dd325120955fc395658577f0b"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/Delegation",
+            "sha256": "5b8b4c4b8ad6c8e97a21118a865615c6ccbe4df1e12d901ec43376866e217833"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$id",
+            "sha256": "e928675c500fbccae66afc8c68cec08a254447693283ffd7c0cd0e41a279820f"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/FinalizeCanonicalRequest",
+            "sha256": "7c229d1aafc07b5bb7592fa7eecba93357b35e26fe88d5949feb9da3cef0f963"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "2e665a094364bd5ec56073b824e76ae65565f3143675f48feed14851be47be29"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$defs/EntryRequest",
+            "sha256": "c9936b4d280b995ae4f8ce931cf1fa7b53ef9d4abb83c45b8fc751f3299cace9"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$defs/EntryResponse",
+            "sha256": "ed060ddff93e83b5ae901f84012ef5d475b2a98e4c3d91429320b32382b85bd7"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$defs/FinalizeEntryIntention",
+            "sha256": "af561acdec416556fa265d0c177603e142ccf026250d70f53c848394fc95492e"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$defs/GatewaySessionEnvelope",
+            "sha256": "0e7f22068d11453e52046bba9c5fe107cfde63a76de0e75fc318f2496942c051"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "35998b3323f1ec5ca8d3177abbc48b8d8ffc9093968c279554f049a6b83459ed"
+          },
+          {
+            "path": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/FinalizeLine",
+            "sha256": "d9a5e781e57cfd96e7866de342a86c29b6eaa1ed6a72cd15c356435fafb2575e"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/OperatingDate",
+            "sha256": "88eb97b4de973ff8deea520aec91536e973b0c842424d0d5d0fb0d46b4364158"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/RequestContext",
+            "sha256": "b6f7c2da2601351941e796d4f966d5b5ecdb35d950ef1ac91117cc2d89117c26"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "49d8ecd13649199685b01529ec1e6a05c0075502cf4ff0dff2093fe3790e87e9"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$defs/FinalizeWithBranchZoneVersion",
+            "sha256": "46f94fcf8cc771eff00d86a1a9a0e964280db4e3fa54e77d87803fcb6a1bdd80"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "fe4f477ee211ccdceaf396c1022639393cee15031946bb33aa34b035136bf29f"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "ac7be169536462858be14c2c0afc7740c313bb583ab9d791e7c421249dd40500",
+        "runtimeSha256": "ac7be169536462858be14c2c0afc7740c313bb583ab9d791e7c421249dd40500"
+      },
+      {
+        "id": "identity.sales-continuation-authority.http.v5",
+        "role": "consumer",
+        "version": "5.0.0",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "f902593952fc9c74b66d92c2ed8c18e4fd150b4e",
+        "tag": null,
+        "tagObject": null,
+        "root": "identity/http/private/v5/identity-sales-continuation-authority-v5.yaml",
+        "operations": [
+          "checkSalesContinuationAuthority"
+        ],
+        "pointers": [],
+        "files": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "sha256": "4784e607671f090bf701d5f5bbedf87f5c658aa77562e8cb90fa44e359c74df4"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "sha256": "501a9f509edc765afa1bf2e5a112cf13dba71596d7b67544b93da3b049660c24"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "sha256": "e04940c30b5484ff1996dfceaed5e8da74d4c6a5d5ea959a62dd12e60924b9a3"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "sha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "sha256": "1bf7a255bdab2db1320a73c1c5c49819cfe9ec9ce98d09687aa8ccb6bae6b745"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "sha256": "a3338873a6974e936231b29cb01416dd7bf58db5b9ea59ef6736a2067cdaa7dd"
+          },
+          {
+            "path": "identity/http/private/v5/identity-sales-continuation-authority-v5.yaml",
+            "sha256": "cf46a693cb9f5a631b1a842d37b26863e75bf48d421bf27382602de43ca66ad0"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "sha256": "470e1168751c4cf4426b7fa0111a8f5efad5ad6c81ae924436de6cfbaffd1dfd"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "sha256": "347a212d558e7054aed87358b09cee62b2aaf7f3a8ba617eb4ca0344205af860"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "sha256": "87222f8e1b7df115a66b789d226360e362e566de0f22e93feb8a7c8cf2b202b1"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "sha256": "e91b4422886e6b0712969a05afde56a901f75b912ea5ebd319f6c0a85cfcf728"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "sha256": "e918f4d04da58079c1464654d78316d7f8e74289231f7d1063fb15fca56eb683"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "sha256": "baf7a9c64a5bff4870ae102e972275e51b64e82bca1ec493dca7db21620d2bee"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "sha256": "9e0a728a9da726e934e91362726a2b8ca5406bdab940016b2efb3ed91699965c"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "sha256": "db9addeea987e8c5894632379891816b2dfc544fc853aa38255f381ac4edce6a"
+          }
+        ],
+        "units": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/PriceDecimal",
+            "sha256": "77b628299a28c7c5527866227c4a321dea60b2fd3d83985d0dcca80188fedf65"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/QuantityDecimal",
+            "sha256": "db5209c8639a290aff3ea548240f91c73bc69de060104d9a8c1e24c545ed5e7b"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "00798d0bb587f228b92253c4ff035dd1092ab9c9ff74adc675b4bb0ff9fdd329"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$defs/TaxCode",
+            "sha256": "5c452204213aa7b3076a5b080d1c7da9be5c8feabfcb60ce7aa3d7f0cac00476"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "a8d82890391e595dfe7bcc47f0c594e2b237c9ff83d62feec3489135cfb0f723"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$defs/Reference",
+            "sha256": "894c01e5719a7ae434ef165230323c5f7fb17900ad3d988be70473958d3709a6"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "be88c80c7a10c2894aaa5bb5cbdb1d3ffe2e95663b3f9255039994bbc5e3de69"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "",
+            "sha256": "579114db9b319c285958c1655f605f8e96fb666234155c887edadde11f92653b"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "1091f451ad2cd705658e6477f777bbfe9976e969ee5727e08dfca6648b25d9aa"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/400",
+            "sha256": "0dab196fb4366d04d580e0b3b2cd266949c9c911009976977400a539a8afdc33"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/401",
+            "sha256": "b019a7b0ef6325ba30394e9521dfffcfc8bc68d8312dfab915ed0037b61dea61"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/403",
+            "sha256": "7cc6a49edc11c5096429290fe34d41b2d26c7df5031a63dc1ca04c9841f5d362"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/406",
+            "sha256": "28eb1b44c302bd236d3c1a729caa9fde2aa69f1cffa9e081ac3e2dcc0a545ee8"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/413",
+            "sha256": "de3a6851b7c502b7c0e69ec810669b0f2dad4c9496942fcb1527ec874ee09abb"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/415",
+            "sha256": "0951e6b8204cc8c4b4fe7e9accade63101113a1d67339fc1738d04411dbc4736"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/429",
+            "sha256": "15d8ebe3d0bc01ddca1aa56b7d32f9be8a9763c8ed12c2435f80db0d52eacd1d"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/500",
+            "sha256": "78dfb6144e6f89cb0a2a91078b50ed1f09cbc686001a7ed00bd46befb79e6f4a"
+          },
+          {
+            "path": "identity/http/private/v2/identity-sales-temporal-authority-v2.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/503",
+            "sha256": "9c387f755d5fb257aec56b7238994e79a580994ebe5d84c2c72d39fa6c25d881"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/400",
+            "sha256": "f037b86f0002d9f5d1af6c9cb4e18055dd1c7f4aa4bedd4060168352076a174d"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/401",
+            "sha256": "5fc4730cc81dfc047b780760715b4a9c7d71fa040f9b469b0103f7980a3367c4"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/403",
+            "sha256": "5e018895211993cd58e72356aa8c02306bb9dae84510ac467420f8981d37bc02"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/406",
+            "sha256": "158b303c312070b35142820432caf43c49e0844f63279de3365bf7626faa4d36"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/413",
+            "sha256": "bab68c46ce1e13128a33f4437ab14bd60ae56d73c14f7f2d2d6487260eacfdc3"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/415",
+            "sha256": "1f4b5accdb5b906ddbbdf34d452733b77f16c34239228b7493d4895bee577b1b"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/429",
+            "sha256": "3a3056a67e17761a6e2b186be812441d2e325cdea09c8667902a6b89fe72350f"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/500",
+            "sha256": "52a0b40ce2ce7f2ccafb8d371fbe2c5899a0b464fa45216510d514a76255768e"
+          },
+          {
+            "path": "identity/http/private/v3/identity-sales-temporal-authority-v3.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-temporal-authorizations/post/responses/503",
+            "sha256": "37db45512f77fc4286a3ff14ccfcee2c5bc0671c5a4e997e96d2af074cb8ad01"
+          },
+          {
+            "path": "identity/http/private/v5/identity-sales-continuation-authority-v5.yaml",
+            "pointer": "/components/securitySchemes/workload",
+            "sha256": "553634c4fee79726a5c8473871765906f24b342022bf69ba6f38039fe446b473"
+          },
+          {
+            "path": "identity/http/private/v5/identity-sales-continuation-authority-v5.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/private/v5/identity-sales-continuation-authority-v5.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/private/v5/identity-sales-continuation-authority-v5.yaml",
+            "pointer": "/paths/~1internal~1identity~1sales-continuation-authorities/post",
+            "sha256": "fe5453a224326d30e879b20b86765efa143e2fc8f675541765ad74cb3f97ddc6"
+          },
+          {
+            "path": "identity/http/private/v5/identity-sales-continuation-authority-v5.yaml",
+            "pointer": "/security",
+            "sha256": "829b6e8804bab205ee2937ee50e402005b7eeceb0c85ba55116f664856994a8a"
+          },
+          {
+            "path": "identity/http/private/v5/identity-sales-continuation-authority-v5.yaml",
+            "pointer": "/servers",
+            "sha256": "15745a95e8fd41c56aea114aa16b9ef5e759998fc0fbdfc674e73864f469e928"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "pointer": "/$defs/Snapshot",
+            "sha256": "69c42e59d1871dd09f27c3315f645842c87e819eb4f949825ff865c25bcd0e14"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "590072bbac83d27cfc6e3e1ba1fb53b49923dadbb0dec8eb30213c0ed0573bd1"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "pointer": "/$defs/Authorization",
+            "sha256": "54481e21e4088f160139c2e976db721b867d0c4b382da870242f5a68c1647b1c"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "b852500ace8def973c801e14e233d858aca53d36eca1e2de055cc4b89b3dc772"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "pointer": "/$defs/Result",
+            "sha256": "b59108f6a8a3b0261429d37dc5b5c37ca9aca8bcbaec4bb457de199a9383b309"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "5622232146237151ce4e9f9afaf736ba2324eeffd0a75aabd5f1494b36fdea1c"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/ClientSignal",
+            "sha256": "f88086f9ff0fdd7b28ae03628f4f33d507eeb36dd325120955fc395658577f0b"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$id",
+            "sha256": "e928675c500fbccae66afc8c68cec08a254447693283ffd7c0cd0e41a279820f"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/AuthorizationRequest/properties/client_signal",
+            "sha256": "8ecfd21ba8c0efdcc23351f6eee84a2525042614d7fb436b5fcfa4da89a7667d"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/AuthorizationRequest/properties/delegation_jwt",
+            "sha256": "cc38484fd6038d18a66b0a52ac56e6c06205032cb9e3b9e577cd68e1b65c5a9a"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/FinalizeCanonicalRequest",
+            "sha256": "7c229d1aafc07b5bb7592fa7eecba93357b35e26fe88d5949feb9da3cef0f963"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "2e665a094364bd5ec56073b824e76ae65565f3143675f48feed14851be47be29"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/CommitRequest",
+            "sha256": "9b6db504164388cf74b453514753f578b6a392ad67af16eca54bfc33ec114851"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/CommitResponse",
+            "sha256": "235e0dae5ebe5ef478ae92600f411a79ccce8f1a1409db83c64437ea83c15305"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RequestFrame",
+            "sha256": "1c8d2ef612c017f05984d8af4f5ed5381d9ad0ead47576d5837a1a59f9b0417c"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/ResponseFrame",
+            "sha256": "19751b0aea02b55185f37ed699182a70e058dc7c224062dc06c8b746fbfb0fe6"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RevealChallenge",
+            "sha256": "6e6164f0f07a698db18da679f869290ef70b5e577a7682fc672e456dff43ce9c"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RevealRequest",
+            "sha256": "3eb017e356b60e5dbb71b7602a4acaf71e8cc92bdcb63ce4beb6fa2dffcb4cd5"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RevealResponse",
+            "sha256": "3489dc655c2929800b12308bb128cc6ac45b95d37b6a9575a0e573052da8dbc3"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$id",
+            "sha256": "f1e927c88ac9979d44074839968fc45d323bd8fa94a939f818b0cdfb6d012ce6"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/FinalizeLine",
+            "sha256": "d9a5e781e57cfd96e7866de342a86c29b6eaa1ed6a72cd15c356435fafb2575e"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/OperatingDate",
+            "sha256": "88eb97b4de973ff8deea520aec91536e973b0c842424d0d5d0fb0d46b4364158"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/RequestContext",
+            "sha256": "b6f7c2da2601351941e796d4f966d5b5ecdb35d950ef1ac91117cc2d89117c26"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/UUID",
+            "sha256": "cd7f78bbd629521987bb93b6280be9ae5f81e9a08dd9583ec0c7b637ef0cd9a2"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "49d8ecd13649199685b01529ec1e6a05c0075502cf4ff0dff2093fe3790e87e9"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$defs/FinalizeWithBranchZoneVersion",
+            "sha256": "46f94fcf8cc771eff00d86a1a9a0e964280db4e3fa54e77d87803fcb6a1bdd80"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "fe4f477ee211ccdceaf396c1022639393cee15031946bb33aa34b035136bf29f"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "91157453bbe890b446510bd023d9b9b640bd7241a00170ad1b580d886557ba49",
+        "runtimeSha256": "a990fa460dbf3abd1e4de193bda03ac0aa7720a3132c59679853b73102ea713d"
+      },
+      {
+        "id": "identity.sales-continuation-authority.types.v5",
+        "role": "validation",
+        "version": "v5",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "f902593952fc9c74b66d92c2ed8c18e4fd150b4e",
+        "tag": null,
+        "tagObject": null,
+        "root": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+        "operations": [],
+        "pointers": [
+          "/$defs/CommitRequest",
+          "/$defs/CommitResponse",
+          "/$defs/RevealRequest",
+          "/$defs/RevealResponse"
+        ],
+        "files": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "sha256": "4784e607671f090bf701d5f5bbedf87f5c658aa77562e8cb90fa44e359c74df4"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "sha256": "501a9f509edc765afa1bf2e5a112cf13dba71596d7b67544b93da3b049660c24"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "sha256": "e04940c30b5484ff1996dfceaed5e8da74d4c6a5d5ea959a62dd12e60924b9a3"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "sha256": "470e1168751c4cf4426b7fa0111a8f5efad5ad6c81ae924436de6cfbaffd1dfd"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "sha256": "347a212d558e7054aed87358b09cee62b2aaf7f3a8ba617eb4ca0344205af860"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "sha256": "87222f8e1b7df115a66b789d226360e362e566de0f22e93feb8a7c8cf2b202b1"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "sha256": "e91b4422886e6b0712969a05afde56a901f75b912ea5ebd319f6c0a85cfcf728"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "sha256": "e918f4d04da58079c1464654d78316d7f8e74289231f7d1063fb15fca56eb683"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "sha256": "baf7a9c64a5bff4870ae102e972275e51b64e82bca1ec493dca7db21620d2bee"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "sha256": "9e0a728a9da726e934e91362726a2b8ca5406bdab940016b2efb3ed91699965c"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "sha256": "db9addeea987e8c5894632379891816b2dfc544fc853aa38255f381ac4edce6a"
+          }
+        ],
+        "units": [
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/PriceDecimal",
+            "sha256": "77b628299a28c7c5527866227c4a321dea60b2fd3d83985d0dcca80188fedf65"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$defs/QuantityDecimal",
+            "sha256": "db5209c8639a290aff3ea548240f91c73bc69de060104d9a8c1e24c545ed5e7b"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "00798d0bb587f228b92253c4ff035dd1092ab9c9ff74adc675b4bb0ff9fdd329"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-common-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$defs/TaxCode",
+            "sha256": "5c452204213aa7b3076a5b080d1c7da9be5c8feabfcb60ce7aa3d7f0cac00476"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "a8d82890391e595dfe7bcc47f0c594e2b237c9ff83d62feec3489135cfb0f723"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-entities-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$defs/Reference",
+            "sha256": "894c01e5719a7ae434ef165230323c5f7fb17900ad3d988be70473958d3709a6"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "be88c80c7a10c2894aaa5bb5cbdb1d3ffe2e95663b3f9255039994bbc5e3de69"
+          },
+          {
+            "path": "catalog/http/shared/v1/catalog-sale-capture-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "pointer": "/$defs/Snapshot",
+            "sha256": "69c42e59d1871dd09f27c3315f645842c87e819eb4f949825ff865c25bcd0e14"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "590072bbac83d27cfc6e3e1ba1fb53b49923dadbb0dec8eb30213c0ed0573bd1"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-branch-time-zone-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "pointer": "/$defs/Authorization",
+            "sha256": "54481e21e4088f160139c2e976db721b867d0c4b382da870242f5a68c1647b1c"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "b852500ace8def973c801e14e233d858aca53d36eca1e2de055cc4b89b3dc772"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-authority-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "pointer": "/$defs/Result",
+            "sha256": "b59108f6a8a3b0261429d37dc5b5c37ca9aca8bcbaec4bb457de199a9383b309"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "5622232146237151ce4e9f9afaf736ba2324eeffd0a75aabd5f1494b36fdea1c"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-sales-temporal-authority-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$defs/ClientSignal",
+            "sha256": "f88086f9ff0fdd7b28ae03628f4f33d507eeb36dd325120955fc395658577f0b"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$id",
+            "sha256": "e928675c500fbccae66afc8c68cec08a254447693283ffd7c0cd0e41a279820f"
+          },
+          {
+            "path": "identity/http/shared/v2/identity-sales-authority-v2.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/AuthorizationRequest/properties/client_signal",
+            "sha256": "8ecfd21ba8c0efdcc23351f6eee84a2525042614d7fb436b5fcfa4da89a7667d"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/AuthorizationRequest/properties/delegation_jwt",
+            "sha256": "cc38484fd6038d18a66b0a52ac56e6c06205032cb9e3b9e577cd68e1b65c5a9a"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$defs/FinalizeCanonicalRequest",
+            "sha256": "7c229d1aafc07b5bb7592fa7eecba93357b35e26fe88d5949feb9da3cef0f963"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "2e665a094364bd5ec56073b824e76ae65565f3143675f48feed14851be47be29"
+          },
+          {
+            "path": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/CommitRequest",
+            "sha256": "9b6db504164388cf74b453514753f578b6a392ad67af16eca54bfc33ec114851"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/CommitResponse",
+            "sha256": "235e0dae5ebe5ef478ae92600f411a79ccce8f1a1409db83c64437ea83c15305"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RevealChallenge",
+            "sha256": "6e6164f0f07a698db18da679f869290ef70b5e577a7682fc672e456dff43ce9c"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RevealRequest",
+            "sha256": "3eb017e356b60e5dbb71b7602a4acaf71e8cc92bdcb63ce4beb6fa2dffcb4cd5"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$defs/RevealResponse",
+            "sha256": "3489dc655c2929800b12308bb128cc6ac45b95d37b6a9575a0e573052da8dbc3"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$id",
+            "sha256": "f1e927c88ac9979d44074839968fc45d323bd8fa94a939f818b0cdfb6d012ce6"
+          },
+          {
+            "path": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/FinalizeLine",
+            "sha256": "d9a5e781e57cfd96e7866de342a86c29b6eaa1ed6a72cd15c356435fafb2575e"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/OperatingDate",
+            "sha256": "88eb97b4de973ff8deea520aec91536e973b0c842424d0d5d0fb0d46b4364158"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/RequestContext",
+            "sha256": "b6f7c2da2601351941e796d4f966d5b5ecdb35d950ef1ac91117cc2d89117c26"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$defs/UUID",
+            "sha256": "cd7f78bbd629521987bb93b6280be9ae5f81e9a08dd9583ec0c7b637ef0cd9a2"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "49d8ecd13649199685b01529ec1e6a05c0075502cf4ff0dff2093fe3790e87e9"
+          },
+          {
+            "path": "sales/http/shared/v3/sales-types-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$defs/FinalizeWithBranchZoneVersion",
+            "sha256": "46f94fcf8cc771eff00d86a1a9a0e964280db4e3fa54e77d87803fcb6a1bdd80"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$id",
+            "sha256": "fe4f477ee211ccdceaf396c1022639393cee15031946bb33aa34b035136bf29f"
+          },
+          {
+            "path": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "e7c062e260e993bc6c0f9eb673abb20808a439debe8433f6753a796a8c1b412b",
+        "runtimeSha256": "e7c062e260e993bc6c0f9eb673abb20808a439debe8433f6753a796a8c1b412b"
+      },
+      {
+        "id": "identity.internal-auth.v6",
+        "role": "consumer",
+        "version": "6.0.0",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "f902593952fc9c74b66d92c2ed8c18e4fd150b4e",
+        "tag": null,
+        "tagObject": null,
+        "root": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+        "operations": [
+          "issueInternalServiceToken"
+        ],
+        "pointers": [],
+        "files": [
+          {
+            "path": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+            "sha256": "946aa340a45476c704e6e32b58a276e6447d02a7ba57af3c7455ada156e806a7"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-error-invalid-client.json",
+            "sha256": "1a5fa4bbfc9f445a56bd9d33f4a9b93d7d53d26f5ab947172e91ebca1fd98a3f"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-error-invalid-request.json",
+            "sha256": "2a77bb3fbb64052e95568069f1891ce6b43b5da9328476b890d78bda9c169166"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-error-server-error.json",
+            "sha256": "bd8676729435dc64354407b4ffd02a136b93cf9d1b54a41ffdf833d9e567ce84"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-error-temporarily-unavailable.json",
+            "sha256": "b187c9dd08c0d8051d8105e43db70ec2abe454f78e833fcd67c6e2342ba587e0"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-error-unsupported-grant-type.json",
+            "sha256": "52125fd2bb0535499d0ac5eae6f9788babf29d437847cff2677956bf1fed0713"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-request-client-credentials.json",
+            "sha256": "0f5b088c764ef9c34f5ba52eefa49870de065724256fa8fc39011b7036162527"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-response-success.json",
+            "sha256": "fa532bd7b24744d5d8e24e21cf091a20961dc675b08c6cf9dc0cba433b0e3e6e"
+          }
+        ],
+        "units": [
+          {
+            "path": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+            "pointer": "/components/headers/NoCache",
+            "sha256": "18ca9d07efe39b854719a51cda6f176517206f878009eb761e7395fb903697ab"
+          },
+          {
+            "path": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+            "pointer": "/components/headers/NoStore",
+            "sha256": "3d48d42c0852c0588925272e8932215e4a40e5d988707a6aba506e93e8eb37ab"
+          },
+          {
+            "path": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+            "pointer": "/components/schemas/ClientCredentialsRequest",
+            "sha256": "1d64c1f6534e77b5bf5c9266cf1091b8effce588f996046ade3a3c5a04817e78"
+          },
+          {
+            "path": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+            "pointer": "/components/schemas/OAuthError",
+            "sha256": "07e7e90a0843664b8afdb93544ce89562878ef982f5175fa80cb650d5b447249"
+          },
+          {
+            "path": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+            "pointer": "/components/schemas/TokenResponse",
+            "sha256": "9b57e994565bf3250ade89239dddbf2e0a956a7103c653d0b0e3505a1e17de52"
+          },
+          {
+            "path": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+            "pointer": "/components/securitySchemes/workloadBasic",
+            "sha256": "82612b0e2110574247e733bd5151bd5b14694c48daf299c769bc5f6c7c49359f"
+          },
+          {
+            "path": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+            "pointer": "/paths/~1internal~1identity~1oauth~1token/post",
+            "sha256": "fa6f8dded1cce38f1fd5b6ae69526b01e2ce03021f5f6c5426f49ef5946947c5"
+          },
+          {
+            "path": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+            "pointer": "/servers",
+            "sha256": "cdd2192ae50db22dd36ac27fbebc19ae7df673d11950ef97b56aeda3b313b600"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-error-invalid-client.json",
+            "pointer": "",
+            "sha256": "7fea647e5f15c86fbce494e086e2c9487a3a9e06954e405b82055b6cecfc124b"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-error-invalid-request.json",
+            "pointer": "",
+            "sha256": "52977cef16ffb1e7392b602fc98ae422b15b03d9403f17ac43ad8e59b51c8782"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-error-server-error.json",
+            "pointer": "",
+            "sha256": "74d505516733379dbb4a80024e593d63d739abb6cbb4fb89ce3cd780c1bcfa27"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-error-temporarily-unavailable.json",
+            "pointer": "",
+            "sha256": "0856809ec8a314e173b301e35291ac07d38ea0ae468b01d086832ccb9fa29dad"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-error-unsupported-grant-type.json",
+            "pointer": "",
+            "sha256": "326a51086889d002cb57fbc397555a9f885b18b36ba814cd3c5ef4262aca794c"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-request-client-credentials.json",
+            "pointer": "",
+            "sha256": "46333dc00fd2301169f9c46a93be801e6d5010877877b0a20706596580df89f9"
+          },
+          {
+            "path": "openapi/examples/identity-internal-auth-v1/token-response-success.json",
+            "pointer": "",
+            "sha256": "c54597bd437f04f97971559ab0989bef8538afc0cd633dafb485962a698f28e6"
+          }
+        ],
+        "selectionSha256": "3a1234a3c307ee7e3228234caf7ab1a4731fc98891eea788b25643ca339f1df2",
+        "runtimeSha256": "a3f34db2b2e76546118002e8aaba29404520d5493ba59a4a8068c625cabf67b7"
+      },
+      {
+        "id": "identity.workload-token-reuse.policy.v6",
+        "role": "validation",
+        "version": "v6",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "f902593952fc9c74b66d92c2ed8c18e4fd150b4e",
+        "tag": null,
+        "tagObject": null,
+        "root": "identity/http/shared/v6/identity-workload-token-reuse-policy-v6.json",
+        "operations": [],
+        "pointers": [
+          ""
+        ],
+        "files": [
+          {
+            "path": "identity/http/shared/v6/identity-workload-token-reuse-policy-v6.json",
+            "sha256": "306419c3e79b5370e9be4bbfb6619db7d1dc3c40622967065d7ba500d0be0365"
+          }
+        ],
+        "units": [
+          {
+            "path": "identity/http/shared/v6/identity-workload-token-reuse-policy-v6.json",
+            "pointer": "",
+            "sha256": "ae99468564e65805ff327e7071c0064e3c1498ee22a51df27e19895ad8c69bdd"
+          }
+        ],
+        "selectionSha256": "ad2f434084c9e35a6b93e3f61a7fe6cb0fffc8946ba16f684bda4f36b6d580a5",
+        "runtimeSha256": "ad2f434084c9e35a6b93e3f61a7fe6cb0fffc8946ba16f684bda4f36b6d580a5"
       }
     ],
     "assets": [
@@ -11927,6 +15292,56 @@
         "sourceSha256": "03c1ed8d436875f6dfda487be5c6ebd37d673556ad10571e8205993c4366f576",
         "semanticSha256": null,
         "localSha256": "03c1ed8d436875f6dfda487be5c6ebd37d673556ad10571e8205993c4366f576"
+      },
+      {
+        "contractId": "sales.checkout-context.http-private.v4",
+        "sourcePath": "sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+        "destination": "src/modules/sale-process/transport/contracts/sales/http/shared/v4/sales-finalize-types-v4.schema.json",
+        "representation": "exact",
+        "purpose": "runtime",
+        "sourceSha256": "db9addeea987e8c5894632379891816b2dfc544fc853aa38255f381ac4edce6a",
+        "semanticSha256": null,
+        "localSha256": "db9addeea987e8c5894632379891816b2dfc544fc853aa38255f381ac4edce6a"
+      },
+      {
+        "contractId": "identity.sales-authority.http.v3",
+        "sourcePath": "identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+        "destination": "src/modules/sale-process/transport/contracts/identity/http/shared/v3/identity-sales-authority-v3.schema.json",
+        "representation": "exact",
+        "purpose": "runtime",
+        "sourceSha256": "e918f4d04da58079c1464654d78316d7f8e74289231f7d1063fb15fca56eb683",
+        "semanticSha256": null,
+        "localSha256": "e918f4d04da58079c1464654d78316d7f8e74289231f7d1063fb15fca56eb683"
+      },
+      {
+        "contractId": "sales.finalization-stream.types.v5",
+        "sourcePath": "sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+        "destination": "src/modules/sale-process/transport/contracts/sales/http/shared/v5/sales-finalization-stream-v5.schema.json",
+        "representation": "exact",
+        "purpose": "runtime",
+        "sourceSha256": "9fb2a3f1bf40131083817a3e5e15a812b90d519967b2e56a441ce277efb3cd17",
+        "semanticSha256": null,
+        "localSha256": "9fb2a3f1bf40131083817a3e5e15a812b90d519967b2e56a441ce277efb3cd17"
+      },
+      {
+        "contractId": "identity.sales-entry-authority.types.v4",
+        "sourcePath": "identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+        "destination": "src/modules/sale-process/transport/contracts/identity/http/shared/v4/identity-sales-entry-authority-v4.schema.json",
+        "representation": "exact",
+        "purpose": "runtime",
+        "sourceSha256": "9f3ec305b410961e62eea4eb2780682785ea2aae3cf54073831de0bcf0469fab",
+        "semanticSha256": null,
+        "localSha256": "9f3ec305b410961e62eea4eb2780682785ea2aae3cf54073831de0bcf0469fab"
+      },
+      {
+        "contractId": "identity.sales-continuation-authority.types.v5",
+        "sourcePath": "identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+        "destination": "src/modules/sale-process/transport/contracts/identity/http/shared/v5/identity-sales-continuation-authority-v5.schema.json",
+        "representation": "exact",
+        "purpose": "runtime",
+        "sourceSha256": "baf7a9c64a5bff4870ae102e972275e51b64e82bca1ec493dca7db21620d2bee",
+        "semanticSha256": null,
+        "localSha256": "baf7a9c64a5bff4870ae102e972275e51b64e82bca1ec493dca7db21620d2bee"
       }
     ]
   }

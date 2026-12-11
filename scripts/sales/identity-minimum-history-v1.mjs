@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { projectSaleOfferConsumerFile } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
@@ -108,8 +109,18 @@ const saleOfferAdmissionTooling = [
   'test/catalog/sale-offer-admission-v1.test.mjs',
 ];
 
+const saleOfferToolingHashes = new Map([
+  ['scripts/sales/preparation-window-v1.mjs', '2eddae457198fc3e37a3b4d9986a17f839e984bf228c401be4a4d48a81482baa'],
+  ['scripts/sales/preparation-window-admission-v1.mjs', '9328cf7d783d0338bf072c34be6a606916826654fa8fd9aa5e123cc624f98fe9'],
+  ['scripts/sales/preparation-window-consumer-exports.mjs', '27080eb821ba0a9f004d98593548b7c814e99895d7eb3a192a3a99c40a5b013d'],
+  ['test/sales/preparation-window-consumer-exports.test.mjs', 'a36312334fd8fff8e0361f359e0fafd2d6edee894b941a6188a4759c0f4050d5'],
+]);
+
 // Project only the exact successor metadata. Any drift reaches the original gate.
 export function beforeSaleOfferSource(file, bytes) {
+  bytes = projectSaleOfferConsumerFile(file, bytes);
+  const toolingHash = saleOfferToolingHashes.get(file);
+  if (toolingHash) return digest(bytes) === toolingHash ? saleOfferBase(file) : bytes;
   if (!saleOfferMetadata.has(file)) return bytes;
   const hash = digest(bytes);
   return hash === saleOfferMetadata.get(file) || hash === saleOfferAdmissionMetadata.get(file)

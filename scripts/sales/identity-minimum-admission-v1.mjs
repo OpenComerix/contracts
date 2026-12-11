@@ -145,7 +145,7 @@ export function verifyIdentityMinimumAdmission({ directory = root, finalRevision
     Buffer.from(readCurrent(file).toString('latin1').replaceAll('\r\n', '\n'), 'latin1'));
   return verifyJointDelivery({
     root: directory, sourceCommit, admittedIds, finalRevision, readCurrent: localReader,
-    semanticPaths: [...files], registrySha256, projectMetadata: beforeIdentityDeliverySource,
+    semanticPaths: [...files], registrySha256, projectMetadata: beforeIdentityDeliverySource, projectConsumer: beforeIdentityDeliverySource,
   });
 }
 

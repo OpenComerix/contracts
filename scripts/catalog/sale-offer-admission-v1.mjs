@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { projectSaleOfferConsumerFile, saleOfferConsumerBase, saleOfferConsumerPaths, verifySaleOfferConsumerExports } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -97,9 +98,10 @@ export function verifySaleOfferAdmission({ directory = root, finalRevision = nul
   const source = reader(directory, sourceCommit);
   const registry = expectedSaleOfferRegistry(source);
   const registrySha256 = sha256(encode(registry));
+  const git = (...args) => execFileSync('git', ['-C', directory, '--no-replace-objects', ...args],
+    { encoding: 'utf8', windowsHide: true }).trim();
+  let projectExports = finalRevision === null;
   if (finalRevision !== null) {
-    const git = (...args) => execFileSync('git', ['-C', directory, '--no-replace-objects', ...args],
-      { encoding: 'utf8', windowsHide: true }).trim();
     const [initial] = git('rev-list', '--first-parent', '--ancestry-path', '--reverse',
       sourceCommit + '..' + finalRevision).split(/\r?\n/u);
     assert(fullSha.test(initial), 'SALE_OFFER_ADMISSION_LINEAGE');
@@ -107,6 +109,7 @@ export function verifySaleOfferAdmission({ directory = root, finalRevision = nul
       initial + ' ' + sourceCommit, 'SALE_OFFER_ADMISSION_LINEAGE');
     if (initial !== finalRevision) assert.equal(sha256(reader(directory, initial)(registryPath)),
       registrySha256, 'SALE_OFFER_INITIAL_ADMISSION');
+    projectExports = initial === saleOfferConsumerBase && finalRevision !== saleOfferConsumerBase;
   }
   // The offer describes cursor continuation by operation name rather than by $ref.
   const files = new Set(semanticPaths);
@@ -116,10 +119,26 @@ export function verifySaleOfferAdmission({ directory = root, finalRevision = nul
     const selection = { version: descriptor.version, operations: continuationOperations, pointers: [] };
     for (const { path } of resolveSelection(source, descriptor, selection, registry).files) files.add(path);
   }
-  return verifyJointDelivery({
+  const snapshots = new Map();
+  let usesNewExports = false;
+  const projectConsumer = (file, bytes) => {
+    if (!projectExports || !saleOfferConsumerPaths.includes(file)) return bytes;
+    snapshots.set(file, bytes);
+    const previous = projectSaleOfferConsumerFile(file, bytes);
+    usesNewExports ||= previous !== bytes;
+    return previous;
+  };
+  const proof = verifyJointDelivery({
     root: directory, sourceCommit, admittedIds: ids, finalRevision, readCurrent,
-    semanticPaths: [...files], registrySha256,
+    semanticPaths: [...files], registrySha256, projectConsumer,
   });
+  if (usesNewExports) {
+    if (finalRevision === null)
+      assert.equal(git('merge-base', saleOfferConsumerBase, 'HEAD'), saleOfferConsumerBase,
+        'SALE_OFFER_EXPORT_LINEAGE');
+    verifySaleOfferConsumerExports(file => snapshots.get(file));
+  }
+  return proof;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

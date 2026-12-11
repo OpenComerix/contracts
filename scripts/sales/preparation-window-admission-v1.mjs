@@ -62,7 +62,11 @@ const semanticOperations = [
   ['identity.internal-auth.v4', ['issueInternalServiceToken', 'getInternalIdentityJwks']],
 ];
 const adaptedValidationScript = 'scripts/sales/preparation-window-v1.mjs';
-const adaptedValidationHash = 'e4682514ff72e258b3a41826e508affaa29e75eb597b86db044d012d1ddea8b6';
+const validationScriptHashes = new Set([
+  'e4682514ff72e258b3a41826e508affaa29e75eb597b86db044d012d1ddea8b6',
+  'b64cb26a45217b6a316a19285d6766cd7215b291b04a361522a80f05b849d6e6',
+  '2eddae457198fc3e37a3b4d9986a17f839e984bf228c401be4a4d48a81482baa',
+]);
 
 export function admissionRegistry(source) {
   const registry = JSON.parse(source(registryPath));
@@ -130,12 +134,11 @@ export function verifyPreparationWindowAdmission(root, finalRevision = null, rea
   // The original admission must still pass without projecting a single input.
   verifyJointDelivery({ ...options, finalRevision: consumerExportBase });
   const current = finalRevision === null ? (readCurrent ?? worktreeReader(root)) : gitReader(root, finalRevision);
-  const read = file => {
+  const readBytes = file => {
     const bytes = current(file);
-    return checkoutContextHistoricalFile(file, finalRevision === null
-      ? Buffer.from(bytes.toString('latin1').replaceAll('\r\n', '\n'), 'latin1')
-      : bytes);
+    return finalRevision === null ? Buffer.from(bytes.toString('latin1').replaceAll('\r\n', '\n'), 'latin1') : bytes;
   };
+  const read = file => checkoutContextHistoricalFile(file, readBytes(file));
   assert.equal(sha256(read(registryPath)), registrySha256, 'ID04_EXPORT_REGISTRY');
   verifyPreparationWindowConsumerExports(read);
   const indexPath = 'registry/consumers/index.json';
@@ -150,11 +153,10 @@ export function verifyPreparationWindowAdmission(root, finalRevision = null, rea
     for (const file of resolveSelection(source, entry, selection, registry).files) dependencies.add(file.path);
   }
   for (const file of dependencies) {
-    const bytes = read(file);
     if (file === adaptedValidationScript) {
-      assert.equal(sha256(bytes), adaptedValidationHash, 'ID04_EXPORT_VALIDATION_SCRIPT');
+      assert(validationScriptHashes.has(sha256(readBytes(file))), 'ID04_EXPORT_VALIDATION_SCRIPT');
     } else {
-      assert(bytes.equals(source(file)), 'ID04_EXPORT_CLOSURE:' + file);
+      assert(read(file).equals(source(file)), 'ID04_EXPORT_CLOSURE:' + file);
     }
   }
   for (const domain of new Set([...registry.contracts, ...registry.planned].map(row => row.domain))) {

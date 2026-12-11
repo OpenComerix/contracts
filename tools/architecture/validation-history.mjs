@@ -1,5 +1,6 @@
 import {projectOperationalFile,projectOperationalDocument,withOperationalScope} from '../../scripts/identity/operational-context-history-v1.mjs';
 import assert from 'node:assert/strict';
+import { projectSaleOfferConsumerDocument, projectSaleOfferConsumerFile, saleOfferConsumerBase, saleOfferConsumerPaths } from './sale-offer-consumer-exports.mjs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -219,6 +220,8 @@ function optional(read, file) {
 // A metadata projection proves this one supplied value, never another file or
 // the state of the checkout. Unchanged historical bytes need no adaptation.
 export function projectReviewedFile(revision, file, bytes) {
+  if (saleOfferConsumerPaths.includes(file) && canProject(saleOfferConsumerBase, revision))
+    bytes = projectSaleOfferConsumerFile(file, bytes);
   if (Object.hasOwn(consumerExportHashes,file)&&canProject(consumerExportBase,revision)) bytes=projectPreparationWindowConsumerFile(file,bytes);
   const previous = optional(source(revision), file);
   if (previous && text(bytes) === text(previous)) return bytes;
@@ -241,6 +244,8 @@ export function projectReviewedSnapshot(revision, snapshot) {
   if (typeof service !== 'string' || !/^[a-z-]+$/.test(service)) return snapshot;
   const file = 'registry/consumers/' + service + '.json';
   if (!metadata.has(file)) return snapshot;
+  if (saleOfferConsumerPaths.includes(file) && canProject(saleOfferConsumerBase, revision))
+    snapshot = projectSaleOfferConsumerDocument(file, snapshot);
   if (Object.hasOwn(consumerExportHashes,file)&&canProject(consumerExportBase,revision) &&
       projectPreparationWindowConsumerDocument(file,snapshot)!==snapshot) {
     const previous=optional(source(revision),file);
@@ -265,6 +270,8 @@ export function isReviewedDocument(revision,file,value) {
   return metadata.has(file)&&file.endsWith('.json')&&isDeepStrictEqual(value,JSON.parse(source(revision)(file)));
 }
 export function projectReviewedDocument(revision,file,value) {
+  if (saleOfferConsumerPaths.includes(file) && canProject(saleOfferConsumerBase, revision))
+    value = projectSaleOfferConsumerDocument(file, value);
   if (Object.hasOwn(consumerExportHashes,file)&&canProject(consumerExportBase,revision)) value=projectPreparationWindowConsumerDocument(file,value);
   value=projectPwaTelemetryDocument(file,value);
   value=projectOperationalDocument(file,value);
@@ -364,13 +371,14 @@ const toolingPaths = Object.freeze([
   'scripts/sales/checkout-context-admission-v1.mjs',
   'test/sales/checkout-context-admission-v1.test.mjs',
   'scripts/sales/preparation-window-consumer-exports.mjs',
+  'tools/architecture/sale-offer-consumer-exports.mjs',
   'scripts/sales/iana-native-v1.mjs',
   'scripts/sales/validate-iana-v1.sh',
   'test/sales/iana-source-v1.test.mjs',
   'scripts/observability/pwa-telemetry-admission-v1.mjs',
   'scripts/observability/pwa-telemetry-history-v1.mjs',
 ]);
-const toolingReferenceSha256 = '211531317b7ea5afb349b61c5f92f46be84ddd583fa2191b509aef2dd66bbbdf';
+const toolingReferenceSha256 = 'fb07388d63d6d9a47664d53410a9d6893976139ec57a94fadfcfcc321fa80e2c';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';

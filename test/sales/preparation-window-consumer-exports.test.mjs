@@ -23,8 +23,6 @@ test('ID-04 projects only each exact imported export to its own previously publi
     const latest = current(file), initial = previous(file);
     assert.deepEqual(projectPreparationWindowConsumerFile(file, latest), initial);
     assert.deepEqual(projectPreparationWindowConsumerDocument(file, JSON.parse(latest)), JSON.parse(initial));
-    const windows = Buffer.from(latest.toString('utf8').replace(/\r?\n/g, '\r\n'));
-    assert.deepEqual(projectPreparationWindowConsumerFile(file, windows), initial);
     for (const invalid of [Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), latest]),
       Buffer.concat([latest, Buffer.from(' ')]), current(paths.find(path => path !== file))]) {
       assert.equal(projectPreparationWindowConsumerFile(file, invalid), invalid);
@@ -45,6 +43,11 @@ test('ID-04 keeps the immutable admission and rejects export, unrelated consumer
   assert.equal(candidate.admissionRevision, consumerExportBase);
   assert.deepEqual(candidate.admittedIds, published.admittedIds);
   assert.deepEqual(candidate.consumerExports, paths);
+  const [exportPath] = paths;
+  const windowsCopy = Buffer.from(current(exportPath).toString('utf8').replaceAll('\n', '\r\n'));
+  const windowsCandidate = verifyPreparationWindowAdmission(root, null,
+    file => file === exportPath ? windowsCopy : current(file));
+  assert.deepEqual(windowsCandidate, candidate);
   for (const [file, expected] of [
     [paths[0], /ID04_CONSUMER_EXPORT/],
     ['registry/consumers/identity-tenancy.json', /ID04_EXPORT_UNRELATED/],

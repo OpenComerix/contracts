@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { normalizeLocalSaleOfferExport, projectSaleOfferConsumerFile } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ import {
 } from '../../scripts/sales/iana-consumer-exports.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const read = file => fs.readFileSync(path.join(root, file));
+const read = file => normalizeLocalSaleOfferExport(file, fs.readFileSync(path.join(root, file)));
 const before = createGitReader()(root, consumerExportBase);
 const text = bytes => bytes.toString('utf8').replaceAll('\r\n', '\n');
 const priorExports = new Map(['gateway-bff', 'web-pos', 'catalog-pricing', 'inventory'].map(owner => {
@@ -33,7 +34,7 @@ const priorExports = new Map(['gateway-bff', 'web-pos', 'catalog-pricing', 'inve
 test('the four reconciled exports match their reviewed publications and isolate historical reads', () => {
   assert.deepEqual(new Set(reconciliationPaths), new Set(priorExports.keys()));
   for (const [file, prior] of priorExports) {
-    const live = read(file);
+    const live = projectSaleOfferConsumerFile(file, read(file));
     const projected = beforeReconciliation(file, live);
     assert.notEqual(projected, live, file);
     assert(projected.equals(prior), file);
@@ -77,7 +78,7 @@ test('exports the four published owners and preserves four other snapshots and t
     .filter(file => !consumerExportPaths.includes(file));
   assert.equal(unchanged.length, 4);
   for (const file of [...unchanged, index, 'registry/contracts.json', 'identity/index.json', 'sales/index.json']) {
-    assert.equal(text(projectIanaPublicAdmissionFile(file, read(file))), text(before(file)), file);
+    assert.equal(text(projectIanaPublicAdmissionFile(file, projectSaleOfferConsumerFile(file, read(file)))), text(before(file)), file);
   }
 });
 

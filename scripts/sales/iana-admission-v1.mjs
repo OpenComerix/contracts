@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {operationPointers,parseSource,resolveSelection} from '../../tools/architecture/graph.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
+import {normalizeLocalSaleOfferExport} from '../../tools/architecture/sale-offer-consumer-exports.mjs';
 import {projectPwaTelemetryDocument,projectPwaTelemetryFile} from '../observability/pwa-telemetry-history-v1.mjs';
 import {
  consumerExportPaths,
@@ -22,7 +23,7 @@ export const ianaAdmissionSource=createGitReader()(root,ianaAdmissionRevision);
 const text=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes).replaceAll('\r\n','\n');
 const encode=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-const native=file=>fs.readFileSync(path.join(root,file));
+const native=file=>normalizeLocalSaleOfferExport(file,fs.readFileSync(path.join(root,file)));
 const before=JSON.parse(ianaAdmissionSource(registryPath));
 export const ianaAdmissionIds=Object.freeze([
  'sales.f1-14e.iana.http-shared.sales-types-v3',

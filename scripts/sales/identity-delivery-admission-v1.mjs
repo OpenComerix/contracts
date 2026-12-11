@@ -164,7 +164,7 @@ export function verifyIdentityDeliveryAdmission({ directory = root, finalRevisio
   checkDeliveryTest(source, current);
   const proof = verifyJointDelivery({
     root: directory, sourceCommit, admittedIds, finalRevision, readCurrent: localReader,
-    semanticPaths: [...files], registrySha256, projectMetadata: beforeSaleOfferSource,
+    semanticPaths: [...files], registrySha256, projectMetadata: beforeSaleOfferSource, projectConsumer: beforeSaleOfferSource,
   });
   return { ...proof, closureFiles: proof.closureFiles + 1, currentReads: proof.currentReads + 1 };
 }

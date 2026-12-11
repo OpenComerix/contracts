@@ -8,7 +8,7 @@ import { domainIndex } from './registry.mjs';
 // Called once by the capacity's admission verifier, never by a per-file projection.
 // Coverage remains a real owner test of workflow commands/inputs, not a boolean here.
 export function verifyJointDelivery({ root, sourceCommit, admittedIds,
-  finalRevision = null, readCurrent, semanticPaths = [], registrySha256 = null, projectMetadata }) {
+  finalRevision = null, readCurrent, semanticPaths = [], registrySha256 = null, projectMetadata, projectConsumer }) {
   const git = args => execFileSync('git', ['-C', root, ...args], { windowsHide: true }).toString().trim();
   const sha = value => assert(/^[a-f0-9]{40}$/.test(value ?? ''), 'JOINT_UNRESOLVED_REVISION');
   sha(sourceCommit);
@@ -29,7 +29,7 @@ export function verifyJointDelivery({ root, sourceCommit, admittedIds,
     if (!live.has(file)) live.set(file, Buffer.from(current(file)));
     return Buffer.from(live.get(file));
   };
-  // Historical metadata can be projected onto a pinned registry. Closure and consumer reads stay raw.
+  // Read the closure raw. Owners may supply exact projections for metadata and consumer snapshots.
   const readMetadata = file => projectMetadata ? projectMetadata(file, read(file)) : read(file);
   const json = (from, file) => JSON.parse(from(file));
   const before = json(source, 'registry/contracts.json');
@@ -66,7 +66,8 @@ export function verifyJointDelivery({ root, sourceCommit, admittedIds,
   const consumerIndex = json(source, 'registry/consumers/index.json');
   for (const file of ['registry/consumers/index.json',
     ...consumerIndex.consumers.map(row => 'registry/consumers/' + row.file)])
-    assert(read(file).equals(source(file)), 'JOINT_CONSUMER:' + file);
+    assert((projectConsumer ? projectConsumer(file, read(file)) : read(file)).equals(source(file)),
+      'JOINT_CONSUMER:' + file);
   for (const domain of new Set([...after.contracts, ...after.planned].map(row => row.domain)))
     assert.deepEqual(json(readMetadata, domain + '/index.json'), domainIndex(after, domain), 'JOINT_INDEX');
   return { sourceCommit, checkedCommit: finalRevision, publication: 'unverified',

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { projectSaleOfferConsumerDocument } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { captureConsumerMetadata, captureConsumerManifests, validateCaptureConsumers,
@@ -39,10 +40,14 @@ test('direct historical snapshot readers admit only the fully verified new Catal
   const current = JSON.parse(readRepositoryFile(file));
   const previous = JSON.parse(execFileSync('git', ['show', 'b216e4961b9b23e5ef893dbe3499ee3774dd22a9:' + file],
     { cwd: new URL('../../', import.meta.url), windowsHide: true, maxBuffer: 2 * 1024 * 1024 }));
+  const id04 = projectSaleOfferConsumerDocument(file, current);
+  assert.notEqual(id04, current);
   const previousSelections = previous.manifest.contracts;
   assert.equal(previousSelections.length, 59);
-  assert.deepEqual(current.manifest.contracts.slice(0, previousSelections.length), previousSelections);
-  assert.equal(current.manifest.contracts.length, previousSelections.length + 4);
+  assert.deepEqual(id04.manifest.contracts.slice(0, previousSelections.length), previousSelections);
+  assert.equal(id04.manifest.contracts.length, previousSelections.length + 4);
+  assert.deepEqual(current.manifest.contracts.slice(0, id04.manifest.contracts.length), id04.manifest.contracts);
+  assert.equal(current.manifest.contracts.length, id04.manifest.contracts.length + 6);
   const before = structuredClone(current);
   const historical = captureConsumerHistoricalSnapshot(current);
   const expected = JSON.parse(execFileSync('git', ['show', 'bcb2d3cfb7296441c13a1cf4e2e32fed9aa59b75:' + file],

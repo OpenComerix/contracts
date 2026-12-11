@@ -6,12 +6,13 @@ import { fileURLToPath } from 'node:url';
 
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { domainIndex } from '../../tools/architecture/registry.mjs';
+import { normalizeLocalSaleOfferExport } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
 import { projectPreparationWindowConsumerFile } from './preparation-window-consumer-exports.mjs';
 import { checkoutContextHistoricalFile } from './checkout-context-history-v1.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const base = 'b0c742ca4cebdf70afffd2bf8b6dbb485c059186';
-const read = file => readFileSync(path.join(root, file));
+const read = file => normalizeLocalSaleOfferExport(file, readFileSync(path.join(root, file)));
 const json = (reader, file) => JSON.parse(reader(file));
 const policyPath = 'sales/http/shared/v3/sales-protocol-policy-v3.json';
 const fixturesPath = 'sales/fixtures/preparation-window/v1/scenarios.json';

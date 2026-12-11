@@ -6,6 +6,8 @@ import {createHash} from 'node:crypto';
 import {syncBuiltinESMExports} from 'node:module';
 import {makeLock,resolveSelection} from '../../tools/architecture/graph.mjs';
 import {validateValidationTooling} from '../../tools/architecture/validation-history.mjs';
+import {normalizeLocalSaleOfferExport,saleOfferConsumerPaths} from '../../tools/architecture/sale-offer-consumer-exports.mjs';
+import {verifyMetadata} from '../../scripts/sales/preparation-window-v1.mjs';
 import {projectPwaTelemetryFile} from '../../scripts/observability/pwa-telemetry-history-v1.mjs';
 import {
  ianaAdmissionRevision,ianaAdmissionSource,ianaAdmissionIds,ianaAdmittedRegistry,ianaAdmissionClosures,
@@ -15,7 +17,7 @@ import {
  ianaPublicAdmissionScopeFiles,projectIanaPublicAdmissionFile,
 } from '../../scripts/sales/iana-admission-v1.mjs';
 const root=path.resolve(import.meta.dirname,'../..'),registryPath='registry/contracts.json';
-const read=file=>fs.readFileSync(path.join(root,file)),encode=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
+const read=file=>normalizeLocalSaleOfferExport(file,fs.readFileSync(path.join(root,file))),encode=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
 const before=JSON.parse(ianaAdmissionSource(registryPath));
 const text=bytes=>bytes.toString('utf8').replaceAll('\r\n','\n');
 const selection=row=>({version:row.version,operations:row.operations,pointers:row.operations.length?[]:['']});
@@ -164,3 +166,26 @@ test('historical acceptance tooling is projected only inside a validated admissi
   assert.deepEqual(historical(file),ianaAdmissionSource(file));
  });
 });
+
+for(const [name,verify] of [['IANA admission',validateIanaAdmission],['ID-04 source',verifyMetadata]]) {
+ test(name+' accepts Windows copies of all six sale offer exports and rejects other edits',t=>{
+  const readFile=fs.readFileSync;
+  for(const file of saleOfferConsumerPaths){
+   const filename=path.join(root,file);
+   const lf=Buffer.from(text(readFile(filename)));
+   const crlf=Buffer.from(lf.toString('utf8').replaceAll('\n','\r\n'));
+   assert.notDeepEqual(crlf,lf,file);
+   let checkout;
+   const reader=t.mock.method(fs,'readFileSync',(name,...args)=>name===filename?checkout:readFile(name,...args));
+   syncBuiltinESMExports();
+   try{
+    for(const copy of [lf,crlf]){
+     checkout=copy;
+     assert.doesNotThrow(()=>verify(),file);
+     checkout=Buffer.concat([copy,Buffer.from(' ')]);
+     assert.throws(()=>verify(),/IANA_(ADMISSION_BYTES|CONSUMER_EXPORT_BYTES)|ID04_CONSUMER_PRESERVATION/,file);
+    }
+   }finally{reader.mock.restore();syncBuiltinESMExports();}
+  }
+ });
+}

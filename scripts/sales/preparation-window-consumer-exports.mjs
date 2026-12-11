@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { projectSaleOfferConsumerDocument, projectSaleOfferConsumerFile } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -20,12 +21,14 @@ const digest = bytes => createHash('sha256').update(Buffer.from(bytes).toString(
 
 // A historical reader may project only the exact bytes of its own input.
 export function projectPreparationWindowConsumerFile(file, bytes) {
+  bytes = projectSaleOfferConsumerFile(file, bytes);
   if (!Object.hasOwn(consumerExportHashes, file) || digest(bytes) !== consumerExportHashes[file]) return bytes;
   if (!priorBytes.has(file)) priorBytes.set(file, reader(root, consumerExportBase)(file));
   return Buffer.from(priorBytes.get(file));
 }
 
 export function projectPreparationWindowConsumerDocument(file, value) {
+  value = projectSaleOfferConsumerDocument(file, value);
   if (!Object.hasOwn(consumerExportHashes, file) || value?.publication !== 'published') return value;
   try {
     const bytes = Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -38,6 +41,6 @@ export function projectPreparationWindowConsumerDocument(file, value) {
 
 export function verifyPreparationWindowConsumerExports(read) {
   for (const [file, expected] of Object.entries(consumerExportHashes)) {
-    assert.equal(digest(read(file)), expected, 'ID04_CONSUMER_EXPORT:' + file);
+    assert.equal(digest(projectSaleOfferConsumerFile(file, read(file))), expected, 'ID04_CONSUMER_EXPORT:' + file);
   }
 }

@@ -104,7 +104,7 @@ export function verifyCheckoutContextAdmission({ directory = root, finalRevision
   const localReader = readCurrent && (file => Buffer.from(readCurrent(file).toString('latin1').replaceAll('\r\n', '\n'), 'latin1'));
   return verifyJointDelivery({
     root: directory, sourceCommit, admittedIds, finalRevision, readCurrent: localReader,
-    projectMetadata: beforeIdentityMinimumSource,
+    projectMetadata: beforeIdentityMinimumSource, projectConsumer: beforeIdentityMinimumSource,
     semanticPaths: [...semanticPaths, ...financeClosure.files.map(file => file.path)],
     registrySha256: sha256(JSON.stringify(registry, null, 2) + '\n'),
   });

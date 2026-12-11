@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
+import { saleOfferConsumerBase, saleOfferConsumerPaths, verifySaleOfferConsumerExports, projectSaleOfferConsumerFile } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'yaml';
-import { worktreeReader } from '../../tools/architecture/graph.mjs';
+import { gitReader, worktreeReader } from '../../tools/architecture/graph.mjs';
 import { admissionCommand, encode, registryPath, sourceCommit, verifySaleOfferAdmission } from
   '../../scripts/catalog/sale-offer-admission-v1.mjs';
 import { json, policy, read, request } from '../../scripts/catalog/sale-offer-source-v1.mjs';
@@ -36,6 +37,7 @@ test('admission rejects registry, payload, semantic input and consumer drift', (
     [policy, altered(policy), /JOINT_CLOSURE/],
     [fixturePath, altered(fixturePath), /JOINT_CLOSURE/],
     [indexPath, altered(indexPath), /JOINT_CONSUMER/],
+    [saleOfferConsumerPaths[0], altered(saleOfferConsumerPaths[0]), /JOINT_CONSUMER/],
     ['catalog/index.json', Buffer.from('{}'), /JOINT_INDEX/],
   ]) {
     assert.throws(() => verifySaleOfferAdmission({
@@ -43,6 +45,22 @@ test('admission rejects registry, payload, semantic input and consumer drift', (
     }), error, file);
   }
   assert.throws(() => verifySaleOfferAdmission({ finalRevision: 'HEAD' }), /SALE_OFFER_ADMISSION_REVISION/);
+});
+
+test('consumer exports preserve the original bytes and reject mixed snapshots', () => {
+  const previous = gitReader(root, saleOfferConsumerBase);
+  verifySaleOfferConsumerExports(current);
+  for (const file of saleOfferConsumerPaths) {
+    const actual = current(file);
+    assert.deepEqual(projectSaleOfferConsumerFile(file, actual), previous(file));
+    const changed = Buffer.concat([actual, Buffer.from(' ')]);
+    assert.equal(projectSaleOfferConsumerFile(file, changed), changed);
+    assert.throws(() => verifySaleOfferConsumerExports(name => name === file ? previous(name) : current(name)),
+      { message: 'SALE_OFFER_CONSUMER_EXPORT:' + file });
+  }
+  const [file] = saleOfferConsumerPaths;
+  assert.throws(() => verifySaleOfferAdmission({ readCurrent: name => name === file ? previous(name) : current(name) }),
+    { message: 'SALE_OFFER_CONSUMER_EXPORT:' + file });
 });
 
 test('admission preserves both v1 continuation operations and their fixtures', () => {
@@ -101,6 +119,36 @@ test('a Git revision must descend from an exact direct admission of A', t => {
   assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: sourceCommit }), /SALE_OFFER_ADMISSION_LINEAGE/);
   assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: commit(admittedTree, wrongB) }),
     /SALE_OFFER_INITIAL_ADMISSION/);
+
+  git(['read-tree', saleOfferConsumerBase]);
+  for (const file of saleOfferConsumerPaths) {
+    const blob = git(['hash-object', '-w', '--stdin'], current(file));
+    git(['update-index', '--cacheinfo', '100644,' + blob + ',' + file]);
+  }
+  const exportTree = git(['write-tree']);
+  const descendant = commit(exportTree, saleOfferConsumerBase);
+  assert.equal(verifySaleOfferAdmission({ directory, finalRevision: descendant }).checkedCommit, descendant);
+  assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: commit(exportTree, sourceCommit) }),
+    /JOINT_CONSUMER/);
+  const [file] = saleOfferConsumerPaths;
+  const expected = current(file).toString('utf8');
+  const windowsCopy = expected.replaceAll('\n', '\r\n');
+  mkdirSync(dirname(join(directory, file)), { recursive: true });
+  writeFileSync(join(directory, file), windowsCopy);
+  const readCheckout = worktreeReader(directory);
+  assert.deepEqual(readCheckout(file), current(file));
+  assert.equal(verifySaleOfferAdmission({
+    readCurrent: path => path === file ? readCheckout(path) : current(path),
+  }).evidence, 'local-candidate');
+
+  for (const altered of [expected.replace('\n', '\r\n'), windowsCopy]) {
+    const blob = git(['hash-object', '-w', '--stdin'], Buffer.from(altered));
+    git(['update-index', '--cacheinfo', '100644,' + blob + ',' + file]);
+    const alteredRevision = commit(git(['write-tree']), descendant);
+    assert.deepEqual(gitReader(directory, alteredRevision)(file), Buffer.from(altered));
+    assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: alteredRevision }),
+      { message: 'JOINT_CONSUMER:' + file });
+  }
 });
 
 function assertAdmissionCoverage(workflow) {
