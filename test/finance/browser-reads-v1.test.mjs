@@ -15,7 +15,8 @@ import {
 
 const root = path.resolve(import.meta.dirname, '../..');
 // Source assertions retain their published snapshot; admission has its own gate.
-const read = file => projectBrowserReadsAdmissionFile(file, fs.readFileSync(path.join(root, file)));
+const readCurrent = file => fs.readFileSync(path.join(root, file));
+const read = file => projectBrowserReadsAdmissionFile(file, readCurrent(file));
 const old = createGitReader()(root, browserReadsBase);
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const registryPath = 'registry/contracts.json';
@@ -142,7 +143,7 @@ test('context closes after success/failure and forbids deferred validation; veri
   assert.throws(() => withBrowserReadsScope([],read,(_paths,historical) => {escaped=historical;throw Error('failure');}),/failure/);
   assert.throws(() => escaped(registryPath),/CONTEXT_CLOSED/);
   assert.throws(() => withBrowserReadsScope([],read,() => Promise.resolve(true)),/SYNCHRONOUS/);
-  validateValidationTooling(read);
+  validateValidationTooling(readCurrent);
   for(const file of ['scripts/finance/browser-reads-v1.mjs','test/finance/browser-reads-v1.test.mjs'])
-    assert.throws(() => validateValidationTooling(name => name === file ? Buffer.concat([read(name),Buffer.from('drift')]) : read(name)),/VALIDATION_TOOLING_DRIFT/);
+    assert.throws(() => validateValidationTooling(name => name === file ? Buffer.concat([readCurrent(name),Buffer.from('drift')]) : readCurrent(name)),{message:'VALIDATION_TOOLING_DRIFT:'+file});
 });

@@ -17,7 +17,8 @@ import {
 } from '../../scripts/identity/online-temporal-consumer-v1.mjs';
 
 const root=path.resolve(import.meta.dirname,'../..');
-const read=file=>projectIanaFile(file,fs.readFileSync(path.join(root,file)));
+const readCurrent = file => fs.readFileSync(path.join(root,file));
+const read = file => projectIanaFile(file, readCurrent(file));
 const source=createGitReader()(root,onlineTemporalConsumerBase);
 const encode=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -141,10 +142,10 @@ test('contexts close on success/failure and forbid asynchronous approval',()=>{
 });
 
 test('the existing tooling gate guards both the new verifier and its tests',()=>{
- validateValidationTooling(read);
+ validateValidationTooling(readCurrent);
  for(const file of ['scripts/identity/online-temporal-consumer-v1.mjs','test/identity/online-temporal-consumer-v1.test.mjs']){
   for(const missing of [false,true])assert.throws(()=>validateValidationTooling(name=>{
-   if(name!==file)return read(name);if(missing)throw Error('synthetic missing tooling');return Buffer.concat([read(name),Buffer.from('drift')]);
-  }));
+   if(name!==file)return readCurrent(name);if(missing)throw Error('synthetic missing tooling');return Buffer.concat([readCurrent(name),Buffer.from('drift')]);
+  }),{message:missing?'synthetic missing tooling':'VALIDATION_TOOLING_DRIFT:'+file});
  }
 });

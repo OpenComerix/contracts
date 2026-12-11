@@ -17,7 +17,8 @@ import {
 } from '../../scripts/finance/browser-reads-admission-v1.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const read = file => projectOnlineFile(file,fs.readFileSync(path.join(root, file)));
+const readCurrent = file => fs.readFileSync(path.join(root, file));
+const read = file => projectOnlineFile(file, readCurrent(file));
 const registryPath = 'registry/contracts.json';
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const text = bytes => bytes.toString('utf8').replaceAll('\r\n', '\n');
@@ -156,7 +157,7 @@ test('composed source context closes escaped readers and still rejects altered a
   assert.throws(()=>withBrowserReadsAdmissionScope([],read,()=>Promise.resolve()),/SYNCHRONOUS/);
   const wrong=encode({...browserReadsAdmittedRegistry(),extra:'unapproved'});
   assert.throws(()=>withBrowserReadsScope([],file=>file===registryPath?wrong:read(file),()=>assert.fail('drift accepted')),/PARTIAL_SCOPE/);
-  validateValidationTooling(read);
+  validateValidationTooling(readCurrent);
   for(const file of ['scripts/finance/browser-reads-admission-v1.mjs','test/finance/browser-reads-admission-v1.test.mjs'])
-    assert.throws(()=>validateValidationTooling(name=>name===file?Buffer.concat([read(name),Buffer.from('drift')]):read(name)),/VALIDATION_TOOLING_DRIFT/);
+    assert.throws(()=>validateValidationTooling(name=>name===file?Buffer.concat([readCurrent(name),Buffer.from('drift')]):readCurrent(name)),{message:'VALIDATION_TOOLING_DRIFT:'+file});
 });

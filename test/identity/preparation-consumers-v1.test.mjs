@@ -15,7 +15,8 @@ import {
 } from '../../scripts/identity/preparation-consumers-v1.mjs';
 
 const root=path.resolve(import.meta.dirname,'../..');
-const read=file=>projectOnlineFile(file,fs.readFileSync(path.join(root,file)));
+const readCurrent = file => fs.readFileSync(path.join(root,file));
+const read = file => projectOnlineFile(file, readCurrent(file));
 const old=createGitReader()(root,preparationConsumersBase);
 const encode=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -125,7 +126,7 @@ test('scope readers close on success/failure and reject asynchronous callbacks',
   assert.throws(()=>withPreparationConsumersScope([],read,()=>Promise.resolve()),/SYNCHRONOUS/);
 });
 test('existing tooling integrity protects both the new verifier and its tests',()=>{
-  validateValidationTooling(read);
+  validateValidationTooling(readCurrent);
   for(const file of ['scripts/identity/preparation-consumers-v1.mjs','test/identity/preparation-consumers-v1.test.mjs','test/identity/inventory-authority-v1-1.test.mjs'])
-    assert.throws(()=>validateValidationTooling(p=>p===file?Buffer.concat([read(p),Buffer.from('drift')]):read(p)),/VALIDATION_TOOLING_DRIFT/);
+    assert.throws(()=>validateValidationTooling(p=>p===file?Buffer.concat([readCurrent(p),Buffer.from('drift')]):readCurrent(p)),{message:'VALIDATION_TOOLING_DRIFT:'+file});
 });
