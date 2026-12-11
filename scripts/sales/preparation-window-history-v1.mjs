@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { consumerExportHashes } from './preparation-window-consumer-exports.mjs';
 import { checkoutContextHistoricalDocument, checkoutContextHistoricalFile, includeCheckoutContextPaths } from './checkout-context-history-v1.mjs';
+import { projectCashPreparationFile } from '../../tools/architecture/cash-preparation-source-history.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const base = createGitReader()(root, 'b0c742ca4cebdf70afffd2bf8b6dbb485c059186');
@@ -83,14 +84,14 @@ export function projectPreparationWindowDocument(file, value) {
   return previous === bytes ? value : JSON.parse(previous);
 }
 
-export function includePreparationWindowPaths(allowed, registry, read) {
+export function includePreparationWindowPaths(allowed, registry, read, options = { local: true }) {
   const inputs = new Map([[registryPath, registry]]);
   const current = file => {
     if (!inputs.has(file)) inputs.set(file, read(file));
     return inputs.get(file);
   };
-  includeCheckoutContextPaths(allowed, registry, current);
-  const historical = file => checkoutContextHistoricalFile(file, current(file));
+  includeCheckoutContextPaths(allowed, registry, current, options);
+  const historical = file => checkoutContextHistoricalFile(file, projectCashPreparationFile(file, current(file), options));
   registry = historical(registryPath);
   const actual = JSON.parse(registry);
   const planned = actual.planned.some(row => row.materializeIn === 'ID-04' || Object.hasOwn(source, row.path));

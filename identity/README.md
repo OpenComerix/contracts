@@ -264,3 +264,7 @@ La admisión registra cuatro raíces desde la fuente `1b39f102ba453b2040dffccf03
 Una credencial técnica puede seguir en RAM privada tras el retiro del secreto hasta su vencimiento efectivo, como máximo 300 s desde la emisión y sujeto a la clave y los controles del receptor. La [política de preparación v2](http/shared/v2/identity-sale-preparation-workloads-v2.json) aplica este permiso a los cuatro perfiles de contexto. Redocly verifica el transporte, Sourcemeta ejecuta el [esquema](http/shared/v4/identity-workload-token-reuse-policy-v4.schema.json) y los [vectores](fixtures/internal-auth/v4/policy-cases-v4.json), y las [pruebas de Identity](../test/identity/internal-auth-v4.test.mjs) verifican compatibilidad y alcance.
 
 La admisión B registra las cinco raíces desde `56b861d13c483eafdfa69a08b5f7b58a9dd788eb`. Los jobs existentes de Identity ejecutan el [verificador de admisión](../scripts/identity/internal-auth-v4-admission.mjs) con el SHA de la ejecución. El consumo requiere la CI completa de la revisión final.
+
+## F1-OPT-04 — Autoridad para preparar caja
+
+La fuente A define delegación y decisión frescas para la solicitud exacta de lectura de caja con `finance.cash.read`. Identity verifica la autoridad humana vigente. Finanzas comprueba que el turno sea del responsable original antes de entregar detalle y efectivo esperado. [API privada](http/private/v1/identity-cash-preparation-authority-v1.yaml) · [Política](../finance/http/shared/v1/finance-cash-preparation-policy-v1.json).

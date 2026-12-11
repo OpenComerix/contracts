@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v1/identity-cash-preparation-authority-v1.schema.json",
+  "title": "Fresh authority for cash preparation",
+  "$defs": {
+    "CanonicalRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization_version",
+        "operation_id",
+        "method",
+        "path",
+        "query",
+        "body",
+        "idempotency_key"
+      ],
+      "properties": {
+        "canonicalization_version": {
+          "const": "finance-request-v1"
+        },
+        "operation_id": {
+          "const": "getCashPreparation"
+        },
+        "method": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/CanonicalRequest/properties/method"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/api/v1/finance/cash-registers/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/preparation$"
+        },
+        "query": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/CanonicalRequest/properties/query"
+        },
+        "body": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/CanonicalRequest/properties/body"
+        },
+        "idempotency_key": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/CanonicalRequest/properties/idempotency_key"
+        }
+      }
+    },
+    "DelegationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/CanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/ClientSignal"
+        }
+      }
+    },
+    "AuthorizationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "delegation_jwt"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/CanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/ClientSignal"
+        },
+        "delegation_jwt": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/AuthorizationRequest/properties/delegation_jwt"
+        }
+      }
+    },
+    "Delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "operation_id",
+        "request_hash",
+        "canonicalization_version",
+        "delegation_id",
+        "delegation_jwt",
+        "caller",
+        "audience",
+        "issued_at",
+        "expires_at"
+      ],
+      "properties": {
+        "organization_id": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/organization_id"
+        },
+        "operation_id": {
+          "const": "getCashPreparation"
+        },
+        "request_hash": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/request_hash"
+        },
+        "canonicalization_version": {
+          "const": "finance-request-v1"
+        },
+        "delegation_id": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/delegation_id"
+        },
+        "delegation_jwt": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/delegation_jwt"
+        },
+        "caller": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/caller"
+        },
+        "audience": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/audience"
+        },
+        "issued_at": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/issued_at"
+        },
+        "expires_at": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/expires_at"
+        }
+      }
+    },
+    "HttpDelegation": {
+      "type": "object",
+      "required": [
+        "organization_id",
+        "operation_id",
+        "request_hash",
+        "canonicalization_version",
+        "delegation_id",
+        "delegation_jwt",
+        "caller",
+        "audience",
+        "issued_at",
+        "expires_at"
+      ],
+      "properties": {
+        "organization_id": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/organization_id"
+        },
+        "operation_id": {
+          "const": "getCashPreparation"
+        },
+        "request_hash": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/request_hash"
+        },
+        "canonicalization_version": {
+          "const": "finance-request-v1"
+        },
+        "delegation_id": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/delegation_id"
+        },
+        "delegation_jwt": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/delegation_jwt"
+        },
+        "caller": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/caller"
+        },
+        "audience": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/audience"
+        },
+        "issued_at": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/issued_at"
+        },
+        "expires_at": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Delegation/properties/expires_at"
+        }
+      }
+    },
+    "Authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorized",
+        "decision_ref",
+        "account_ref",
+        "membership_ref",
+        "session_ref",
+        "device_ref",
+        "organization_id",
+        "operation_id",
+        "permission",
+        "canonicalization_version",
+        "request_hash",
+        "checked_at",
+        "valid_for_ms",
+        "scope",
+        "versions",
+        "step_up_at"
+      ],
+      "properties": {
+        "authorized": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/authorized"
+        },
+        "decision_ref": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/decision_ref"
+        },
+        "account_ref": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/account_ref"
+        },
+        "membership_ref": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/membership_ref"
+        },
+        "session_ref": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/session_ref"
+        },
+        "device_ref": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/device_ref"
+        },
+        "organization_id": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/organization_id"
+        },
+        "operation_id": {
+          "const": "getCashPreparation"
+        },
+        "permission": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/permission"
+        },
+        "canonicalization_version": {
+          "const": "finance-request-v1"
+        },
+        "request_hash": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/request_hash"
+        },
+        "checked_at": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/checked_at"
+        },
+        "valid_for_ms": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/valid_for_ms"
+        },
+        "scope": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/scope"
+        },
+        "versions": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/versions"
+        },
+        "step_up_at": {
+          "const": null
+        }
+      }
+    },
+    "HttpAuthorization": {
+      "type": "object",
+      "required": [
+        "authorized",
+        "decision_ref",
+        "account_ref",
+        "membership_ref",
+        "session_ref",
+        "device_ref",
+        "organization_id",
+        "operation_id",
+        "permission",
+        "canonicalization_version",
+        "request_hash",
+        "checked_at",
+        "valid_for_ms",
+        "scope",
+        "versions",
+        "step_up_at"
+      ],
+      "properties": {
+        "authorized": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/authorized"
+        },
+        "decision_ref": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/decision_ref"
+        },
+        "account_ref": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/account_ref"
+        },
+        "membership_ref": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/membership_ref"
+        },
+        "session_ref": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/session_ref"
+        },
+        "device_ref": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/device_ref"
+        },
+        "organization_id": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/organization_id"
+        },
+        "operation_id": {
+          "const": "getCashPreparation"
+        },
+        "permission": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/permission"
+        },
+        "canonicalization_version": {
+          "const": "finance-request-v1"
+        },
+        "request_hash": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/request_hash"
+        },
+        "checked_at": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/checked_at"
+        },
+        "valid_for_ms": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/valid_for_ms"
+        },
+        "scope": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/scope"
+        },
+        "versions": {
+          "$ref": "./identity-finance-operational-authority-v1.schema.json#/$defs/Authorization/properties/versions"
+        },
+        "step_up_at": {
+          "const": null
+        }
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
+import { projectCashPreparationDocument } from '../../tools/architecture/cash-preparation-source-history.mjs';
 import { domainIndex } from '../../tools/architecture/registry.mjs';
 import { operationPointers, parseSource, resolveSelection } from '../../tools/architecture/graph.mjs';
 import { authorityFixtures, canonicalRequest, json, operation, path, planned, policy,
@@ -43,7 +44,8 @@ test('sale offer roots form one complete delivery alongside unchanged earlier en
     }
   }
   for (const key of ['contracts', 'planned']) {
-    assert.deepEqual(registry[key].filter(row => !ids.has(row.id)), prior[key]);
+    const historical = projectCashPreparationDocument(file, registry);
+    assert.deepEqual(historical[key].filter(row => !ids.has(row.id)), prior[key]);
   }
   for (const row of planned) {
     const doc = parseSource(Buffer.from(read(row.path)), row.path);

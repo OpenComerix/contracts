@@ -1,0 +1,142 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Cash preparation browser API",
+    "version": "1.0.0",
+    "description": "F1-OPT-04 joint delivery source candidate.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.opencomerix.example/api/v1",
+      "description": "Illustrative TLS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Finance",
+      "description": "Cash owner operations."
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "paths": {
+    "/finance/cash-registers/{cash_register_id}/preparation": {
+      "get": {
+        "tags": [
+          "Finance"
+        ],
+        "operationId": "getCashPreparation",
+        "summary": "Read the current cash shift and expected cash",
+        "description": "Authorize the complete view before reading or exposing cash data. Return one coherent version of the original responsible operator’s open shift and its expected cash, or explicit absence. Other responsible operators get a generic 403. Missing and out-of-scope registers are indistinguishable. A missing balance for an open shift fails closed. This GET has no commercial effects.",
+        "parameters": [
+          {
+            "name": "cash_register_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Owner resource reference, never authority."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "Optional on read-only GET: same-origin browsers may omit Origin. If present, require exactly one explicitly allowed origin; reject foreign, null, malformed or duplicate origins. Absence grants no authority: current session, device, MFA, membership, permission, tenant, branch/POS scopes and resource ownership remain required. No credentialed wildcard. Mutation Origin/CSRF requirements are unchanged."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current cash preparation view.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/finance-cash-preparation-v1.schema.json#/$defs/HttpPreparation"
+                },
+                "x-producer-schema": {
+                  "$ref": "../../shared/v1/finance-cash-preparation-v1.schema.json#/$defs/Preparation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/400"
+          },
+          "401": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/401"
+          },
+          "403": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/403"
+          },
+          "404": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/404"
+          },
+          "406": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/406"
+          },
+          "413": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/413"
+          },
+          "415": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/415"
+          },
+          "429": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/429"
+          },
+          "500": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/500"
+          },
+          "503": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/503"
+          },
+          "504": {
+            "$ref": "./finance-browser-reads-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/504"
+          }
+        },
+        "x-permission": "finance.cash.read",
+        "x-canonicalization": "finance-request-v1",
+        "x-authority": "../../../../identity/http/private/v1/identity-cash-preparation-authority-v1.yaml"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-oc_session",
+        "description": "Current session, approved proven device, selected tenant and MFA."
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-policy": "../../shared/v1/finance-cash-preparation-policy-v1.json"
+}

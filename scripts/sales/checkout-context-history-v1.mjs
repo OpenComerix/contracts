@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
+import { projectCashPreparationFile } from '../../tools/architecture/cash-preparation-source-history.mjs';
 import { beforeIdentityMinimumSource, includeIdentityMinimumSourcePaths } from './identity-minimum-history-v1.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -68,10 +69,11 @@ export function checkoutContextHistoricalDocument(file, value) {
 }
 
 // Only for repository path scopes. The current validators use the real inputs.
-export function includeCheckoutContextPaths(allowed, registry, readCurrent) {
-  includeIdentityMinimumSourcePaths(allowed, registry, readCurrent);
-  registry = beforeIdentityMinimumSource(registryPath, registry);
-  const read = file => beforeIdentityMinimumSource(file, readCurrent(file));
+export function includeCheckoutContextPaths(allowed, registry, readCurrent, options = { local: true }) {
+  includeIdentityMinimumSourcePaths(allowed, registry, readCurrent, options);
+  const historical = (file, bytes) => beforeIdentityMinimumSource(file, projectCashPreparationFile(file, bytes, options));
+  registry = historical(registryPath, registry);
+  const read = file => historical(file, readCurrent(file));
   const current = JSON.parse(registry);
   const inScope = row => row.materializeIn === draft || sources.includes(row.path);
   const planned = current.planned.filter(inScope);

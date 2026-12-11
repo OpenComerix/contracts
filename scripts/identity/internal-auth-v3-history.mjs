@@ -112,7 +112,7 @@ export function beforeInternalAuthV3Document(file, value) {
 }
 
 export function includeInternalAuthV3Paths(allowed, registry, read) {
-  includePreparationWindowPaths(allowed, registry, read);
+  includePreparationWindowPaths(allowed, registry, read, { local: false });
   const actual = digest(registry);
   const sourceCandidate = actual === metadata.get('registry/contracts.json');
   let current;

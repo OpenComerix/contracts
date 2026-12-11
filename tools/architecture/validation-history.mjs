@@ -1,6 +1,7 @@
 import {projectOperationalFile,projectOperationalDocument,withOperationalScope} from '../../scripts/identity/operational-context-history-v1.mjs';
 import assert from 'node:assert/strict';
 import { projectSaleOfferConsumerDocument, projectSaleOfferConsumerFile, saleOfferConsumerBase, saleOfferConsumerPaths } from './sale-offer-consumer-exports.mjs';
+import { normalizeCashPreparationCheckout } from './cash-preparation-source-history.mjs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -120,7 +121,8 @@ export function projectReuseCandidateFile(file, bytes) {
   return Buffer.from(source(reuseCandidateBase)(file));
 }
 // Only callers checking repository paths need the additions to the live tree.
-export function withRepositoryValidationScope(paths, read) {
+export function withRepositoryValidationScope(paths, readSource, { local = false } = {}) {
+  const read = local ? file => normalizeCashPreparationCheckout(file, readSource(file)) : readSource;
   const registryFile = 'registry/contracts.json';
   const registry = read(registryFile);
   const pwaPaths = pwaTelemetryHistoricalPaths(registry);
@@ -377,8 +379,9 @@ const toolingPaths = Object.freeze([
   'test/sales/iana-source-v1.test.mjs',
   'scripts/observability/pwa-telemetry-admission-v1.mjs',
   'scripts/observability/pwa-telemetry-history-v1.mjs',
+  'tools/architecture/cash-preparation-source-history.mjs',
 ]);
-const toolingReferenceSha256 = 'dbd6f28099de9ae98dde34cfc7acccda1553076967c8244b60a9768d23d53f8c';
+const toolingReferenceSha256 = '0c0ef41968529e08b48fdb9c882131b2a35f1d3f5dd879ccb553badc5d37b5c3';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';
@@ -431,5 +434,5 @@ export function withReviewedValidationScope(paths,read) {
       'VALIDATION_SCOPE_DRIFT:'+file);
   assert.equal(text(read('.gitlab-ci.yml')),text(source('4ebc146e7be83713f39a72384bd0dfb7a1575616')('.gitlab-ci.yml')),
     'VALIDATION_RETIRED_CI_DRIFT');
-  return withRepositoryValidationScope([...paths,...scopeFiles,...validationToolingFiles,'.gitlab-ci.yml'],read);
+  return withRepositoryValidationScope([...paths,...scopeFiles,...validationToolingFiles,'.gitlab-ci.yml'],read,{local:true});
 }

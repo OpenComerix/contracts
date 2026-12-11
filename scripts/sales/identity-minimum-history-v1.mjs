@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { projectSaleOfferConsumerFile } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
+import { includeCashPreparationPaths, projectCashPreparationFile } from '../../tools/architecture/cash-preparation-source-history.mjs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
@@ -118,6 +119,7 @@ const saleOfferToolingHashes = new Map([
 
 // Project only the exact successor metadata. Any drift reaches the original gate.
 export function beforeSaleOfferSource(file, bytes) {
+  bytes = projectCashPreparationFile(file, bytes);
   bytes = projectSaleOfferConsumerFile(file, bytes);
   const toolingHash = saleOfferToolingHashes.get(file);
   if (toolingHash) return digest(bytes) === toolingHash ? saleOfferBase(file) : bytes;
@@ -189,14 +191,16 @@ function includeIdentityDeliverySourcePaths(allowed, registry, current, read) {
   }
 }
 
-export function includeIdentityMinimumSourcePaths(allowed, registry, readCurrent) {
+export function includeIdentityMinimumSourcePaths(allowed, registry, readCurrent, options = { local: true }) {
+  registry = includeCashPreparationPaths(allowed, registry, readCurrent, options);
+  const beforeCashPreparation = file => projectCashPreparationFile(file, readCurrent(file), options);
   const live = JSON.parse(registry);
   const delivery = beforeSaleOfferSource(registryPath, registry);
   includeIdentityDeliverySourcePaths(allowed, delivery, delivery === registry ? live : JSON.parse(delivery),
-    file => beforeSaleOfferSource(file, readCurrent(file)));
-  includeSaleOfferPaths(allowed, registry, live, readCurrent);
+    file => beforeSaleOfferSource(file, beforeCashPreparation(file)));
+  includeSaleOfferPaths(allowed, registry, live, beforeCashPreparation);
   const projected = beforeIdentityDeliverySource(registryPath, registry);
-  const read = file => beforeIdentityDeliverySource(file, readCurrent(file));
+  const read = file => beforeIdentityDeliverySource(file, beforeCashPreparation(file));
   const current = projected === registry ? live : JSON.parse(projected);
   const intentions = current.planned.filter(row => row.materializeIn === scope);
   const admissions = current.contracts.filter(row => row.commit === sourceCommit);

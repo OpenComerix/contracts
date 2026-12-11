@@ -1,0 +1,151 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Cash preparation Finance API",
+    "version": "1.0.0",
+    "description": "F1-OPT-04 joint delivery source candidate.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative TLS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Finance",
+      "description": "Authorized operational reads."
+    }
+  ],
+  "security": [
+    {
+      "workload": []
+    }
+  ],
+  "paths": {
+    "/finance/cash-registers/{cash_register_id}/preparation": {
+      "get": {
+        "tags": [
+          "Finance"
+        ],
+        "operationId": "getCashPreparation",
+        "summary": "Read the current cash shift and expected cash",
+        "description": "Authorize the complete view before reading or exposing cash data. Return one coherent version of the original responsible operator’s open shift and its expected cash, or explicit absence. Other responsible operators get a generic 403. Missing and out-of-scope registers are indistinguishable. A missing balance for an open shift fails closed. This GET has no commercial effects.",
+        "parameters": [
+          {
+            "name": "cash_register_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Owner resource reference, never authority."
+          },
+          {
+            "name": "X-OC-Client-Signal",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "../../shared/v1/finance-open-shift-v1.schema.json#/$defs/PrivateClientSignal"
+            },
+            "description": "Exact canonical gateway-derived v1 HMAC signal, identical to Identity delegation/authorization client_signal. Gateway strips browser copies and derives it from trusted ingress. After workload authentication, absent, duplicate (even identical), joined or malformed fields fail 400 finance_invalid_request. Never log or persist; not included in the seven-field request hash, never authority."
+          }
+        ],
+        "security": [
+          {
+            "workload": [],
+            "delegation": []
+          }
+        ],
+        "x-caller": "gateway-bff",
+        "x-audience": "finance.user-api",
+        "responses": {
+          "200": {
+            "description": "Current cash preparation view.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/finance-cash-preparation-v1.schema.json#/$defs/HttpPreparation"
+                },
+                "x-producer-schema": {
+                  "$ref": "../../shared/v1/finance-cash-preparation-v1.schema.json#/$defs/Preparation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "./finance-open-shift-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/400"
+          },
+          "401": {
+            "$ref": "./finance-open-shift-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/401"
+          },
+          "403": {
+            "$ref": "./finance-open-shift-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/403"
+          },
+          "404": {
+            "$ref": "./finance-open-shift-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/404"
+          },
+          "406": {
+            "$ref": "./finance-open-shift-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/406"
+          },
+          "413": {
+            "$ref": "./finance-open-shift-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/413"
+          },
+          "415": {
+            "$ref": "./finance-open-shift-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/415"
+          },
+          "429": {
+            "$ref": "./finance-open-shift-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/429"
+          },
+          "500": {
+            "$ref": "./finance-open-shift-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/500"
+          },
+          "503": {
+            "$ref": "./finance-open-shift-v1.yaml#/paths/~1finance~1cash-registers~1{cash_register_id}~1open-shift/get/responses/503"
+          }
+        },
+        "x-permission": "finance.cash.read",
+        "x-canonicalization": "finance-request-v1",
+        "x-authority": "../../../../identity/http/private/v1/identity-cash-preparation-authority-v1.yaml"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Fixed caller/audience, <=300s, issuer/kid/type/time verified; no authority from signature alone."
+      },
+      "delegation": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-OpenComerix-Delegation",
+        "description": "Identity-issued ES256 delegate <=60s, caller gateway-bff/audience finance.user-api; exact public request and client signal bound, no browser or persistence."
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-policy": "../../shared/v1/finance-cash-preparation-policy-v1.json"
+}

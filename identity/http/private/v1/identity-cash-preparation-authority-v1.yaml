@@ -1,0 +1,211 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Cash preparation read authority",
+    "version": "1.0.0",
+    "description": "F1-OPT-04 joint delivery source candidate.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative TLS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Finance",
+      "description": "Cash owner operations."
+    }
+  ],
+  "security": [
+    {
+      "workload": []
+    }
+  ],
+  "paths": {
+    "/internal/identity/finance-cash-preparation-delegations": {
+      "post": {
+        "tags": [
+          "Finance"
+        ],
+        "operationId": "createFinanceCashPreparationDelegation",
+        "summary": "Delegate the exact cash preparation request",
+        "description": "Gateway only. Verify the active session, organization, MFA, approved device, membership, scopes and permission. Bind the delegation to the exact canonical request and derived client signal.",
+        "security": [
+          {
+            "workload": [],
+            "originSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/identity-cash-preparation-authority-v1.schema.json#/$defs/DelegationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fresh request-bound delegation.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/identity-cash-preparation-authority-v1.schema.json#/$defs/HttpDelegation"
+                },
+                "x-producer-schema": {
+                  "$ref": "../../shared/v1/identity-cash-preparation-authority-v1.schema.json#/$defs/Delegation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-delegations/post/responses/400"
+          },
+          "401": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-delegations/post/responses/401"
+          },
+          "403": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-delegations/post/responses/403"
+          },
+          "406": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-delegations/post/responses/406"
+          },
+          "413": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-delegations/post/responses/413"
+          },
+          "415": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-delegations/post/responses/415"
+          },
+          "429": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-delegations/post/responses/429"
+          },
+          "500": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-delegations/post/responses/500"
+          },
+          "503": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-delegations/post/responses/503"
+          }
+        },
+        "x-caller": "gateway-bff",
+        "x-audience": "identity-tenancy.gateway"
+      }
+    },
+    "/internal/identity/finance-cash-preparation-authorizations": {
+      "post": {
+        "tags": [
+          "Finance"
+        ],
+        "operationId": "checkFinanceCashPreparationAuthorization",
+        "summary": "Authorize the exact cash preparation request",
+        "description": "Finance only. Verify the workload, delegation, exact request and signal. Recheck current authority and issue one short-lived decision for this request. Gateway credentials and origin cookies cannot authorize this port.",
+        "security": [
+          {
+            "workload": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/identity-cash-preparation-authority-v1.schema.json#/$defs/AuthorizationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fresh request-bound authorization.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/identity-cash-preparation-authority-v1.schema.json#/$defs/HttpAuthorization"
+                },
+                "x-producer-schema": {
+                  "$ref": "../../shared/v1/identity-cash-preparation-authority-v1.schema.json#/$defs/Authorization"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-authorizations/post/responses/400"
+          },
+          "401": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-authorizations/post/responses/401"
+          },
+          "403": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-authorizations/post/responses/403"
+          },
+          "406": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-authorizations/post/responses/406"
+          },
+          "413": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-authorizations/post/responses/413"
+          },
+          "415": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-authorizations/post/responses/415"
+          },
+          "429": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-authorizations/post/responses/429"
+          },
+          "500": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-authorizations/post/responses/500"
+          },
+          "503": {
+            "$ref": "./identity-finance-operational-authority-v1.yaml#/paths/~1internal~1identity~1finance-operational-authorizations/post/responses/503"
+          }
+        },
+        "x-caller": "finance",
+        "x-audience": "identity-tenancy.finance-authority"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Fixed caller/audience, <=300s, issuer/kid/type/time verified; no authority from signature alone."
+      },
+      "originSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-oc_session",
+        "description": "Gateway to Identity only; no cookie at finance."
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-policy": "../../../../finance/http/shared/v1/finance-cash-preparation-policy-v1.json"
+}

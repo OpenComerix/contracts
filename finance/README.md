@@ -138,3 +138,9 @@ Una raíz pública Finance, cuatro GET, desde `96d6e4909b08e7406c5bd0289e9cce1b0
 ## ID-04 — Preparación de venta (fuente candidata)
 
 [Lectura de caja y turno v2](http/private/v2/finance-sale-context-v2.yaml) para la ventana de preparación de venta. Conserva verificación de turno, responsable y vigencia aplicada por el dueño. [Alcance y validación](../sales/README.md#id-04--preparación-de-venta-fuente-candidata).
+
+## F1-OPT-04 — Lectura conjunta para preparar caja
+
+La fuente A define una lectura del turno del responsable y su efectivo esperado. Finanzas devuelve ambos desde el mismo corte y aplica una decisión fresca de Identity antes de revelar detalle o saldo. [API pública](http/public/v1/finance-cash-preparation-v1.yaml) · [API privada](http/private/v1/finance-cash-preparation-v1.yaml) · [Política](http/shared/v1/finance-cash-preparation-policy-v1.json) · [Fixtures](fixtures/cash-preparation/v1/validation.json).
+
+Los jobs vigentes de Finanzas ejecutan las pruebas de fuente, Redocly y Sourcemeta. Para consumir esta capacidad se requiere la admisión B y su CI completa. La prueba del ahorro de Identity y de la observabilidad corresponde a la integración con servicios reales.

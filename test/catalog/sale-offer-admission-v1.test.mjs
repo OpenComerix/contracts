@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { cashPreparationBase } from '../../tools/architecture/cash-preparation-source-history.mjs';
 import { saleOfferConsumerBase, saleOfferConsumerPaths, verifySaleOfferConsumerExports, projectSaleOfferConsumerFile } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -17,6 +18,8 @@ const workflowPath = '.github/workflows/ci.yml';
 const fixturePath = 'identity/fixtures/catalog-authority/v1/examples/delegation-request.json';
 const indexPath = 'registry/consumers/index.json';
 const admissionFiles = [registryPath, 'catalog/index.json', 'identity/index.json'];
+const sourceTest = 'test/catalog/sale-offer-source-v1.test.mjs';
+const preparationFiles = [registryPath, 'identity/index.json', 'finance/index.json', sourceTest];
 
 test('local admission binds 15 roots and leaves publication unverified', () => {
   const proof = verifySaleOfferAdmission();
@@ -102,16 +105,20 @@ test('a Git revision must descend from an exact direct admission of A', t => {
   git(['init', '-q']);
   const objects = gitIn(root, ['rev-parse', '--path-format=absolute', '--git-path', 'objects']);
   writeFileSync(join(directory, '.git/objects/info/alternates'), objects.replaceAll('\\', '/') + '\n');
-  git(['read-tree', sourceCommit]);
-  const aTree = git(['write-tree']);
   const commit = (tree, parent) => git(['commit-tree', tree, '-p', parent, '-m', 'Synthetic admission']);
-  const wrongB = commit(aTree, sourceCommit);
-  for (const file of admissionFiles) {
-    const blob = git(['hash-object', '-w', '--stdin'], current(file));
-    git(['update-index', '--add', '--cacheinfo', '100644', blob, file]);
-  }
-  const admittedTree = git(['write-tree']);
+  const treeWith = (base, entries) => {
+    git(['read-tree', base]);
+    for (const [file, bytes] of entries) {
+      const blob = git(['hash-object', '-w', '--stdin'], bytes);
+      git(['update-index', '--add', '--cacheinfo', '100644', blob, file]);
+    }
+    return git(['write-tree']);
+  };
+  const published = gitReader(root, saleOfferConsumerBase);
+  const wrongB = commit(git(['rev-parse', sourceCommit + '^{tree}']), sourceCommit);
+  const admittedTree = git(['rev-parse', saleOfferConsumerBase + '^{tree}']);
   const b = commit(admittedTree, sourceCommit);
+  assert.notEqual(b, saleOfferConsumerBase);
   const proof = verifySaleOfferAdmission({ directory, finalRevision: b });
   assert.equal(proof.checkedCommit, b);
   assert.equal(proof.evidence, 'git-revision');
@@ -120,16 +127,26 @@ test('a Git revision must descend from an exact direct admission of A', t => {
   assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: commit(admittedTree, wrongB) }),
     /SALE_OFFER_INITIAL_ADMISSION/);
 
-  git(['read-tree', saleOfferConsumerBase]);
-  for (const file of saleOfferConsumerPaths) {
-    const blob = git(['hash-object', '-w', '--stdin'], current(file));
-    git(['update-index', '--cacheinfo', '100644,' + blob + ',' + file]);
+  // An initial B containing today's registry and indexes never represented the published admission.
+  const prematureTree = treeWith(sourceCommit, admissionFiles.map(file => [file, current(file)]));
+  const prematureB = commit(prematureTree, sourceCommit);
+  assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: prematureB }),
+    { message: 'SALE_OFFER_INITIAL_ADMISSION' });
+  const alteredFiles = [...preparationFiles, saleOfferConsumerPaths[0]].map(file => [file, current(file)]);
+  alteredFiles.push([fixturePath, Buffer.concat([published(fixturePath), Buffer.from(' ')])]);
+  for (const [file, bytes] of alteredFiles) {
+    assert(!bytes.equals(published(file)), file);
+    const invalidB = commit(treeWith(b, [[file, bytes]]), sourceCommit);
+    // Restoring the historical tree later cannot repair the initial admission.
+    assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: commit(admittedTree, invalidB) }),
+      { message: 'SALE_OFFER_INITIAL_ADMISSION' }, file);
   }
-  const exportTree = git(['write-tree']);
+
+  const exportTree = treeWith(saleOfferConsumerBase, saleOfferConsumerPaths.map(file => [file, current(file)]));
   const descendant = commit(exportTree, saleOfferConsumerBase);
   assert.equal(verifySaleOfferAdmission({ directory, finalRevision: descendant }).checkedCommit, descendant);
   assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: commit(exportTree, sourceCommit) }),
-    /JOINT_CONSUMER/);
+    { message: 'SALE_OFFER_INITIAL_ADMISSION' });
   const [file] = saleOfferConsumerPaths;
   const expected = current(file).toString('utf8');
   const windowsCopy = expected.replaceAll('\n', '\r\n');
@@ -142,12 +159,28 @@ test('a Git revision must descend from an exact direct admission of A', t => {
   }).evidence, 'local-candidate');
 
   for (const altered of [expected.replace('\n', '\r\n'), windowsCopy]) {
-    const blob = git(['hash-object', '-w', '--stdin'], Buffer.from(altered));
-    git(['update-index', '--cacheinfo', '100644,' + blob + ',' + file]);
-    const alteredRevision = commit(git(['write-tree']), descendant);
+    const alteredRevision = commit(treeWith(descendant, [[file, Buffer.from(altered)]]), descendant);
     assert.deepEqual(gitReader(directory, alteredRevision)(file), Buffer.from(altered));
     assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: alteredRevision }),
       { message: 'JOINT_CONSUMER:' + file });
+  }
+
+  const preparedTree = treeWith(cashPreparationBase, preparationFiles.map(file => [file, current(file)]));
+  const prepared = commit(preparedTree, cashPreparationBase);
+  assert.equal(verifySaleOfferAdmission({ directory, finalRevision: prepared }).checkedCommit, prepared);
+  // A sibling with identical content has the initial offer B, but lacks the preparation base.
+  assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: commit(preparedTree, descendant) }),
+    { message: 'JOINT_CLOSURE:' + sourceTest });
+  const earlyRegistry = commit(treeWith(descendant, [[registryPath, current(registryPath)]]), descendant);
+  assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: earlyRegistry }),
+    { message: 'SALE_OFFER_ADMISSION_METADATA:' + registryPath });
+  git(['update-ref', 'HEAD', descendant]);
+  assert.throws(() => verifySaleOfferAdmission({ directory, readCurrent: current }), { message: 'JOINT_CLOSURE:' + sourceTest });
+  for (const file of preparationFiles) {
+    const bytes = Buffer.from(current(file).toString('utf8').replace('\n', '\r\n'));
+    const changed = commit(treeWith(prepared, [[file, bytes]]), prepared);
+    const prefix = file === sourceTest ? 'JOINT_CLOSURE:' : 'SALE_OFFER_ADMISSION_METADATA:';
+    assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: changed }), { message: prefix + file });
   }
 });
 

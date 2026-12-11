@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/finance/http/shared/v1/finance-cash-preparation-v1.schema.json",
+  "title": "Cash preparation snapshot",
+  "$defs": {
+    "Preparation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "cash_register_id",
+        "cash_shift"
+      ],
+      "properties": {
+        "organization_id": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShift/properties/organization_id"
+        },
+        "branch_id": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShift/properties/branch_id"
+        },
+        "pos_id": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShift/properties/pos_id"
+        },
+        "cash_register_id": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShift/properties/cash_register_id"
+        },
+        "cash_shift": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OpenShiftDetail"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "HttpPreparation": {
+      "type": "object",
+      "required": [
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "cash_register_id",
+        "cash_shift"
+      ],
+      "properties": {
+        "organization_id": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShift/properties/organization_id"
+        },
+        "branch_id": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShift/properties/branch_id"
+        },
+        "pos_id": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShift/properties/pos_id"
+        },
+        "cash_register_id": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShift/properties/cash_register_id"
+        },
+        "cash_shift": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/HttpOpenShiftDetail"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "OpenShiftDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cash_shift_id",
+        "status",
+        "version",
+        "currency",
+        "opening_float",
+        "operating_date",
+        "expected"
+      ],
+      "properties": {
+        "cash_shift_id": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShiftRef/properties/cash_shift_id"
+        },
+        "status": {
+          "const": "open"
+        },
+        "version": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShiftRef/properties/version"
+        },
+        "currency": {
+          "const": "ARS"
+        },
+        "opening_float": {
+          "$ref": "./finance-types-v1.schema.json#/$defs/CashShift/properties/opening_float"
+        },
+        "operating_date": {
+          "$ref": "./finance-types-v1.schema.json#/$defs/OperatingDate"
+        },
+        "expected": {
+          "$ref": "#/$defs/ExpectedCash"
+        }
+      }
+    },
+    "HttpOpenShiftDetail": {
+      "type": "object",
+      "required": [
+        "cash_shift_id",
+        "status",
+        "version",
+        "currency",
+        "opening_float",
+        "operating_date",
+        "expected"
+      ],
+      "properties": {
+        "cash_shift_id": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShiftRef/properties/cash_shift_id"
+        },
+        "status": {
+          "const": "open"
+        },
+        "version": {
+          "$ref": "./finance-open-shift-v1.schema.json#/$defs/OpenShiftRef/properties/version"
+        },
+        "currency": {
+          "const": "ARS"
+        },
+        "opening_float": {
+          "$ref": "./finance-types-v1.schema.json#/$defs/CashShift/properties/opening_float"
+        },
+        "operating_date": {
+          "$ref": "#/$defs/HttpOperatingDate"
+        },
+        "expected": {
+          "$ref": "#/$defs/HttpExpectedCash"
+        }
+      }
+    },
+    "HttpOperatingDate": {
+      "type": "object",
+      "required": ["business_date", "time_zone", "date_policy_version"],
+      "properties": {
+        "business_date": {
+          "$ref": "./finance-types-v1.schema.json#/$defs/OperatingDate/properties/business_date"
+        },
+        "time_zone": {
+          "$ref": "./finance-types-v1.schema.json#/$defs/OperatingDate/properties/time_zone"
+        },
+        "date_policy_version": {
+          "$ref": "./finance-types-v1.schema.json#/$defs/OperatingDate/properties/date_policy_version"
+        }
+      }
+    },
+    "ExpectedCash": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "as_of"
+      ],
+      "properties": {
+        "amount": {
+          "$ref": "./finance-types-v1.schema.json#/$defs/Expected/properties/amount"
+        },
+        "as_of": {
+          "$ref": "./finance-types-v1.schema.json#/$defs/Expected/properties/as_of"
+        }
+      }
+    },
+    "HttpExpectedCash": {
+      "type": "object",
+      "required": [
+        "amount",
+        "as_of"
+      ],
+      "properties": {
+        "amount": {
+          "$ref": "./finance-types-v1.schema.json#/$defs/Expected/properties/amount"
+        },
+        "as_of": {
+          "$ref": "./finance-types-v1.schema.json#/$defs/Expected/properties/as_of"
+        }
+      }
+    }
+  }
+}

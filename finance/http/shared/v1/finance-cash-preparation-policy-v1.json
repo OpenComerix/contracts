@@ -1,0 +1,70 @@
+{
+  "policy_version": 1,
+  "status": "candidate",
+  "owner": "finance",
+  "operation_id": "getCashPreparation",
+  "method": "GET",
+  "path": "/api/v1/finance/cash-registers/{cash_register_id}/preparation",
+  "permission": "finance.cash.read",
+  "canonicalization_version": "finance-request-v1",
+  "canonical_request": "Existing seven-field finance-request-v1 JCS/SHA-256, with the exact canonical public path and the lowercase UUIDv7 of the requested cash register, empty query, null body and null idempotency key. Reject query keys, bodies, idempotency headers, alternate path spellings and free context headers that could substitute or widen authority.",
+  "identity": {
+    "delegation": {
+      "operation_id": "createFinanceCashPreparationDelegation",
+      "method": "POST",
+      "path": "/api/v1/internal/identity/finance-cash-preparation-delegations"
+    },
+    "authorization": {
+      "operation_id": "checkFinanceCashPreparationAuthorization",
+      "method": "POST",
+      "path": "/api/v1/internal/identity/finance-cash-preparation-authorizations"
+    },
+    "profiles": {
+      "gateway_identity": {
+        "client_id": "gateway-bff",
+        "caller": "gateway-bff",
+        "audience": "identity-tenancy.gateway"
+      },
+      "gateway_finance": {
+        "client_id": "gateway-bff.finance",
+        "caller": "gateway-bff",
+        "audience": "finance.user-api"
+      },
+      "finance_identity": {
+        "client_id": "finance.finance-authority",
+        "caller": "finance",
+        "audience": "identity-tenancy.finance-authority"
+      }
+    },
+    "delegated_token": {
+      "caller": "gateway-bff",
+      "audience": "finance.user-api",
+      "type": "delegated",
+      "algorithm": "ES256",
+      "maximum_seconds": 60
+    },
+    "client_signal": "Required private X-OC-Client-Signal, gateway-derived after stripping browser copies, exactly the signal bound to delegation and sent as client_signal to Identity. No hash/header substitution; absence, duplicate raw fields including identical duplicates, joined or noncanonical values =>400 finance_invalid_request after workload authentication. Header names case insensitive; no logging/persistence or authority from this signal.",
+    "current_authority": "At delegation and decision, verify active session, selected organization, account, membership, MFA, approved proven device and current scopes. At decision recheck authorization, session, credential, membership, device and approval versions with exact delegation, operation, request hash and client signal. Reject expired or revoked authority observed at these checkpoints. The decision is request-local; no positive cache, fallback or transferable grant.",
+    "decision_budget": "Finance starts a monotonic timer before any wait for credentials or the Identity call. Credential acquisition, the network round trip, pool or lock waits, the query and response preparation consume the same budget. The effective deadline is the earliest of timer start plus valid_for_ms (at most 2,000 ms), the enclosing request deadline and each credential or authority expiry. Check before SQL, after waits and immediately before releasing the response. At or after the deadline discard the result. Receiving the decision does not restart the timer. Never refresh authority under SQL locks."
+  },
+  "limits": {
+    "gateway_ms": 10000,
+    "private_ms": 3000,
+    "authority_call_ms": 1000,
+    "decision_ms": 2000,
+    "response_bytes": 1048576
+  },
+  "browser_origin": "Same-origin GET may omit Origin. When present it must be a single exact allowed origin. Preserve CORS, the existing read rate limits and Origin and CSRF controls on mutations.",
+  "read": "Finance owns the register, current shift and expected cash. In one local PostgreSQL transaction set the organization, account and membership from the verified Identity decision as the transaction-local row-level security (RLS) context. Execute exactly one data query with RLS enforced under that context. Check the register and shift against the authorized organization, branch and POS scopes, the requested register and each other. Compare the original responsible account, membership and device to the decision. A concurrent cash movement yields a coherent before-or-after view. Shift version, expected amount and as_of refer to the same committed state. as_of is the stored balance cutoff. The nested balance inherits the shift ID and version from cash_shift.",
+  "outcome": {
+    "open": "200 with a complete open shift and balance; publish the view as a unit only if it matches the current UI selection.",
+    "absent": "200 with cash_shift=null and no balance for an authorized register without an open shift. Absence does not reserve a shift.",
+    "forbidden": "403 identity_access_denied for another responsible account, membership or device, with no shift presence, references, status or financial details in the error body.",
+    "not_found": "404 finance_resource_not_found for a missing, cross-tenant or out-of-scope register; same external result.",
+    "integrity": "500 platform_internal_error for duplicate open shifts or inconsistent relations; 503 platform_dependency_unavailable for missing expected cash for an otherwise valid open shift. Verify scope and responsible operator before exposing balance-related failures."
+  },
+  "recovery": "Refreshing uses the same GET with fresh authority; ignore stale responses after UI context changes. Keep opening protected by finance.cash.open and creating a register by finance.cash.configure. Retain existing opening idempotency, explicit recovery after conflict, and original key and body on an authorized explicit retry of an uncertain opening. Keep the minimum open-shift reference for Sales and the existing authorized recovery of the sale number.",
+  "privacy": "Every response uses Cache-Control: no-store. Serve no cached or conditional response and send no ETag. Use approved tracing and correlation at Gateway, Identity and Finance with operation, result and latency. Keep request paths containing IDs, actor references, amounts, credentials, client signals, payloads and PII out of log, trace and metric dimensions. Preserve existing browser telemetry and backend audit and current low-cardinality instrumentation.",
+  "producer_and_reader": "Finance producers emit closed shapes, including operating_date. Readers of the Finance HTTP response accept additional optional properties, including inside operating_date. They require business_date, time_zone and date_policy_version with their v1 constraints, reject malformed known values and treat extra fields as data without authority.",
+  "runtime_demonstrated": false
+}

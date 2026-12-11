@@ -307,8 +307,10 @@ class AuthorityConsumerContext {
   }
   scope(paths, { repository = true } = {}) {
     this.validate();
-    const scope = repository ? withRepositoryValidationScope : withReuseCandidateScope;
-    return scope([...paths,...authorityConsumerFiles],this.#input);
+    const files = [...paths, ...authorityConsumerFiles];
+    return repository
+      ? withRepositoryValidationScope(files, this.#input, { local: true })
+      : withReuseCandidateScope(files, this.#input);
   }
   run(read, verify) {
     assert(this.#active, 'FCA_CONTEXT_CLOSED');

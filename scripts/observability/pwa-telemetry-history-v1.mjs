@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { readJSON, readLocal, safePath, sha256 } from '../../tools/architecture/consumer-gate.mjs';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
+import { projectCashPreparationDocument, projectCashPreparationFile } from '../../tools/architecture/cash-preparation-source-history.mjs';
 import { validateContractPaths } from '../../tools/architecture/layout.mjs';
 import { beforeReconciliation, beforeReconciliationDocument } from '../sales/iana-consumer-exports.mjs';
 import { projectCompletedTypesFile } from '../sales/completed-v3-types-history.mjs';
@@ -49,6 +50,7 @@ const distinct = values => values.every(value => typeof value === 'string' && va
 // Only the known README and workflow deltas belong to this historical view.
 // Changes to either input remain visible to the existing exact historical checks.
 export function projectPwaTelemetryFile(file, bytes) {
+  bytes = projectCashPreparationFile(file, bytes, { local: true });
   bytes = projectCompletedTypesFile(file, bytes);
   bytes = beforeReconciliation(file, bytes);
   const expected = reviewedText.get(file);
@@ -94,6 +96,7 @@ function acceptsRegistryView(value) {
 }
 
 export function projectPwaTelemetryDocument(file, value) {
+  value = projectCashPreparationDocument(file, value);
   value = beforeInternalAuthV3Document(file, value);
   value = beforeReconciliationDocument(file, value);
   return file === registry && acceptsRegistryView(value) ? structuredClone(historicalRegistry()) : value;
