@@ -77,6 +77,7 @@ const digest = bytes => createHash('sha256')
   .update(Buffer.from(bytes).toString('latin1').replaceAll('\r\n', '\n'), 'latin1').digest('hex');
 
 const saleOfferBase = createGitReader()(root, 'c736cb13a33eca81c923e9284aed912697024cde');
+const saleOfferSourceCommit = 'f30111af84d65783020367739480421566f7e595';
 const saleOfferMetadata = new Map([
   ['registry/contracts.json', '37f4d0fd1e9f4ed404576ff4ac93ea8da84cd1c5794da7a94364ca0c1c35a678'],
   ['catalog/index.json', 'baa0d41950b47313e0552516c7823ef83c904a0c23805b9d54d761b50098dcfb'],
@@ -95,19 +96,39 @@ const saleOfferTooling = [
   'test/catalog/sale-offer-source-v1.test.mjs',
   'test/identity/catalog-authority-v2.test.mjs',
 ];
+const saleOfferAdmissionMetadata = new Map([
+  ...saleOfferMetadata,
+  ['registry/contracts.json', 'e9f221e14f4ecba06c78ca8bbb56692e579378d1148cbafc35334a449ebcbd28'],
+  ['catalog/index.json', '6c0e168ff424622bc2b88635f7a134b67b817ffbccf6fbe3f275db55d1910a6c'],
+  ['identity/index.json', '4700e52398d9771aee305502a39f29eb48acc6bc3c3fe88d93e6a71d0eb913c2'],
+  ['.github/workflows/ci.yml', 'a07139c74f1c093ec94977ea599b978c26b9ebdd58db4f8510a9f3f5df1ac00f'],
+]);
+const saleOfferAdmissionTooling = [
+  'scripts/catalog/sale-offer-admission-v1.mjs',
+  'test/catalog/sale-offer-admission-v1.test.mjs',
+];
+
 // Project only the exact successor metadata. Any drift reaches the original gate.
 export function beforeSaleOfferSource(file, bytes) {
-  return saleOfferMetadata.has(file) && digest(bytes) === saleOfferMetadata.get(file) ? saleOfferBase(file) : bytes;
+  if (!saleOfferMetadata.has(file)) return bytes;
+  const hash = digest(bytes);
+  return hash === saleOfferMetadata.get(file) || hash === saleOfferAdmissionMetadata.get(file)
+    ? saleOfferBase(file) : bytes;
 }
 
 export function includeSaleOfferPaths(allowed, registry, current, read) {
-  const rows = current.planned.filter(row => row.materializeIn === 'F1-OPT-02');
+  const intentions = current.planned.filter(row => row.materializeIn === 'F1-OPT-02');
+  const admissions = current.contracts.filter(row => row.commit === saleOfferSourceCommit);
+  assert(!intentions.length || !admissions.length, 'SALE_OFFER_MIXED_ADMISSION');
+  const rows = admissions.length ? admissions : intentions;
   if (!rows.length) return;
-  for (const [file, expected] of saleOfferMetadata) {
+  const metadata = admissions.length ? saleOfferAdmissionMetadata : saleOfferMetadata;
+  for (const [file, expected] of metadata) {
     assert.equal(digest(file === registryPath ? registry : read(file)), expected, 'SALE_OFFER_METADATA:' + file);
     allowed.add(file);
   }
-  for (const file of [...rows.map(row => row.path), ...saleOfferTooling]) {
+  const tooling = admissions.length ? [...saleOfferTooling, ...saleOfferAdmissionTooling] : saleOfferTooling;
+  for (const file of [...rows.map(row => row.path), ...tooling]) {
     assert(read(file).length > 0, 'SALE_OFFER_MISSING:' + file);
     allowed.add(file);
   }
