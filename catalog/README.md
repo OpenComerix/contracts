@@ -323,3 +323,9 @@ Callback Sales verifica preparación de 60s ligada a tenant/operación/request h
 ## ID-04 — Preparación de venta (fuente candidata)
 
 [Captura de catálogo v2](http/private/v2/catalog-sale-capture-v2.yaml) para la ventana de preparación de venta. El dueño comprueba la autorización del callback de Sales y su plazo antes de devolver la lectura local. [Alcance y validación](../sales/README.md#id-04--preparación-de-venta-fuente-candidata).
+
+## F1-OPT-02 — Oferta para el carrito, fuente candidata
+
+[GET público](http/public/v2/catalog-sale-offers-v2.yaml) y [privado](http/private/v2/catalog-sale-offers-internal-v2.yaml) para una búsqueda por nombre o código. Exigir juntos `catalog.read` y `pricing.read` conforme a la [política](http/shared/v2/catalog-sale-offer-policy-v2.json). La [respuesta](http/shared/v2/catalog-sale-offer-v2.schema.json) conserva la primera página y solo propone una oferta inequívoca. La selección continúa con las lecturas paginadas de v1. El precio observado requiere la captura autoritativa al confirmar.
+
+[Ejemplos](fixtures/sale-offers/v2), [validación entre campos](../scripts/catalog/sale-offer-v2-semantics.mjs) y [pruebas](../test/catalog/sale-offer-v2.test.mjs) acompañan la validación de los esquemas y ambos documentos HTTP. La fuente queda pendiente de admisión y adopción.

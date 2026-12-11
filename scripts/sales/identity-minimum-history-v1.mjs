@@ -76,9 +76,47 @@ const admissionTooling = [
 const digest = bytes => createHash('sha256')
   .update(Buffer.from(bytes).toString('latin1').replaceAll('\r\n', '\n'), 'latin1').digest('hex');
 
+const saleOfferBase = createGitReader()(root, 'c736cb13a33eca81c923e9284aed912697024cde');
+const saleOfferMetadata = new Map([
+  ['registry/contracts.json', '37f4d0fd1e9f4ed404576ff4ac93ea8da84cd1c5794da7a94364ca0c1c35a678'],
+  ['catalog/index.json', 'baa0d41950b47313e0552516c7823ef83c904a0c23805b9d54d761b50098dcfb'],
+  ['identity/index.json', 'e9e3d6e908972c164d0c9ba6f01b8f60d44a798890c12018fecdc377a8830fd4'],
+  ['catalog/README.md', '0e40750adcc8bcacc1bc616c52db7a9e026065daa405021231b52839d28b2b78'],
+  ['identity/README.md', 'f2a47730e7a7d55913bfcdccb9facecd6f0f41c3f04bea5c393a7ac694518c65'],
+  ['.github/workflows/ci.yml', '76e9a5c3bef409c1df79f54d30ed250142ef36e7e02b785f674b27adc2d8ae4a'],
+]);
+const saleOfferTooling = [
+  'scripts/catalog/sale-offer-source-v1.mjs',
+  'scripts/catalog/prepare-sale-offer-v1.mjs',
+  'scripts/catalog/sale-offer-v2-semantics.mjs',
+  'scripts/catalog/validate-sale-offer-v1.sh',
+  'scripts/identity/catalog-authority-v2.mjs',
+  'test/catalog/sale-offer-v2.test.mjs',
+  'test/catalog/sale-offer-source-v1.test.mjs',
+  'test/identity/catalog-authority-v2.test.mjs',
+];
+// Project only the exact successor metadata. Any drift reaches the original gate.
+export function beforeSaleOfferSource(file, bytes) {
+  return saleOfferMetadata.has(file) && digest(bytes) === saleOfferMetadata.get(file) ? saleOfferBase(file) : bytes;
+}
+
+export function includeSaleOfferPaths(allowed, registry, current, read) {
+  const rows = current.planned.filter(row => row.materializeIn === 'F1-OPT-02');
+  if (!rows.length) return;
+  for (const [file, expected] of saleOfferMetadata) {
+    assert.equal(digest(file === registryPath ? registry : read(file)), expected, 'SALE_OFFER_METADATA:' + file);
+    allowed.add(file);
+  }
+  for (const file of [...rows.map(row => row.path), ...saleOfferTooling]) {
+    assert(read(file).length > 0, 'SALE_OFFER_MISSING:' + file);
+    allowed.add(file);
+  }
+}
+
 // Historical gates get the exact input from the previous admitted checkout.
 // Any other value, including a mutation of today's metadata, remains visible.
 export function beforeIdentityDeliverySource(file, bytes) {
+  bytes = beforeSaleOfferSource(file, bytes);
   if (!deliverySourceMetadata.has(file)) return bytes;
   const hash = digest(bytes);
   return hash === deliverySourceMetadata.get(file) || hash === deliveryAdmissionMetadata.get(file)
@@ -121,7 +159,10 @@ function includeIdentityDeliverySourcePaths(allowed, registry, current, read) {
 
 export function includeIdentityMinimumSourcePaths(allowed, registry, readCurrent) {
   const live = JSON.parse(registry);
-  includeIdentityDeliverySourcePaths(allowed, registry, live, readCurrent);
+  const delivery = beforeSaleOfferSource(registryPath, registry);
+  includeIdentityDeliverySourcePaths(allowed, delivery, delivery === registry ? live : JSON.parse(delivery),
+    file => beforeSaleOfferSource(file, readCurrent(file)));
+  includeSaleOfferPaths(allowed, registry, live, readCurrent);
   const projected = beforeIdentityDeliverySource(registryPath, registry);
   const read = file => beforeIdentityDeliverySource(file, readCurrent(file));
   const current = projected === registry ? live : JSON.parse(projected);

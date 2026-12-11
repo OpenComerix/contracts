@@ -412,6 +412,7 @@ jobs:
       - name: Run original validation commands
         run: |-
           node --test test/catalog/*.test.mjs
+          node scripts/catalog/prepare-sale-offer-v1.mjs .ci-artifacts/catalog-sale-offer-ci
           node scripts/validate-redocly-no-warnings.mjs identity/http/private/v1/identity-catalog-authority-v1.yaml
           node scripts/validate-redocly-no-warnings.mjs catalog/http/public/v1/catalog-pricing-v1.yaml
           node scripts/validate-redocly-no-warnings.mjs catalog/http/private/v1/catalog-pricing-internal-v1.yaml
@@ -445,7 +446,7 @@ jobs:
         shell: bash
         run: |-
           paths=()
-          for path in .ci-artifacts/catalog-authority-v1.bundle.json .ci-artifacts/catalog-public-v1.bundle.json .ci-artifacts/catalog-private-v1.bundle.json .ci-artifacts/catalog-security-v1/ .ci-artifacts/catalog-http-v1/ .ci-artifacts/catalog-pricing-v1/ .ci-artifacts/catalog-events-v1/ .ci-artifacts/catalog-history-policy-v1/ .ci-artifacts/catalog-history-protection-v1/ .ci-artifacts/catalog-history-protection-v1.bundle.json .ci-artifacts/catalog-recovery-authority-v1.bundle.json .ci-artifacts/catalog-recovery-authority-v1/ .ci-artifacts/catalog-history-recovery-v1.bundle.json .ci-artifacts/catalog-history-recovery-v1/ .ci-artifacts/catalog-recovery-verification-v2.bundle.json .ci-artifacts/catalog-recovery-verification-v2/ .ci-artifacts/catalog-history-policy-v2/; do
+          for path in .ci-artifacts/catalog-sale-offer-ci/ .ci-artifacts/catalog-authority-v1.bundle.json .ci-artifacts/catalog-public-v1.bundle.json .ci-artifacts/catalog-private-v1.bundle.json .ci-artifacts/catalog-security-v1/ .ci-artifacts/catalog-http-v1/ .ci-artifacts/catalog-pricing-v1/ .ci-artifacts/catalog-events-v1/ .ci-artifacts/catalog-history-policy-v1/ .ci-artifacts/catalog-history-protection-v1/ .ci-artifacts/catalog-history-protection-v1.bundle.json .ci-artifacts/catalog-recovery-authority-v1.bundle.json .ci-artifacts/catalog-recovery-authority-v1/ .ci-artifacts/catalog-history-recovery-v1.bundle.json .ci-artifacts/catalog-history-recovery-v1/ .ci-artifacts/catalog-recovery-verification-v2.bundle.json .ci-artifacts/catalog-recovery-verification-v2/ .ci-artifacts/catalog-history-policy-v2/; do
             if [ -e "$path" ]; then paths+=("$path"); fi
           done
           if [ "${#paths[@]}" -eq 0 ]; then echo '::warning::No matching original artifact paths'; fi
@@ -501,6 +502,7 @@ jobs:
           jsonschema metaschema identity/http/shared/v1/identity-catalog-recovery-authority-v1.schema.json --verbose
           sh scripts/identity/validate-catalog-recovery-authority-v1.sh .ci-artifacts/catalog-recovery-authority-v1
           jsonschema validate common/errors/v6/error-catalog-v6.schema.json common/errors/v6/error-catalog-v6.json --format-assertion --verbose
+          sh scripts/catalog/validate-sale-offer-v1.sh .ci-artifacts/catalog-sale-offer-ci
           sh scripts/catalog/validate-security-v1.sh .ci-artifacts/catalog-security-v1
           sh scripts/catalog/validate-security-v1.sh .ci-artifacts/catalog-http-v1
           sh scripts/catalog/validate-security-v1.sh .ci-artifacts/catalog-pricing-v1

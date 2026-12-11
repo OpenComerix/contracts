@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/catalog/http/shared/v2/catalog-sale-offer-v2.schema.json",
+  "title": "Catalog sale lookup v2",
+  "description": "Read every field at one server UTC instant (observed_at) in one consistent local snapshot for the authorized organization. Preserve classification, IDs, versions, exact quantities and price. The offer grants no authority, stock reservation or right to a number. Sales still verifies references, totals, authorization and availability under its capture protocol. A definitive rejection after a change requires review by the cashier.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "observed_at",
+    "products",
+    "presentations",
+    "offer"
+  ],
+  "properties": {
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?Z$"
+    },
+    "products": {
+      "$ref": "#/$defs/Products"
+    },
+    "presentations": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/Presentations"
+        }
+      ]
+    },
+    "offer": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/Offer"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "FirstPage": {
+      "description": "Use v1 ascending created_at and ID order, default limit 50, and a signed v1 cursor for the corresponding list operation, path, organization, normalized filters, limit and last returned position. Keep the original lifetime of at most 30 minutes. Reuse this first page and authorize each continuation afresh at the v1 list endpoint. Reject malformed, expired or mismatched cursors. Stop on repeated cursors. Later pages can reflect concurrent edits. Require explicit selection for ambiguous results.",
+      "properties": {
+        "items": {
+          "maxItems": 50
+        },
+        "page": {
+          "properties": {
+            "limit": {
+              "const": 50
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "page": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "items": {
+            "minItems": 50
+          },
+          "page": {
+            "properties": {
+              "next_cursor": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "page": {
+            "properties": {
+              "next_cursor": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Products": {
+      "allOf": [
+        {
+          "$ref": "../v1/catalog-entities-v1.schema.json#/$defs/ProductsPage"
+        },
+        {
+          "$ref": "#/$defs/FirstPage"
+        },
+        {
+          "properties": {
+            "items": {
+              "items": {
+                "properties": {
+                  "status": {
+                    "const": "active"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "For q return the first listCatalogProducts page with the same normalized q and status=active. Search names with v1 case and accent rules. For barcode match only the active binding by normalized v1 key. Return the empty page for an absent or retired binding, inactive product or inactive presentation. A hit identifies exactly one product and its matched_presentation_id, even with other presentations. Fail closed on inconsistent or duplicate bindings."
+    },
+    "Presentations": {
+      "allOf": [
+        {
+          "$ref": "../v1/catalog-entities-v1.schema.json#/$defs/PresentationsPage"
+        },
+        {
+          "$ref": "#/$defs/FirstPage"
+        }
+      ],
+      "description": "Only for a unique product by q with zero or several active presentations across the complete set. Return the first listCatalogProductPresentations page for that product with v1 unfiltered membership. Continue from its cursor and filter active entries. Never infer uniqueness from a partial page or prefer the base presentation."
+    },
+    "Offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "presentation",
+        "price_list",
+        "price",
+        "barcode"
+      ],
+      "properties": {
+        "presentation": {
+          "allOf": [
+            {
+              "$ref": "../v1/catalog-entities-v1.schema.json#/$defs/Presentation"
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "active"
+                }
+              }
+            }
+          ]
+        },
+        "price_list": {
+          "$ref": "../v1/catalog-prices-v1.schema.json#/$defs/PriceList"
+        },
+        "price": {
+          "allOf": [
+            {
+              "$ref": "../v1/catalog-prices-v1.schema.json#/$defs/Price"
+            },
+            {
+              "properties": {
+                "valid_to": {
+                  "type": "null"
+                }
+              }
+            }
+          ]
+        },
+        "barcode": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "../v1/catalog-entities-v1.schema.json#/$defs/Barcode"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": "active"
+                    },
+                    "retired_at": {
+                      "type": "null"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "description": "Required for an unambiguous active presentation. Product, default variant, presentation, optional active barcode, default ARS tax-inclusive price list and current positive price belong to the same organization and match by ID. Use the currently open price with valid_from <= observed_at. Missing list or price gives the corresponding 404 problem. Never substitute zero or a historical price. Preserve the original scanned code in the sale reference, including leading zeros when a stored GTIN has another equivalent width."
+    },
+    "SingleProduct": {
+      "properties": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "page": {
+          "properties": {
+            "has_more": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "BarcodeHit": {
+      "type": "object",
+      "required": [
+        "matched_presentation_id"
+      ],
+      "properties": {
+        "matched_presentation_id": {
+          "$ref": "../v1/catalog-common-v1.schema.json#/$defs/CatalogId"
+        }
+      }
+    },
+    "TextResults": {
+      "properties": {
+        "items": {
+          "items": {
+            "not": {
+              "$ref": "#/$defs/BarcodeHit"
+            }
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "products": {
+        "$ref": "#/$defs/SingleProduct"
+      }
+    }
+  },
+  "then": {
+    "if": {
+      "properties": {
+        "offer": {
+          "type": "null"
+        }
+      }
+    },
+    "then": {
+      "description": "One product found by name and either zero or multiple active presentations across the full result. Complete selection using the supplied v1 presentation page.",
+      "properties": {
+        "products": {
+          "$ref": "#/$defs/TextResults"
+        },
+        "presentations": {
+          "type": "object"
+        }
+      }
+    },
+    "else": {
+      "description": "Exactly one active presentation across the product for a text search, or the active presentation identified by the scanned code. Never infer a choice from a partial page.",
+      "properties": {
+        "presentations": {
+          "type": "null"
+        }
+      },
+      "if": {
+        "properties": {
+          "offer": {
+            "properties": {
+              "barcode": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "products": {
+            "$ref": "#/$defs/TextResults"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "products": {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/BarcodeHit"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "description": "No active product or multiple candidates. Continue product selection from this first page.",
+    "properties": {
+      "products": {
+        "$ref": "#/$defs/TextResults"
+      },
+      "presentations": {
+        "type": "null"
+      },
+      "offer": {
+        "type": "null"
+      }
+    }
+  }
+}

@@ -4,8 +4,9 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sha256 } from '../../tools/architecture/consumer-gate.mjs';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
-import { operationPointers, parseSource, resolveSelection } from '../../tools/architecture/graph.mjs';
+import { operationPointers, parseSource, resolveSelection, worktreeReader } from '../../tools/architecture/graph.mjs';
 import { verifyJointDelivery } from '../../tools/architecture/joint-delivery.mjs';
+import { beforeSaleOfferSource } from './identity-minimum-history-v1.mjs';
 import { identityFrames, planned } from './identity-delivery-source-v1.mjs';
 
 export const sourceCommit = 'f902593952fc9c74b66d92c2ed8c18e4fd150b4e';
@@ -22,6 +23,7 @@ const salesMappings = [
 ];
 const versionedSale = 'sales/http/shared/v4/sales-finalize-types-v4.schema.json';
 const streamMappings = [...salesMappings, versionedSale, identityFrames];
+const deliveryTest = 'test/sales/identity-delivery-source-v1.test.mjs';
 const continuationMappings = [
   ...salesMappings, versionedSale,
   'identity/http/shared/v1/identity-branch-time-zone-v1.schema.json',
@@ -78,8 +80,21 @@ const semanticPaths = [
   'test/identity/internal-auth-v6.test.mjs',
   'test/identity/sales-continuation-authority-v1.test.mjs',
   'test/sales/finalization-stream-v1.test.mjs',
-  'test/sales/identity-delivery-source-v1.test.mjs',
 ];
+
+// This test also reads the growing registry. Check every byte against A, allowing
+// exactly the import and metadata reader needed for the approved successor.
+function checkDeliveryTest(source, current) {
+  const original = source(deliveryTest);
+  const actual = current(deliveryTest);
+  if (original.equals(actual)) return;
+  const expected = original.toString('utf8')
+    .replace("import { domainIndex } from '../../tools/architecture/registry.mjs';",
+      "$&\nimport { beforeSaleOfferSource } from '../../scripts/sales/identity-minimum-history-v1.mjs';")
+    .replace('const json = file => JSON.parse(read(file));',
+      'const json = file => JSON.parse(beforeSaleOfferSource(file, read(file)));');
+  assert(Buffer.from(expected).equals(actual), 'JOINT_CLOSURE:' + deliveryTest);
+}
 
 export function expectedIdentityDeliveryRegistry(source) {
   const registry = JSON.parse(source(registryPath));
@@ -145,10 +160,13 @@ export function verifyIdentityDeliveryAdmission({ directory = root, finalRevisio
   }
   const localReader = readCurrent && (file =>
     Buffer.from(readCurrent(file).toString('latin1').replaceAll('\r\n', '\n'), 'latin1'));
-  return verifyJointDelivery({
+  const current = finalRevision === null ? localReader ?? worktreeReader(directory) : gitReader(directory, finalRevision);
+  checkDeliveryTest(source, current);
+  const proof = verifyJointDelivery({
     root: directory, sourceCommit, admittedIds, finalRevision, readCurrent: localReader,
-    semanticPaths: [...files], registrySha256,
+    semanticPaths: [...files], registrySha256, projectMetadata: beforeSaleOfferSource,
   });
+  return { ...proof, closureFiles: proof.closureFiles + 1, currentReads: proof.currentReads + 1 };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

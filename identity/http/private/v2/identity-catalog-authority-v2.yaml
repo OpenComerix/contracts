@@ -1,0 +1,156 @@
+openapi: 3.1.0
+info:
+  title: OpenComerix Identity Catalog Authority API
+  version: 2.0.0
+  description: Additive successor on the same private HTTPS endpoints. Preserve every catalog-request-v1
+    operation, workload, signal, budget, validation and error. For getCatalogSaleOffer only, bind GET
+    /api/v1/catalog/sale-offers and the complete query under catalog-sale-offer-request-v1. Never retry as
+    another operation or accept a caller-selected tenant, role or permission. Never cache human decisions or
+    expose private credentials, hashes or signals to the browser, logs or telemetry.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: https://identity-tenancy.internal.example/api/v1
+    description: Illustrative private origin. Verify HTTPS and the server name.
+tags:
+  - name: CatalogAuthority
+    description: Delegación y decisión fresca propiedad de identity-tenancy.
+paths:
+  /internal/identity/catalog-delegations:
+    post:
+      operationId: createCatalogDelegation
+      summary: Delegate one exact catalog request
+      description: Authenticate the Gateway service, trusted signal and current session cookie. Preserve public
+        origin and CSRF checks where applicable. Verify the live account, credential, session, organization,
+        membership, approved device, MFA and operation permissions together. For getCatalogSaleOffer require
+        both catalog.read and pricing.read in this organization before issuance. Deny either missing
+        permission with 403 identity_access_denied. Record the existing binding to current identity,
+        credential, operation, hash and signal. Issue an ES256 delegate for catalog-pricing.user-api bound to
+        this single request. Never extend the session. The delegated claims carry references and do not confer
+        permission.
+      tags:
+        - CatalogAuthority
+      x-internal: true
+      x-workload:
+        caller: gateway-bff
+        audience: identity-tenancy.gateway
+        type: service
+      security:
+        - gatewayServiceBearer: []
+          currentSessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/ClientSignal"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../shared/v2/identity-catalog-authority-v2.schema.json#/$defs/DelegationRequest
+      responses:
+        "200":
+          description: ES256 delegate valid for at most 60 seconds and bounded by live session and approval expiry.
+            Catalog verifies DelegatedClaims before requesting a fresh decision.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: ../../shared/v2/identity-catalog-authority-v2.schema.json#/$defs/DelegationResponse
+        "400":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/400
+        "401":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/401
+        "403":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/403
+        "406":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/406
+        "413":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/413
+        "415":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/415
+        "429":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/429
+        "500":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/500
+        "503":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/503
+  /internal/identity/catalog-authorizations:
+    post:
+      operationId: checkCatalogAuthorization
+      summary: Check current catalog authority
+      description: Authenticate the Catalog service. Catalog independently reconstructs the public request hash.
+        Check the ES256 delegate, issuer, key, caller, audience, type, time, exact operation, canonicalization
+        version and hash against the request and issuance record. Match the trusted signal and all current
+        identity, credential and version bindings. Recheck live account, session, organization, membership,
+        approved device, MFA and permissions even after successful issuance. For getCatalogSaleOffer require
+        both catalog.read and pricing.read together in the current organization. Deny either missing or
+        revoked grant with 403 identity_access_denied. Return the exact ordered pair in permissions. Other
+        operations retain their v1 permission. Fail closed on mismatch, timeout or dependency failure. Each
+        check is fresh, including replay.
+      tags:
+        - CatalogAuthority
+      x-internal: true
+      x-workload:
+        caller: catalog-pricing
+        audience: identity-tenancy.catalog-authority
+        type: service
+      security:
+        - catalogServiceBearer: []
+      parameters:
+        - $ref: "#/components/parameters/ClientSignal"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../shared/v2/identity-catalog-authority-v2.schema.json#/$defs/AuthorizationRequest
+      responses:
+        "200":
+          description: Catalog must match the decision, delegation, request, authority references and versions,
+            organization scope and exact operation permissions. Measure valid_for_ms from before sending with
+            a monotonic clock, including network and waits. Bound it by 2000 ms and remaining delegation and
+            live authority. Keep the 1000 ms authority call budget. Check freshness before reads and replay,
+            after waits and before returning data. Preserve checks after locks and before commit. Never call
+            Identity while holding SQL locks. step_up_valid_for_ms cannot exceed valid_for_ms. Preserve the
+            existing fiscal step-up rule. There is no distributed atomicity.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: ../../shared/v2/identity-catalog-authority-v2.schema.json#/$defs/AuthorizationResponse
+        "400":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-authorizations/post/responses/400
+        "401":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-authorizations/post/responses/401
+        "403":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-authorizations/post/responses/403
+        "406":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-authorizations/post/responses/406
+        "413":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-authorizations/post/responses/413
+        "415":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-authorizations/post/responses/415
+        "429":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-authorizations/post/responses/429
+        "500":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-authorizations/post/responses/500
+        "503":
+          $ref: ../v1/identity-catalog-authority-v1.yaml#/paths/~1internal~1identity~1catalog-authorizations/post/responses/503
+components:
+  securitySchemes:
+    gatewayServiceBearer:
+      $ref: ../v1/identity-catalog-authority-v1.yaml#/components/securitySchemes/gatewayServiceBearer
+    currentSessionCookie:
+      $ref: ../v1/identity-catalog-authority-v1.yaml#/components/securitySchemes/currentSessionCookie
+    catalogServiceBearer:
+      $ref: ../v1/identity-catalog-authority-v1.yaml#/components/securitySchemes/catalogServiceBearer
+  parameters:
+    ClientSignal:
+      $ref: ../v1/identity-catalog-authority-v1.yaml#/components/parameters/ClientSignal
+  headers:
+    NoStore:
+      $ref: ../v1/identity-catalog-authority-v1.yaml#/components/headers/NoStore

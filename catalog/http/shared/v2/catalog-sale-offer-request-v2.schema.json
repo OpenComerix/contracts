@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/catalog/http/shared/v2/catalog-sale-offer-request-v2.schema.json",
+  "title": "catalog-sale-offer-request-v2",
+  "description": "Version 2 describes the unchanged catalog-sale-offer-request-v1 canonicalization profile. Closed canonical input for one sale offer lookup. Reject repeated or unknown raw query keys before building the object. Normalize q to NFC as in catalog-request-v1. Preserve the exact decoded barcode for hashing, including leading zeroes. Apply domain lookup normalization only after request binding. Hash the UTF-8 RFC 8785 serialization with SHA-256, lowercase hexadecimal. Bind session, organization and client signal separately in the delegation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "canonicalization_version",
+    "operation_id",
+    "method",
+    "path",
+    "query",
+    "body",
+    "idempotency_key"
+  ],
+  "properties": {
+    "canonicalization_version": {
+      "const": "catalog-sale-offer-request-v1"
+    },
+    "operation_id": {
+      "const": "getCatalogSaleOffer"
+    },
+    "method": {
+      "const": "GET"
+    },
+    "path": {
+      "const": "/api/v1/catalog/sale-offers"
+    },
+    "query": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "q": {
+          "$ref": "../v1/catalog-entities-v1.schema.json#/$defs/Name160"
+        },
+        "barcode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?:OC:[A-Z0-9_.-]+|[0-9]{8}|[0-9]{12,14})$",
+          "description": "Apply the v1 GTIN check digit rule before delegation and when recomputing the hash."
+        }
+      }
+    },
+    "body": {
+      "type": "null"
+    },
+    "idempotency_key": {
+      "type": "null"
+    }
+  }
+}

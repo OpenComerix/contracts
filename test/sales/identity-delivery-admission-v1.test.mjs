@@ -13,6 +13,7 @@ import { prepareCommand } from '../../scripts/sales/identity-delivery-source-v1.
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { resolveSelection } from '../../tools/architecture/graph.mjs';
 import { domainIndex } from '../../tools/architecture/registry.mjs';
+import { beforeSaleOfferSource, includeSaleOfferPaths } from '../../scripts/sales/identity-minimum-history-v1.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const current = path => readFileSync(new URL('../../' + path, import.meta.url));
@@ -28,13 +29,15 @@ test('the eleven additions bind the exact source and the derived indexes while p
   assert.equal(sourceCommit, 'f902593952fc9c74b66d92c2ed8c18e4fd150b4e');
   const before = JSON.parse(source(registryPath));
   const registry = expectedIdentityDeliveryRegistry(source);
-  assert.deepEqual(JSON.parse(current(registryPath)), registry);
+  assert.deepEqual(JSON.parse(beforeSaleOfferSource(registryPath, current(registryPath))), registry);
   assert.equal(admittedIds.length, 11);
   assert.deepEqual(registry.contracts.slice(0, before.contracts.length), before.contracts);
   assert.deepEqual(registry.contracts.slice(before.contracts.length).map(row => row.id), admittedIds);
   assert.deepEqual(registry.planned, before.planned.filter(row => !admittedIds.includes(row.id)));
-  for (const domain of ['identity', 'sales'])
-    assert.deepEqual(JSON.parse(current(domain + '/index.json')), domainIndex(registry, domain));
+  for (const domain of ['identity', 'sales']) {
+    const file = domain + '/index.json';
+    assert.deepEqual(JSON.parse(beforeSaleOfferSource(file, current(file))), domainIndex(registry, domain));
+  }
 
   const descriptor = registry.contracts.find(row => row.id === 'sales.finalization-stream.types.v5');
   const uriMappings = descriptor.uriMappings.filter(row => row.path !== mappingPath);
@@ -66,6 +69,7 @@ test('the candidate rejects a changed registry, index, closure file, semantic de
     ['identity/index.json', alteredIndex, /JOINT_INDEX/],
     [contractPath, appendSpace, /JOINT_CLOSURE:/],
     [semanticPath, appendSpace, /JOINT_CLOSURE:/],
+    ['test/sales/identity-delivery-source-v1.test.mjs', appendSpace, /JOINT_CLOSURE:/],
     ['registry/consumers/sales-pos.json', appendSpace, /JOINT_CONSUMER:/],
   ]) {
     assert.throws(() => verifyIdentityDeliveryAdmission({
@@ -75,6 +79,23 @@ test('the candidate rejects a changed registry, index, closure file, semantic de
   assert.throws(() => verifyIdentityDeliveryAdmission({ finalRevision: sourceCommit, readCurrent: current }),
     /JOINT_MIXED_READERS/);
   assert.throws(() => verifyIdentityDeliveryAdmission({ finalRevision: 'HEAD' }), /IDENTITY_DELIVERY_FINAL_REVISION/);
+});
+
+test('sale offer history maps only reviewed metadata and retains live drift', () => {
+  const bytes = current(registryPath);
+  const registry = JSON.parse(bytes);
+  const prior = createGitReader()(root, 'c736cb13a33eca81c923e9284aed912697024cde');
+  const allowed = new Set();
+  includeSaleOfferPaths(allowed, bytes, registry, current);
+  assert(allowed.has('scripts/catalog/sale-offer-source-v1.mjs'));
+  for (const file of [registryPath, 'catalog/index.json', 'identity/index.json', 'catalog/README.md',
+    'identity/README.md', '.github/workflows/ci.yml']) {
+    assert.deepEqual(beforeSaleOfferSource(file, current(file)), prior(file));
+    const changed = appendSpace(current(file));
+    assert.strictEqual(beforeSaleOfferSource(file, changed), changed);
+    assert.throws(() => includeSaleOfferPaths(new Set(), file === registryPath ? changed : bytes, registry,
+      path => path === file ? changed : current(path)), /SALE_OFFER_METADATA/);
+  }
 });
 
 test('an explicit admission revision binds the first direct admission independently of HEAD', t => {

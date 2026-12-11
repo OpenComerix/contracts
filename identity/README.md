@@ -1,5 +1,11 @@
 # Contratos de identidad y tenencia
 
+## Lectura de oferta para caja
+
+La [fuente candidata v2](http/private/v2/identity-catalog-authority-v2.yaml) conserva los dos puertos privados de Catálogo. Identity exige `catalog.read` y `pricing.read` al delegar y al comprobar `getCatalogSaleOffer`. Catálogo verifica ambos en la misma decisión de organización, ligada a la señal y al hash de la consulta. La comprobación final de la venta conserva su propio recorrido. La adopción requiere admisión y CI completa.
+
+El [esquema](http/shared/v2/identity-catalog-authority-v2.schema.json) separa las formas por operación y versión. Los [ejemplos sintéticos](fixtures/catalog-authority/v2/identity-catalog-authority-v2-fixtures.json) permiten validar forma y correlación. Ejecutar `node scripts/identity/catalog-authority-v2.mjs` y `node --test test/identity/catalog-authority-v2.test.mjs` junto con los controles de Catálogo. La firma, la revocación y los plazos reales requieren pruebas de integración.
+
 ## Continuación privada de autoridad para ventas
 
 La [continuación v5](http/private/v5/identity-sales-continuation-authority-v5.yaml) transmite la decisión temporal y la decisión fresca de lectura por una solicitud TLS privada. [H1A v6](http/private/v6/identity-internal-auth-v6.yaml) admite dos usos técnicos acotados del caller de Sales. Las decisiones humanas conservan su propia vigencia. La [admisión conjunta](../sales/README.md#entrega-incremental-de-la-finalización) requiere CI completa del SHA final antes del consumo.

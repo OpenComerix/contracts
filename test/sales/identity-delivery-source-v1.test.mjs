@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { operationPointers, parseSource } from '../../tools/architecture/graph.mjs';
 import { domainIndex } from '../../tools/architecture/registry.mjs';
+import { beforeSaleOfferSource } from '../../scripts/sales/identity-minimum-history-v1.mjs';
 import { beforeIdentityDeliverySource, includeIdentityMinimumSourcePaths } from '../../scripts/sales/identity-minimum-history-v1.mjs';
 import {
   continuation, identityFrames, nativeCommand, planned, prepareCommand, privateSale, publicSale, salesFrames,
@@ -14,7 +15,7 @@ import {
 const root = new URL('../../', import.meta.url);
 const base = createGitReader()(fileURLToPath(root), '18d1117372acc0ccef9999151fdd6f122f2f0859');
 const read = file => readFileSync(new URL(file, root));
-const json = file => JSON.parse(read(file));
+const json = file => JSON.parse(beforeSaleOfferSource(file, read(file)));
 const registryPath = 'registry/contracts.json';
 const jsonSeq = 'application/json-seq';
 

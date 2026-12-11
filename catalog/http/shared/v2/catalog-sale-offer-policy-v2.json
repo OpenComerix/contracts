@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "canonicalization_version": "catalog-sale-offer-request-v1",
+  "operations": [
+    {
+      "operation_id": "getCatalogSaleOffer",
+      "method": "GET",
+      "path": "/api/v1/catalog/sale-offers",
+      "permissions": [
+        "catalog.read",
+        "pricing.read"
+      ],
+      "success_status": 200,
+      "query": [
+        "q",
+        "barcode"
+      ],
+      "exactly_one_selector": true
+    }
+  ],
+  "public_security": {
+    "cookie": "__Host-oc_session",
+    "origin_csrf_owner": "gateway-bff",
+    "private_tokens_to_browser": false,
+    "free_tenant_headers_grant_authority": false
+  },
+  "private_security": {
+    "delegated_audience": "catalog-pricing.user-api",
+    "delegated_caller": "gateway-bff",
+    "delegated_type": "delegated",
+    "algorithm": "ES256",
+    "maximum_seconds": 60,
+    "client_signal_required": true,
+    "client_signal_in_public_hash": false,
+    "client_signal_pattern": "^v1\\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+  },
+  "authority": {
+    "owner": "identity-tenancy",
+    "maximum_valid_for_ms": 2000,
+    "clock": "monotonic_before_send",
+    "cache": false,
+    "scope": "organization",
+    "query_before_sql_locks": true,
+    "check_after_locks_before_commit": true,
+    "check_before_read_or_replay": true,
+    "distributed_atomicity": false,
+    "step_up_maximum_seconds": 900,
+    "step_up_condition": "tax_classification_change_of_already_active_product",
+    "require_all_at_delegation": true,
+    "require_all_at_check": true,
+    "check_before_response": true,
+    "refuse_partial_or_extra_grants": true
+  },
+  "budgets": {
+    "gateway_total_ms": 10000,
+    "ordinary_private_call_ms": 3000,
+    "authority_call_ms": 1000,
+    "catalog_total_ms": 5000,
+    "sql_lock_wait_ms": 1000,
+    "json_bytes": 1048576,
+    "replay_days": 7
+  },
+  "ports": [
+    {
+      "operation_id": "createCatalogDelegation",
+      "method": "post",
+      "path": "/internal/identity/catalog-delegations",
+      "caller": "gateway-bff",
+      "audience": "identity-tenancy.gateway",
+      "cookie_required": true,
+      "request_schema": "DelegationRequest",
+      "response_schema": "DelegationResponse"
+    },
+    {
+      "operation_id": "checkCatalogAuthorization",
+      "method": "post",
+      "path": "/internal/identity/catalog-authorizations",
+      "caller": "catalog-pricing",
+      "audience": "identity-tenancy.catalog-authority",
+      "cookie_required": false,
+      "request_schema": "AuthorizationRequest",
+      "response_schema": "AuthorizationResponse"
+    }
+  ],
+  "public_limit": {
+    "family": "existing catalog and pricing read quota",
+    "maximum_per_second": 5,
+    "shared": true
+  },
+  "cache_control": "no-store",
+  "read": {
+    "isolation": "repeatable read",
+    "one_local_snapshot": true,
+    "active_only_for_offer": true,
+    "require_current_default_list": true,
+    "require_current_price": true,
+    "finalization_recaptures": true
+  },
+  "runtime_demonstrated": false
+}

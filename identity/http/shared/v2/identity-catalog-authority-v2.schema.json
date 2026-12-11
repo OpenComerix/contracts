@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v2/identity-catalog-authority-v2.schema.json",
+  "title": "Identity catalog delegation and fresh authorization v2",
+  "description": "Preserve catalog-request-v1 operations and their single permission. For getCatalogSaleOffer Identity must verify both live permissions independently at issuance and again at authorization. The caller cannot select the permission set.",
+  "$defs": {
+    "DelegationRequest": {
+      "oneOf": [
+        {
+          "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegationRequest"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation_id",
+            "canonicalization_version",
+            "request_hash"
+          ],
+          "properties": {
+            "operation_id": {
+              "const": "getCatalogSaleOffer"
+            },
+            "canonicalization_version": {
+              "const": "catalog-sale-offer-request-v1"
+            },
+            "request_hash": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegationRequest/properties/request_hash"
+            }
+          }
+        }
+      ]
+    },
+    "DelegationResponse": {
+      "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegationResponse"
+    },
+    "DelegatedClaims": {
+      "oneOf": [
+        {
+          "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "iss",
+            "aud",
+            "caller",
+            "type",
+            "jti",
+            "iat",
+            "exp",
+            "sub",
+            "session_id",
+            "security_version",
+            "organization_id",
+            "membership_id",
+            "device_id",
+            "authenticated_at",
+            "operation_id",
+            "canonicalization_version",
+            "request_hash"
+          ],
+          "properties": {
+            "iss": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/iss"
+            },
+            "aud": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/aud"
+            },
+            "caller": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/caller"
+            },
+            "type": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/type"
+            },
+            "jti": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/jti"
+            },
+            "iat": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/iat"
+            },
+            "exp": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/exp"
+            },
+            "sub": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/sub"
+            },
+            "session_id": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/session_id"
+            },
+            "security_version": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/security_version"
+            },
+            "organization_id": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/organization_id"
+            },
+            "membership_id": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/membership_id"
+            },
+            "device_id": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/device_id"
+            },
+            "authenticated_at": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegatedClaims/properties/authenticated_at"
+            },
+            "operation_id": {
+              "const": "getCatalogSaleOffer"
+            },
+            "canonicalization_version": {
+              "const": "catalog-sale-offer-request-v1"
+            },
+            "request_hash": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegationRequest/properties/request_hash"
+            }
+          }
+        }
+      ]
+    },
+    "AuthorizationRequest": {
+      "oneOf": [
+        {
+          "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationRequest"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "delegated_token",
+            "operation_id",
+            "canonicalization_version",
+            "request_hash"
+          ],
+          "properties": {
+            "delegated_token": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationRequest/properties/delegated_token"
+            },
+            "operation_id": {
+              "const": "getCatalogSaleOffer"
+            },
+            "canonicalization_version": {
+              "const": "catalog-sale-offer-request-v1"
+            },
+            "request_hash": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegationRequest/properties/request_hash"
+            }
+          }
+        }
+      ]
+    },
+    "AuthorizationResponse": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse"
+            },
+            {
+              "type": "object",
+              "not": {
+                "type": "object",
+                "required": [
+                  "permissions"
+                ],
+                "properties": {
+                  "permissions": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision",
+            "decision_id",
+            "delegation_id",
+            "operation_id",
+            "canonicalization_version",
+            "request_hash",
+            "account",
+            "session",
+            "organization",
+            "membership",
+            "device",
+            "approval",
+            "scope",
+            "permissions",
+            "valid_for_ms",
+            "step_up_valid_for_ms"
+          ],
+          "properties": {
+            "decision": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/decision"
+            },
+            "decision_id": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/decision_id"
+            },
+            "delegation_id": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/delegation_id"
+            },
+            "operation_id": {
+              "const": "getCatalogSaleOffer"
+            },
+            "canonicalization_version": {
+              "const": "catalog-sale-offer-request-v1"
+            },
+            "request_hash": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegationRequest/properties/request_hash"
+            },
+            "account": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "account_id",
+                "security_version"
+              ],
+              "properties": {
+                "account_id": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/account/properties/account_id"
+                },
+                "security_version": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/account/properties/security_version"
+                }
+              }
+            },
+            "session": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "session_id",
+                "credential_version"
+              ],
+              "properties": {
+                "session_id": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/session/properties/session_id"
+                },
+                "credential_version": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/session/properties/credential_version"
+                }
+              }
+            },
+            "organization": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "organization_id",
+                "version"
+              ],
+              "properties": {
+                "organization_id": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/organization/properties/organization_id"
+                },
+                "version": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/organization/properties/version"
+                }
+              }
+            },
+            "membership": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "membership_id",
+                "version"
+              ],
+              "properties": {
+                "membership_id": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/membership/properties/membership_id"
+                },
+                "version": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/membership/properties/version"
+                }
+              }
+            },
+            "device": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "device_id",
+                "version"
+              ],
+              "properties": {
+                "device_id": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/device/properties/device_id"
+                },
+                "version": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/device/properties/version"
+                }
+              }
+            },
+            "approval": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "approval_id",
+                "version"
+              ],
+              "properties": {
+                "approval_id": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/approval/properties/approval_id"
+                },
+                "version": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/approval/properties/version"
+                }
+              }
+            },
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "organization_id"
+              ],
+              "properties": {
+                "kind": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/scope/properties/kind"
+                },
+                "organization_id": {
+                  "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/scope/properties/organization_id"
+                }
+              }
+            },
+            "permissions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "const": [
+                "catalog.read",
+                "pricing.read"
+              ],
+              "description": "Both grants are mandatory in this order. Reject missing, additional, duplicated or singular grants."
+            },
+            "valid_for_ms": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/valid_for_ms"
+            },
+            "step_up_valid_for_ms": {
+              "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/AuthorizationResponse/properties/step_up_valid_for_ms"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

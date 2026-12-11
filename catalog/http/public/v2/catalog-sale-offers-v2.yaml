@@ -1,0 +1,315 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: OpenComerix public catalog sale offers
+  version: 2.0.0
+  description: Candidate additive contract for preparing one cart line. Existing product and pricing
+    reads, sale capture and recovery remain available.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+  contact:
+    name: OpenComerix
+servers:
+  - url: https://api.opencomerix.example/api/v1
+tags:
+  - name: Catalog
+    description: Catalog-owned product, presentation, category and codes.
+paths:
+  /catalog/sale-offers:
+    get:
+      operationId: getCatalogSaleOffer
+      summary: Resolve a sale offer or continue explicit selection
+      tags:
+        - Catalog
+      description: Accept exactly one non-empty q or barcode once. Reject any other query name, body or
+        idempotency key. Use only the verified organization. Require both permissions together for
+        this exact canonical request at delegation and owner authorization. An error never
+        triggers a weaker read. Keep no-store on every response. Gateway applies the existing
+        session, device, signal, origin and public quota checks, including the shared five starts
+        per second limit. Strip untrusted authority inputs. Keep private credentials and signals
+        off the public surface. Honor Retry-After.
+      security:
+        - sessionCookie: []
+      x-permissions:
+        - catalog.read
+        - pricing.read
+      x-internal: false
+      x-canonicalization-version: catalog-sale-offer-request-v1
+      x-canonical-request: ../../shared/v2/catalog-sale-offer-request-v2.schema.json
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            $ref: ../../shared/v1/catalog-entities-v1.schema.json#/$defs/Name160
+          description: Use exactly one selector. Normalize q to NFC and apply the v1 name search to active
+            products.
+        - name: barcode
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+          description: Use exactly one selector. Validate the v1 internal code or GTIN length and checksum.
+            Match GTIN by its zero-padded 14-digit key.
+      responses:
+        "200":
+          description: Authorized snapshot and selection, including an empty result when there are no matches.
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/CacheControl
+          content:
+            application/json:
+              schema:
+                $ref: ../../shared/v2/catalog-sale-offer-v2.schema.json
+              examples:
+                text:
+                  externalValue: ../../../fixtures/sale-offers/v2/text.json
+                barcode:
+                  externalValue: ../../../fixtures/sale-offers/v2/barcode.json
+                empty:
+                  externalValue: ../../../fixtures/sale-offers/v2/empty.json
+                ambiguous:
+                  externalValue: ../../../fixtures/sale-offers/v2/ambiguous.json
+                presentations:
+                  externalValue: ../../../fixtures/sale-offers/v2/presentations.json
+        "400":
+          description: Explicit 400 Problem Details
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/CacheControl
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: ../../../../common/http/shared/v3/problem-details-v3.schema.json
+                  - type: object
+                    properties:
+                      status:
+                        const: 400
+                      code:
+                        type: string
+                        enum:
+                          - catalog_invalid_request
+              examples:
+                catalog_invalid_request:
+                  externalValue: ../../../fixtures/errors/v6/problem-catalog_invalid_request.json
+        "401":
+          description: Explicit 401 Problem Details
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/CacheControl
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: ../../../../common/http/shared/v3/problem-details-v3.schema.json
+                  - type: object
+                    properties:
+                      status:
+                        const: 401
+                      code:
+                        type: string
+                        enum:
+                          - identity_session_invalid_or_expired
+              examples:
+                identity_session_invalid_or_expired:
+                  externalValue: ../../../fixtures/http/v1/problem-identity_session_invalid_or_expired.json
+        "403":
+          description: Explicit 403 Problem Details
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/CacheControl
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: ../../../../common/http/shared/v3/problem-details-v3.schema.json
+                  - type: object
+                    properties:
+                      status:
+                        const: 403
+                      code:
+                        type: string
+                        enum:
+                          - identity_access_denied
+                          - identity_device_not_approved
+                          - identity_mfa_required
+                          - tenancy_membership_invalid
+              examples:
+                identity_access_denied:
+                  externalValue: ../../../fixtures/http/v1/problem-identity_access_denied.json
+                identity_device_not_approved:
+                  externalValue: ../../../fixtures/http/v1/problem-identity_device_not_approved.json
+                identity_mfa_required:
+                  externalValue: ../../../fixtures/http/v1/problem-identity_mfa_required.json
+                tenancy_membership_invalid:
+                  externalValue: ../../../fixtures/http/v1/problem-tenancy_membership_invalid.json
+        "404":
+          description: Explicit 404 Problem Details
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/CacheControl
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: ../../../../common/http/shared/v3/problem-details-v3.schema.json
+                  - type: object
+                    properties:
+                      status:
+                        const: 404
+                      code:
+                        type: string
+                        enum:
+                          - pricing_default_list_not_initialized
+                          - pricing_price_not_set
+              examples:
+                pricing_default_list_not_initialized:
+                  externalValue: ../../../fixtures/errors/v6/problem-pricing_default_list_not_initialized.json
+                pricing_price_not_set:
+                  externalValue: ../../../fixtures/errors/v6/problem-pricing_price_not_set.json
+        "406":
+          description: Explicit 406 Problem Details
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/CacheControl
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: ../../../../common/http/shared/v3/problem-details-v3.schema.json
+                  - type: object
+                    properties:
+                      status:
+                        const: 406
+                      code:
+                        type: string
+                        enum:
+                          - platform_not_acceptable
+              examples:
+                platform_not_acceptable:
+                  externalValue: ../../../fixtures/http/v1/problem-platform_not_acceptable.json
+        "429":
+          description: Explicit 429 Problem Details
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/CacheControl
+            Retry-After:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/RetryAfter
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: ../../../../common/http/shared/v3/problem-details-v3.schema.json
+                  - type: object
+                    properties:
+                      status:
+                        const: 429
+                      code:
+                        type: string
+                        enum:
+                          - platform_rate_limited
+              examples:
+                platform_rate_limited:
+                  externalValue: ../../../fixtures/http/v1/problem-platform_rate_limited.json
+        "500":
+          description: Explicit 500 Problem Details
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/CacheControl
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: ../../../../common/http/shared/v3/problem-details-v3.schema.json
+                  - type: object
+                    properties:
+                      status:
+                        const: 500
+                      code:
+                        type: string
+                        enum:
+                          - platform_internal_error
+              examples:
+                platform_internal_error:
+                  externalValue: ../../../fixtures/http/v1/problem-platform_internal_error.json
+        "503":
+          description: Explicit 503 Problem Details
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/CacheControl
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: ../../../../common/http/shared/v3/problem-details-v3.schema.json
+                  - type: object
+                    properties:
+                      status:
+                        const: 503
+                      code:
+                        type: string
+                        enum:
+                          - platform_capacity_exhausted
+                          - platform_dependency_unavailable
+              examples:
+                platform_capacity_exhausted:
+                  externalValue: ../../../../common/fixtures/errors/v6/problem-platform_capacity_exhausted.json
+                platform_dependency_unavailable:
+                  externalValue: ../../../fixtures/http/v1/problem-platform_dependency_unavailable.json
+        "504":
+          description: Explicit 504 Problem Details
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                $ref: ../../shared/v1/catalog-common-v1.schema.json#/$defs/CacheControl
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: ../../../../common/http/shared/v3/problem-details-v3.schema.json
+                  - type: object
+                    properties:
+                      status:
+                        const: 504
+                      code:
+                        type: string
+                        enum:
+                          - gateway_deadline_exceeded
+              examples:
+                gateway_deadline_exceeded:
+                  externalValue: ../../../fixtures/http/v1/problem-gateway_deadline_exceeded.json
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-oc_session
+      description: Opaque active verified session; no authority from free headers.
+x-status: candidate
+x-runtime-demonstrated: false
+x-policy: ../../shared/v2/catalog-sale-offer-policy-v2.json
