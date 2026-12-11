@@ -9,6 +9,7 @@ import {
   authorityApi, authorityOperations, authorityTypes, fixtures, mappingPaths, operation, planned, policy, privateApi, publicApi, route, types, validation,
 } from '../../scripts/finance/cash-preparation-source-v1.mjs';
 import { cases, resolveSchema } from '../../scripts/finance/schema-v1.mjs';
+import { admissionCommand, sourceCommit } from '../../scripts/finance/cash-preparation-admission-v1.mjs';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { includePreparationWindowPaths } from '../../scripts/sales/preparation-window-history-v1.mjs';
 import { withRepositoryValidationScope } from '../../tools/architecture/validation-history.mjs';
@@ -50,7 +51,7 @@ test('historical metadata accepts exact Git bytes and limits line-ending toleran
 
 test('the verified registry alone grants the eight historical contract paths', t => {
   const registry = read(registryPath);
-  const roots = JSON.parse(registry).planned.filter(row => row.materializeIn === 'F1-OPT-04').map(row => row.path);
+  const roots = JSON.parse(registry).contracts.filter(row => row.commit === sourceCommit).map(row => row.path);
   assert.equal(roots.length, 8);
   const foreign = 'finance/fixtures/unrelated.json';
   planned.push({ path: foreign });
@@ -62,6 +63,7 @@ test('the verified registry alone grants the eight historical contract paths', t
   }, { local: true });
   for (const file of roots) assert(allowed.has(file), file);
   assert(!allowed.has(foreign));
+  assert(allowed.has('scripts/finance/cash-preparation-admission-v1.mjs'));
   assert.throws(() => includeCashPreparationPaths(new Set(), registry,
     file => file === roots[0] ? Buffer.alloc(0) : read(file), { local: true }), /CASH_PREPARATION_SCOPE_MISSING/);
 });
@@ -249,6 +251,12 @@ function checkWorkflow(workflow, openApiRunner, schemaRunner) {
     assert.equal(steps[0].if, undefined);
     assert.equal(steps[0]['continue-on-error'], undefined);
   };
+  const checkout = producer.steps.find(step => step.uses?.startsWith('actions/checkout@'));
+  assert.equal(checkout?.with?.['fetch-depth'], 0);
+  assert.equal(checkout?.if, undefined);
+  const admission = producer.steps.filter(step => step.run?.split('\n').includes(admissionCommand));
+  assert.equal(admission.length, 1);
+  requireCommand(producer, admissionCommand);
   requireCommand(producer, 'node --test --test-reporter=tap test/finance/*.test.mjs');
   requireCommand(producer, 'node scripts/finance/run-gate-v1.mjs openapi');
   requireCommand(producer, 'node scripts/finance/schema-v1.mjs .ci-artifacts/finance-v1-ci');
@@ -267,7 +275,10 @@ test('existing full Finance jobs cover source, Redocly and Sourcemeta', () => {
     'test/finance/*.test.mjs', 'node scripts/finance/run-gate-v1.mjs openapi',
     'node scripts/finance/schema-v1.mjs .ci-artifacts/finance-v1-ci',
     'sh scripts/finance/validate-v1.sh .ci-artifacts/finance-v1-ci',
+    admissionCommand,
   ]) assert.throws(() => checkWorkflow(parse(workflow.replace(line, 'true')), openApiRunner, schemaRunner));
+  assert.throws(() => checkWorkflow(parse(workflow.replace(admissionCommand,
+    admissionCommand.replace(' --revision "$GITHUB_SHA"', ''))), openApiRunner, schemaRunner));
   for (const file of [publicApi, privateApi, authorityApi]) {
     assert.throws(() => checkWorkflow(parse(workflow), openApiRunner.replace(file, 'missing'), schemaRunner));
   }

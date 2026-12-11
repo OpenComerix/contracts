@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { projectSaleOfferConsumerFile, saleOfferConsumerBase, saleOfferConsumerPaths, verifySaleOfferConsumerExports } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
-import { cashPreparationBase, projectCashPreparationFile } from '../../tools/architecture/cash-preparation-source-history.mjs';
+import { cashPreparationBase, cashPreparationSourceCommit, projectCashPreparationFile } from '../../tools/architecture/cash-preparation-source-history.mjs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -117,11 +117,14 @@ export function verifySaleOfferAdmission({ directory = root, finalRevision = nul
     }
     allowLaterSnapshots = initial === saleOfferConsumerBase && finalRevision !== initial;
   }
-  // Local source A can be prepared on its own base. In Git only a later commit may contain A.
-  const projectPreparation = allowLaterSnapshots && finalRevision !== cashPreparationBase &&
-    git('merge-base', cashPreparationBase, finalRevision ?? 'HEAD') === cashPreparationBase;
+  // The preparation source is a direct child of its base. Active metadata requires the reviewed source.
+  const preparationAncestor = allowLaterSnapshots && finalRevision !== cashPreparationBase
+    ? git('merge-base', cashPreparationSourceCommit, finalRevision ?? 'HEAD')
+    : null;
+  const allowAdmission = preparationAncestor === cashPreparationSourceCommit;
+  const projectPreparation = allowAdmission || preparationAncestor === cashPreparationBase;
   const historicalBytes = (file, bytes) => projectPreparation
-    ? projectCashPreparationFile(file, bytes, { local: finalRevision === null })
+    ? projectCashPreparationFile(file, bytes, { local: finalRevision === null, allowAdmission })
     : bytes;
   // The offer describes cursor continuation by operation name rather than by $ref.
   const files = new Set(semanticPaths);

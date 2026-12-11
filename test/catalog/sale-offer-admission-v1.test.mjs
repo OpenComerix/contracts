@@ -10,6 +10,7 @@ import { parse } from 'yaml';
 import { gitReader, worktreeReader } from '../../tools/architecture/graph.mjs';
 import { admissionCommand, encode, registryPath, sourceCommit, verifySaleOfferAdmission } from
   '../../scripts/catalog/sale-offer-admission-v1.mjs';
+import { sourceCommit as cashPreparationSourceCommit } from '../../scripts/finance/cash-preparation-admission-v1.mjs';
 import { json, policy, read, request } from '../../scripts/catalog/sale-offer-source-v1.mjs';
 
 const root = join(import.meta.dirname, '../..');
@@ -88,7 +89,7 @@ test('admission preserves both v1 continuation operations and their fixtures', (
   }
 });
 
-test('a Git revision must descend from an exact direct admission of A', t => {
+test('a Git revision must descend from an exact direct admission of A', async t => {
   const parent = realpathSync(tmpdir());
   const directory = mkdtempSync(join(parent, 'oc-catalog-admission-'));
   t.after(() => {
@@ -165,9 +166,16 @@ test('a Git revision must descend from an exact direct admission of A', t => {
       { message: 'JOINT_CONSUMER:' + file });
   }
 
-  const preparedTree = treeWith(cashPreparationBase, preparationFiles.map(file => [file, current(file)]));
-  const prepared = commit(preparedTree, cashPreparationBase);
-  assert.equal(verifySaleOfferAdmission({ directory, finalRevision: prepared }).checkedCommit, prepared);
+  const preparedTree = treeWith(cashPreparationSourceCommit, preparationFiles.map(file => [file, current(file)]));
+  const prepared = commit(preparedTree, cashPreparationSourceCommit);
+  await t.test('active preparation metadata requires the audited preparation source in Git', () => {
+    const plannedSource = commit(git(['rev-parse', cashPreparationSourceCommit + '^{tree}']), cashPreparationBase);
+    const verify = finalRevision => verifySaleOfferAdmission({ directory, finalRevision });
+    assert.equal(verify(plannedSource).checkedCommit, plannedSource);
+    assert.equal(verify(prepared).checkedCommit, prepared);
+    const sibling = commit(preparedTree, cashPreparationBase);
+    assert.throws(() => verify(sibling), { message: 'SALE_OFFER_ADMISSION_METADATA:' + registryPath });
+  });
   // A sibling with identical content has the initial offer B, but lacks the preparation base.
   assert.throws(() => verifySaleOfferAdmission({ directory, finalRevision: commit(preparedTree, descendant) }),
     { message: 'JOINT_CLOSURE:' + sourceTest });

@@ -380,8 +380,12 @@ const toolingPaths = Object.freeze([
   'scripts/observability/pwa-telemetry-admission-v1.mjs',
   'scripts/observability/pwa-telemetry-history-v1.mjs',
   'tools/architecture/cash-preparation-source-history.mjs',
+  'scripts/finance/cash-preparation-admission-v1.mjs',
+  'test/finance/cash-preparation-admission-v1.test.mjs',
+  'test/finance/cash-preparation-source-v1.test.mjs',
+  'test/sales/checkout-context-v1.test.mjs',
 ]);
-const toolingReferenceSha256 = '0c0ef41968529e08b48fdb9c882131b2a35f1d3f5dd879ccb553badc5d37b5c3';
+const toolingReferenceSha256 = '976e26ce575a953b84f1da480b6f90cb560e1dfcc330f6a5a4e12c4e23b3fd98';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';
