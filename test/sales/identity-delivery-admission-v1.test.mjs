@@ -11,9 +11,10 @@ import {
 } from '../../scripts/sales/identity-delivery-admission-v1.mjs';
 import { prepareCommand } from '../../scripts/sales/identity-delivery-source-v1.mjs';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
-import { resolveSelection } from '../../tools/architecture/graph.mjs';
+import { resolveSelection, worktreeReader } from '../../tools/architecture/graph.mjs';
 import { domainIndex } from '../../tools/architecture/registry.mjs';
 import { beforeSaleOfferSource, includeSaleOfferPaths } from '../../scripts/sales/identity-minimum-history-v1.mjs';
+import { cashPreparationBase } from '../../tools/architecture/cash-preparation-source-history.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const current = path => readFileSync(new URL('../../' + path, import.meta.url));
@@ -82,19 +83,24 @@ test('the candidate rejects a changed registry, index, closure file, semantic de
 });
 
 test('sale offer history maps only reviewed metadata and retains live drift', () => {
-  const bytes = current(registryPath);
+  const checkout = worktreeReader(root);
+  const offer = createGitReader()(root, cashPreparationBase);
+  const bytes = offer(registryPath);
   const registry = JSON.parse(bytes);
   const prior = createGitReader()(root, 'c736cb13a33eca81c923e9284aed912697024cde');
   const allowed = new Set();
-  includeSaleOfferPaths(allowed, bytes, registry, current);
+  includeSaleOfferPaths(allowed, bytes, registry, offer);
   assert(allowed.has('scripts/catalog/sale-offer-source-v1.mjs'));
   for (const file of [registryPath, 'catalog/index.json', 'identity/index.json', 'catalog/README.md',
     'identity/README.md', '.github/workflows/ci.yml']) {
-    assert.deepEqual(beforeSaleOfferSource(file, current(file)), prior(file));
-    const changed = appendSpace(current(file));
+    const live = checkout(file);
+    assert.deepEqual(beforeSaleOfferSource(file, live), prior(file));
+    const changed = appendSpace(live);
     assert.strictEqual(beforeSaleOfferSource(file, changed), changed);
-    assert.throws(() => includeSaleOfferPaths(new Set(), file === registryPath ? changed : bytes, registry,
-      path => path === file ? changed : current(path)), /SALE_OFFER_METADATA/);
+    const changedOffer = appendSpace(offer(file));
+    assert.throws(() => includeSaleOfferPaths(new Set(), file === registryPath ? changedOffer : bytes, registry,
+      path => path === file ? changedOffer : offer(path)),
+      error => error instanceof assert.AssertionError && error.message.split('\n')[0] === 'SALE_OFFER_METADATA:' + file);
   }
 });
 

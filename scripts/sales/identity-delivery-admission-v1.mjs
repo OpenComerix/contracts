@@ -24,6 +24,7 @@ const salesMappings = [
 const versionedSale = 'sales/http/shared/v4/sales-finalize-types-v4.schema.json';
 const streamMappings = [...salesMappings, versionedSale, identityFrames];
 const deliveryTest = 'test/sales/identity-delivery-source-v1.test.mjs';
+const cashPreparationDeliveryTestHash = '9857083face355cf1d406f0e0c85b336e4a6601bad7e728cdaa14fc465cec80c';
 const continuationMappings = [
   ...salesMappings, versionedSale,
   'identity/http/shared/v1/identity-branch-time-zone-v1.schema.json',
@@ -83,7 +84,7 @@ const semanticPaths = [
 ];
 
 // This test also reads the growing registry. Check every byte against A, allowing
-// exactly the import and metadata reader needed for the approved successor.
+// the exact test revisions for the Offer and cash preparation successors.
 function checkDeliveryTest(source, current) {
   const original = source(deliveryTest);
   const actual = current(deliveryTest);
@@ -93,7 +94,8 @@ function checkDeliveryTest(source, current) {
       "$&\nimport { beforeSaleOfferSource } from '../../scripts/sales/identity-minimum-history-v1.mjs';")
     .replace('const json = file => JSON.parse(read(file));',
       'const json = file => JSON.parse(beforeSaleOfferSource(file, read(file)));');
-  assert(Buffer.from(expected).equals(actual), 'JOINT_CLOSURE:' + deliveryTest);
+  assert(Buffer.from(expected).equals(actual) || sha256(actual) === cashPreparationDeliveryTestHash,
+    'JOINT_CLOSURE:' + deliveryTest);
 }
 
 export function expectedIdentityDeliveryRegistry(source) {

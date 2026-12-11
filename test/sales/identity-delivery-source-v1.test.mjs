@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { parse } from 'yaml';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
-import { operationPointers, parseSource } from '../../tools/architecture/graph.mjs';
+import { operationPointers, parseSource, worktreeReader } from '../../tools/architecture/graph.mjs';
 import { domainIndex } from '../../tools/architecture/registry.mjs';
 import { beforeSaleOfferSource } from '../../scripts/sales/identity-minimum-history-v1.mjs';
 import { beforeIdentityDeliverySource, includeIdentityMinimumSourcePaths } from '../../scripts/sales/identity-minimum-history-v1.mjs';
@@ -44,16 +44,21 @@ test('the delivery source declares eleven exact roots and preserves the admitted
 });
 
 test('older validators accept only exact delivery metadata and keep prior guardrails', () => {
-  const registry = read(registryPath);
+  const checkout = worktreeReader(fileURLToPath(root));
+  const registry = checkout(registryPath);
   const allowed = new Set();
-  includeIdentityMinimumSourcePaths(allowed, registry, read);
+  includeIdentityMinimumSourcePaths(allowed, registry, checkout);
   for (const { path } of planned) assert(allowed.has(path), path);
   assert.deepEqual(beforeIdentityDeliverySource(registryPath, registry), base(registryPath));
+  const delivery = file => beforeSaleOfferSource(file, checkout(file));
+  const deliveryRegistry = delivery(registryPath);
   for (const file of ['registry/contracts.json', 'identity/index.json', '.github/workflows/ci.yml']) {
-    const drift = Buffer.concat([read(file), Buffer.from(' ')]);
+    const drift = Buffer.concat([checkout(file), Buffer.from(' ')]);
     assert.strictEqual(beforeIdentityDeliverySource(file, drift), drift);
-    assert.throws(() => includeIdentityMinimumSourcePaths(allowed, file === registryPath ? drift : registry,
-      name => name === file ? drift : read(name)), /IDENTITY_DELIVERY_METADATA/);
+    const deliveryDrift = Buffer.concat([delivery(file), Buffer.from(' ')]);
+    assert.throws(() => includeIdentityMinimumSourcePaths(new Set(), file === registryPath ? deliveryDrift : deliveryRegistry,
+      name => name === file ? deliveryDrift : delivery(name)),
+      error => error instanceof assert.AssertionError && error.message.split('\n')[0] === 'IDENTITY_DELIVERY_METADATA:' + file);
   }
 });
 
