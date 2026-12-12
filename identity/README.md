@@ -268,3 +268,7 @@ La admisión B registra las cinco raíces desde `56b861d13c483eafdfa69a08b5f7b58
 ## F1-OPT-04 — Autoridad para preparar caja
 
 La fuente A define delegación y decisión frescas para la solicitud exacta de lectura de caja con `finance.cash.read`. Identity verifica la autoridad humana vigente. Finanzas comprueba que el turno sea del responsable original antes de entregar detalle y efectivo esperado. [API privada](http/private/v1/identity-cash-preparation-authority-v1.yaml) · [Política](../finance/http/shared/v1/finance-cash-preparation-policy-v1.json).
+
+## F1-OPT-05 — Delegación exclusiva de oferta de venta
+
+Fuente A candidata. Identity coteja en cada delegación la versión de la credencial técnica con la configuración efectiva del emisor. Las dos decisiones de Catálogo conservan catalog.read y pricing.read vigentes. [OAuth v7](http/private/v7/identity-internal-auth-v7.yaml) · [API privada](http/private/v1/identity-catalog-sale-offer-delegation-v1.yaml) · [Política](http/shared/v1/identity-catalog-sale-offer-delegation-policy-v1.json) · [Vectores](fixtures/catalog-sale-offer-delegation/v1/cases.json).

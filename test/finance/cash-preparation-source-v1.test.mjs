@@ -13,13 +13,13 @@ import { admissionCommand, sourceCommit } from '../../scripts/finance/cash-prepa
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { includePreparationWindowPaths } from '../../scripts/sales/preparation-window-history-v1.mjs';
 import { withRepositoryValidationScope } from '../../tools/architecture/validation-history.mjs';
-import { includeCashPreparationPaths, projectCashPreparationDocument, projectCashPreparationFile } from '../../tools/architecture/cash-preparation-source-history.mjs';
+import { includeCashPreparationPaths, projectCashPreparationDocument, projectCashPreparationFile, projectSaleOfferDelegationSource } from '../../tools/architecture/cash-preparation-source-history.mjs';
 import { operationPointers, resolveSelection } from '../../tools/architecture/graph.mjs';
 import { domainIndex } from '../../tools/architecture/registry.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = file => readFileSync(new URL(file, root));
-const json = file => JSON.parse(read(file));
+const json = file => JSON.parse(projectSaleOfferDelegationSource(file, read(file), { local: true }));
 const prior = createGitReader()(fileURLToPath(root), 'c1667645665724def377ca94ff91b6325687899d');
 const registryPath = 'registry/contracts.json';
 const families = ['finance', 'identity'];
@@ -81,9 +81,9 @@ test('ID-04 and its repository gate accept checkout line endings and reject chan
     for (const bytes of [lf, ...(process.platform === 'win32' ? [crlf] : [])]) {
       check(path => path === file ? bytes : read(path), { local: true });
     }
-    assert.throws(() => check(path => path === file ? crlf : read(path), { local: false }), /CASH_PREPARATION_SCOPE_DRIFT/);
+    assert.throws(() => check(path => path === file ? crlf : read(path), { local: false }), /(?:CASH_PREPARATION_SCOPE_DRIFT|SALE_OFFER_DELEGATION_SOURCE_DRIFT)/);
     const changed = Buffer.concat([crlf, Buffer.from(' ')]);
-    assert.throws(() => check(path => path === file ? changed : read(path), { local: true }), /CASH_PREPARATION_SCOPE_DRIFT:identity\/README.md/);
+    assert.throws(() => check(path => path === file ? changed : read(path), { local: true }), /(?:CASH_PREPARATION_SCOPE_DRIFT|SALE_OFFER_DELEGATION_SOURCE_DRIFT):identity\/README.md/);
   }
 });
 

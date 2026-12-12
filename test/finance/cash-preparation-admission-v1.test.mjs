@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
 import { worktreeReader } from '../../tools/architecture/graph.mjs';
+import { projectSaleOfferDelegationSource } from '../../tools/architecture/cash-preparation-source-history.mjs';
 import { encode, registryPath, sourceCommit, verifyCashPreparationAdmission } from '../../scripts/finance/cash-preparation-admission-v1.mjs';
 import { planned, policy } from '../../scripts/finance/cash-preparation-source-v1.mjs';
 
@@ -73,13 +74,14 @@ test('Git requires a direct B with exact registry and indexes and preserves sour
   };
 
   const metadata = [registryPath, 'finance/index.json', 'identity/index.json'];
-  const treeB = treeWith(sourceCommit, metadata.map(file => [file, current(file)]));
+  const historical = file => projectSaleOfferDelegationSource(file, current(file), { local: true });
+  const treeB = treeWith(sourceCommit, metadata.map(file => [file, historical(file)]));
   const b = commit(treeB, sourceCommit);
   const verify = finalRevision => verifyCashPreparationAdmission({ directory, finalRevision });
   assert.equal(verify(b).checkedCommit, b);
   assert.equal(verify(b).evidence, 'git-revision');
   assert.throws(() => verify(sourceCommit), /CASH_PREPARATION_ADMISSION_LINEAGE/);
-  const crlf = file => Buffer.from(current(file).toString('latin1').replace('\n', '\r\n'), 'latin1');
+  const crlf = file => Buffer.from(historical(file).toString('latin1').replace('\n', '\r\n'), 'latin1');
   const wrong = (file, bytes) => commit(treeWith(b, [[file, bytes]]), sourceCommit);
   const invalidB = wrong(registryPath, crlf(registryPath));
   assert.throws(() => verify(invalidB), /CASH_PREPARATION_INITIAL_REGISTRY/);
@@ -95,7 +97,7 @@ test('Git requires a direct B with exact registry and indexes and preserves sour
     assert.equal(verify(unchanged).checkedCommit, unchanged);
     for (const domain of ['finance', 'identity']) {
       const file = domain + '/index.json';
-      const original = current(file);
+      const original = historical(file);
       const altered = Buffer.concat([original, Buffer.from(' ')]);
       assert.deepEqual(JSON.parse(altered), JSON.parse(original));
       const changed = commit(treeWith(b, [[file, altered]]), b);

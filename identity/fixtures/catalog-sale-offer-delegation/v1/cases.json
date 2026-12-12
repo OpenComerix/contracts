@@ -1,0 +1,658 @@
+{
+  "description": "Synthetic contract vectors. Secret slots and epoch snapshots are symbolic labels. These cases do not exercise live workload authentication, cryptography or deployment fencing.",
+  "defaults": {
+    "nowMs": 1700000060000,
+    "signedAndTrusted": true,
+    "configured": true,
+    "currentEnabled": true,
+    "previousEnabled": true,
+    "current": {
+      "version": "fixture_current_v2",
+      "activatesAtMs": 1700000050000,
+      "slot": "synthetic-current"
+    },
+    "previous": {
+      "version": "fixture_previous_v1",
+      "expiresAtMs": 1700000070000,
+      "slot": "synthetic-previous"
+    },
+    "method": "POST",
+    "path": "/api/v1/internal/identity/catalog-sale-offer-delegations",
+    "operation": "getCatalogSaleOffer",
+    "canonicalization": "catalog-sale-offer-request-v1",
+    "issuancePermissions": [
+      "catalog.read",
+      "pricing.read"
+    ],
+    "claim": {
+      "aud": "identity-tenancy.catalog-sale-offer-delegation",
+      "caller": "gateway-bff",
+      "type": "service",
+      "iat": 1700000050,
+      "exp": 1700000350,
+      "workload_credential_version": "fixture_current_v2"
+    },
+    "generation": {
+      "effective": 8,
+      "replica": 8,
+      "confirmed": true,
+      "admitting": true
+    }
+  },
+  "issuanceCases": [
+    {
+      "id": "current-secret-signs-current-version",
+      "change": {},
+      "status": 200,
+      "version": "fixture_current_v2"
+    },
+    {
+      "id": "previous-secret-signs-previous-version-in-overlap",
+      "change": {
+        "slot": "synthetic-previous",
+        "signedVersion": "fixture_previous_v1"
+      },
+      "status": 200,
+      "version": "fixture_previous_v1"
+    },
+    {
+      "id": "previous-secret-cannot-sign-current-version",
+      "change": {
+        "slot": "synthetic-previous"
+      },
+      "status": 401
+    },
+    {
+      "id": "current-secret-cannot-sign-previous-version",
+      "change": {
+        "signedVersion": "fixture_previous_v1"
+      },
+      "status": 401
+    },
+    {
+      "id": "previous-secret-denied-at-overlap-end",
+      "change": {
+        "slot": "synthetic-previous",
+        "signedVersion": "fixture_previous_v1",
+        "nowMs": 1700000070000
+      },
+      "status": 401
+    },
+    {
+      "id": "current-secret-denied-before-activation",
+      "change": {
+        "nowMs": 1700000049999
+      },
+      "status": 401
+    },
+    {
+      "id": "retired-secret-cannot-mint",
+      "change": {
+        "currentEnabled": false
+      },
+      "status": 401
+    },
+    {
+      "id": "unknown-secret-cannot-mint",
+      "change": {
+        "slot": "synthetic-unrecognized"
+      },
+      "status": 401
+    },
+    {
+      "id": "issuer-stale-after-cutover",
+      "change": {
+        "generation": {
+          "effective": 9,
+          "replica": 8
+        }
+      },
+      "status": 503
+    },
+    {
+      "id": "issuer-restart-without-effective-generation",
+      "change": {
+        "generation": {
+          "confirmed": false
+        }
+      },
+      "status": 503
+    },
+    {
+      "id": "issuer-generation-changes-before-response",
+      "change": {
+        "grantGeneration": {
+          "effective": 9,
+          "replica": 9
+        }
+      },
+      "status": 503
+    },
+    {
+      "id": "issuer-fenced-before-response",
+      "change": {
+        "grantGeneration": {
+          "admitting": false
+        }
+      },
+      "status": 503
+    }
+  ],
+  "receiverCases": [
+    {
+      "id": "current-version",
+      "change": {},
+      "status": 200
+    },
+    {
+      "id": "current-activation-boundary",
+      "change": {
+        "nowMs": 1700000050000
+      },
+      "status": 200
+    },
+    {
+      "id": "current-before-activation",
+      "change": {
+        "nowMs": 1700000049999
+      },
+      "status": 401
+    },
+    {
+      "id": "previous-inside-overlap",
+      "change": {
+        "claim": {
+          "workload_credential_version": "fixture_previous_v1",
+          "iat": 1700000049,
+          "exp": 1700000349
+        },
+        "nowMs": 1700000069999
+      },
+      "status": 200
+    },
+    {
+      "id": "previous-expiry-boundary",
+      "change": {
+        "claim": {
+          "workload_credential_version": "fixture_previous_v1",
+          "iat": 1700000049,
+          "exp": 1700000349
+        },
+        "nowMs": 1700000070000
+      },
+      "status": 401
+    },
+    {
+      "id": "credential-retired",
+      "change": {
+        "currentEnabled": false
+      },
+      "status": 401
+    },
+    {
+      "id": "previous-removed-before-expiry",
+      "change": {
+        "claim": {
+          "workload_credential_version": "fixture_previous_v1",
+          "iat": 1700000049,
+          "exp": 1700000349
+        },
+        "previousEnabled": false
+      },
+      "status": 401
+    },
+    {
+      "id": "profile-removed",
+      "change": {
+        "configured": false
+      },
+      "status": 401
+    },
+    {
+      "id": "wrong-version",
+      "change": {
+        "claim": {
+          "workload_credential_version": "fixture_unknown_v9"
+        }
+      },
+      "status": 401
+    },
+    {
+      "id": "version-absent",
+      "change": {
+        "claim": {
+          "workload_credential_version": null
+        }
+      },
+      "status": 401
+    },
+    {
+      "id": "configuration-unconfirmed",
+      "change": {
+        "generation": {
+          "confirmed": false
+        }
+      },
+      "status": 503
+    },
+    {
+      "id": "jwt-expiry-boundary",
+      "change": {
+        "nowMs": 1700000350000
+      },
+      "status": 401
+    },
+    {
+      "id": "jwt-lifetime-exceeded",
+      "change": {
+        "claim": {
+          "exp": 1700000351
+        }
+      },
+      "status": 401
+    },
+    {
+      "id": "jwt-issued-in-future",
+      "change": {
+        "claim": {
+          "iat": 1700000061,
+          "exp": 1700000361
+        }
+      },
+      "status": 401
+    },
+    {
+      "id": "jwt-retired-signing-key",
+      "change": {
+        "signedAndTrusted": false
+      },
+      "status": 401
+    },
+    {
+      "id": "ordinary-gateway-audience",
+      "change": {
+        "claim": {
+          "aud": "identity-tenancy.gateway"
+        }
+      },
+      "status": 401
+    },
+    {
+      "id": "wrong-caller",
+      "change": {
+        "claim": {
+          "caller": "catalog-pricing"
+        }
+      },
+      "status": 401
+    },
+    {
+      "id": "wrong-token-type",
+      "change": {
+        "claim": {
+          "type": "delegated"
+        }
+      },
+      "status": 401
+    },
+    {
+      "id": "ordinary-port",
+      "change": {
+        "path": "/api/v1/internal/identity/catalog-delegations"
+      },
+      "status": 401
+    },
+    {
+      "id": "outside-method",
+      "change": {
+        "method": "GET"
+      },
+      "status": "not_routed"
+    },
+    {
+      "id": "outside-operation",
+      "change": {
+        "operation": "listCatalogProducts"
+      },
+      "status": 400
+    },
+    {
+      "id": "outside-canonicalization",
+      "change": {
+        "canonicalization": "catalog-request-v1"
+      },
+      "status": 400
+    },
+    {
+      "id": "catalog-read-missing-at-issuance",
+      "change": {
+        "issuancePermissions": [
+          "pricing.read"
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "pricing-read-missing-at-issuance",
+      "change": {
+        "issuancePermissions": [
+          "catalog.read"
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "receiver-stale-after-cutover",
+      "change": {
+        "generation": {
+          "effective": 9,
+          "replica": 8
+        }
+      },
+      "status": 503
+    },
+    {
+      "id": "receiver-missing-admission-lease",
+      "change": {
+        "generation": {
+          "admitting": false
+        }
+      },
+      "status": 503
+    },
+    {
+      "id": "receiver-generation-changes-before-grant",
+      "change": {
+        "grantGeneration": {
+          "effective": 9,
+          "replica": 9
+        }
+      },
+      "status": 503
+    },
+    {
+      "id": "receiver-fenced-before-grant",
+      "change": {
+        "grantGeneration": {
+          "admitting": false
+        }
+      },
+      "status": 503
+    },
+    {
+      "id": "retired-after-cutover-even-on-current-replica",
+      "change": {
+        "generation": {
+          "effective": 9,
+          "replica": 9
+        },
+        "currentEnabled": false
+      },
+      "status": 401
+    }
+  ],
+  "decisionCases": [
+    {
+      "id": "fresh-replay-with-both-permissions",
+      "livePermissions": [
+        "catalog.read",
+        "pricing.read"
+      ],
+      "status": 200
+    },
+    {
+      "id": "replay-after-catalog-read-revoked",
+      "livePermissions": [
+        "pricing.read"
+      ],
+      "status": 403
+    },
+    {
+      "id": "replay-after-pricing-read-revoked",
+      "livePermissions": [
+        "catalog.read"
+      ],
+      "status": 403
+    }
+  ],
+  "cutoverCases": [
+    {
+      "id": "both-fenced-and-quiescent",
+      "cohort": [
+        {
+          "role": "issuer",
+          "fenced": true,
+          "quiescent": true,
+          "externallyIsolated": false
+        },
+        {
+          "role": "receiver",
+          "fenced": true,
+          "quiescent": true,
+          "externallyIsolated": false
+        }
+      ],
+      "canPublish": true
+    },
+    {
+      "id": "receiver-still-serving",
+      "cohort": [
+        {
+          "role": "issuer",
+          "fenced": true,
+          "quiescent": true,
+          "externallyIsolated": false
+        },
+        {
+          "role": "receiver",
+          "fenced": false,
+          "quiescent": true,
+          "externallyIsolated": false
+        }
+      ],
+      "canPublish": false
+    },
+    {
+      "id": "issuer-has-an-inflight-publication",
+      "cohort": [
+        {
+          "role": "issuer",
+          "fenced": true,
+          "quiescent": false,
+          "externallyIsolated": false
+        },
+        {
+          "role": "receiver",
+          "fenced": true,
+          "quiescent": true,
+          "externallyIsolated": false
+        }
+      ],
+      "canPublish": false
+    },
+    {
+      "id": "unreachable-receiver-positively-isolated",
+      "cohort": [
+        {
+          "role": "issuer",
+          "fenced": true,
+          "quiescent": true,
+          "externallyIsolated": false
+        },
+        {
+          "role": "receiver",
+          "fenced": false,
+          "quiescent": false,
+          "externallyIsolated": true
+        }
+      ],
+      "canPublish": true
+    },
+    {
+      "id": "receiver-unreachable-without-proof-of-isolation",
+      "cohort": [
+        {
+          "role": "issuer",
+          "fenced": true,
+          "quiescent": true,
+          "externallyIsolated": false
+        },
+        {
+          "role": "receiver",
+          "fenced": false,
+          "quiescent": false,
+          "externallyIsolated": false
+        }
+      ],
+      "canPublish": false
+    }
+  ],
+  "schemaTests": {
+    "DelegationRequest": [
+      {
+        "description": "exact offer intention",
+        "data": {
+          "operation_id": "getCatalogSaleOffer",
+          "canonicalization_version": "catalog-sale-offer-request-v1",
+          "request_hash": "025b6dae69b85f5243d5cf988c7e5a90c109f47c546b665ae719961317bfc3b3"
+        },
+        "valid": true
+      },
+      {
+        "description": "legacy intention",
+        "data": {
+          "operation_id": "listCatalogProducts",
+          "canonicalization_version": "catalog-sale-offer-request-v1",
+          "request_hash": "025b6dae69b85f5243d5cf988c7e5a90c109f47c546b665ae719961317bfc3b3"
+        },
+        "valid": false
+      },
+      {
+        "description": "legacy canonicalization",
+        "data": {
+          "operation_id": "getCatalogSaleOffer",
+          "canonicalization_version": "catalog-request-v1",
+          "request_hash": "025b6dae69b85f5243d5cf988c7e5a90c109f47c546b665ae719961317bfc3b3"
+        },
+        "valid": false
+      },
+      {
+        "description": "caller-selected organization",
+        "data": {
+          "operation_id": "getCatalogSaleOffer",
+          "canonicalization_version": "catalog-sale-offer-request-v1",
+          "request_hash": "025b6dae69b85f5243d5cf988c7e5a90c109f47c546b665ae719961317bfc3b3",
+          "organization_id": "synthetic-tenant"
+        },
+        "valid": false
+      },
+      {
+        "description": "caller-selected permissions",
+        "data": {
+          "operation_id": "getCatalogSaleOffer",
+          "canonicalization_version": "catalog-sale-offer-request-v1",
+          "request_hash": "025b6dae69b85f5243d5cf988c7e5a90c109f47c546b665ae719961317bfc3b3",
+          "permissions": [
+            "catalog.read"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "description": "invalid request hash",
+        "data": {
+          "operation_id": "getCatalogSaleOffer",
+          "canonicalization_version": "catalog-sale-offer-request-v1",
+          "request_hash": "invalid"
+        },
+        "valid": false
+      }
+    ],
+    "WorkloadClaims": [
+      {
+        "description": "exact dedicated claims",
+        "data": {
+          "iss": "https://identity.example.invalid",
+          "jti": "00000000-0000-4000-8000-000000000001",
+          "aud": "identity-tenancy.catalog-sale-offer-delegation",
+          "caller": "gateway-bff",
+          "type": "service",
+          "iat": 1700000050,
+          "exp": 1700000350,
+          "workload_credential_version": "fixture_current_v2"
+        },
+        "valid": true
+      },
+      {
+        "description": "missing credential version",
+        "data": {
+          "iss": "https://identity.example.invalid",
+          "jti": "00000000-0000-4000-8000-000000000001",
+          "aud": "identity-tenancy.catalog-sale-offer-delegation",
+          "caller": "gateway-bff",
+          "type": "service",
+          "iat": 1700000050,
+          "exp": 1700000350
+        },
+        "valid": false
+      },
+      {
+        "description": "bad credential version",
+        "data": {
+          "iss": "https://identity.example.invalid",
+          "jti": "00000000-0000-4000-8000-000000000001",
+          "aud": "identity-tenancy.catalog-sale-offer-delegation",
+          "caller": "gateway-bff",
+          "type": "service",
+          "iat": 1700000050,
+          "exp": 1700000350,
+          "workload_credential_version": "expired"
+        },
+        "valid": false
+      },
+      {
+        "description": "other audience",
+        "data": {
+          "iss": "https://identity.example.invalid",
+          "jti": "00000000-0000-4000-8000-000000000001",
+          "aud": "identity-tenancy.gateway",
+          "caller": "gateway-bff",
+          "type": "service",
+          "iat": 1700000050,
+          "exp": 1700000350,
+          "workload_credential_version": "fixture_current_v2"
+        },
+        "valid": false
+      },
+      {
+        "description": "human credential data prohibited",
+        "data": {
+          "iss": "https://identity.example.invalid",
+          "jti": "00000000-0000-4000-8000-000000000001",
+          "aud": "identity-tenancy.catalog-sale-offer-delegation",
+          "caller": "gateway-bff",
+          "type": "service",
+          "iat": 1700000050,
+          "exp": 1700000350,
+          "workload_credential_version": "fixture_current_v2",
+          "session_id": "synthetic-session"
+        },
+        "valid": false
+      },
+      {
+        "description": "other token type",
+        "data": {
+          "iss": "https://identity.example.invalid",
+          "jti": "00000000-0000-4000-8000-000000000001",
+          "aud": "identity-tenancy.catalog-sale-offer-delegation",
+          "caller": "gateway-bff",
+          "type": "delegated",
+          "iat": 1700000050,
+          "exp": 1700000350,
+          "workload_credential_version": "fixture_current_v2"
+        },
+        "valid": false
+      }
+    ]
+  }
+}

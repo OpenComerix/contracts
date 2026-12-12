@@ -1,0 +1,144 @@
+{
+  "policy_version": 1,
+  "status": "candidate",
+  "runtime_demonstrated": false,
+  "production_enabled": false,
+  "owner": "identity-tenancy",
+  "extends_reuse_policy": "identity/http/shared/v6/identity-workload-token-reuse-policy-v6.json",
+  "token_endpoint": "/internal/identity/oauth/token",
+  "grant_type": "client_credentials",
+  "profile": {
+    "client_id": "gateway-bff.catalog-sale-offer-delegation",
+    "caller": "gateway-bff",
+    "audience": "identity-tenancy.catalog-sale-offer-delegation",
+    "type": "service"
+  },
+  "scope": {
+    "method": "POST",
+    "path": "/api/v1/internal/identity/catalog-sale-offer-delegations",
+    "operation_id": "createCatalogSaleOfferDelegation",
+    "intention": "getCatalogSaleOffer",
+    "canonicalization": "catalog-sale-offer-request-v1",
+    "other_workloads_and_operations": "existing_policy"
+  },
+  "issuance": {
+    "audience_source": "server_profile_registry",
+    "credential_version": "issuer_assigns_opaque_immutable_identifier_of_matched_credential",
+    "rotation": "each_secret_binding_has_its_own_version_and_never_reuses_a_retired_identifier",
+    "transport": "existing_private_tls",
+    "algorithm": "ES256",
+    "token_maximum_seconds": 300,
+    "credential_version_match": "bind_to_authenticated_secret_before_signing_recheck_same_version_at_response"
+  },
+  "receiving": {
+    "verify": [
+      "signature",
+      "algorithm",
+      "key",
+      "issuer",
+      "audience",
+      "caller",
+      "type",
+      "token_time",
+      "purpose",
+      "credential_version"
+    ],
+    "credential_authority": "same_effective_local_configuration_as_oauth_issuer",
+    "credential_check": "verify_exact_version_on_every_delegation_at_the_grant_boundary_after_awaits",
+    "current_active": "now_gte_current_activation_if_configured",
+    "previous_active": "now_lt_configured_previous_expiry_and_previous_version_still_enabled",
+    "retirement": "deny_as_soon_as_effective_issuer_configuration_disables_the_issuing_version_even_before_jwt_expiry",
+    "unverified_state": "deny_no_delegation",
+    "version_source": "signed_claim_bound_to_the_matched_credential_at_issuance",
+    "additional_http_lookup": false,
+    "stale_or_unconfirmed_generation_status": 503
+  },
+  "reuse": {
+    "scope": [
+      "instance",
+      "profile",
+      "audience",
+      "purpose",
+      "configuration_generation"
+    ],
+    "storage": "private_process_ram",
+    "entries_per_scope": 1,
+    "acquisitions_in_flight_per_scope": 1,
+    "expiry": "earliest_verified_exp_and_monotonic_expires_in_from_before_oauth_request",
+    "minimum_remaining_ms_exclusive": 2000,
+    "requires_remaining_call_budget": true,
+    "issue": "on_demand",
+    "short_token": "use_once_with_remaining_budget",
+    "shared_deadline": "fixed",
+    "waiter_deadline": "independent",
+    "waiter_cancel": "does_not_cancel_others",
+    "invalidation": [
+      "expiry",
+      "clock_rollback",
+      "generation_change",
+      "shutdown",
+      "workload_authentication_rejection"
+    ],
+    "discard_late_retired_generation": true,
+    "automatic_retry": false,
+    "fallback_on_denial": false
+  },
+  "human_authority": {
+    "request_binding": [
+      "account",
+      "session",
+      "credential",
+      "device",
+      "mfa",
+      "organization",
+      "membership",
+      "scope",
+      "signal",
+      "operation",
+      "canonicalization",
+      "request_hash"
+    ],
+    "required_permissions": [
+      "catalog.read",
+      "pricing.read"
+    ],
+    "missing_permission_status": 403,
+    "delegation": "fresh_per_request",
+    "decision": "fresh_per_check_including_replay",
+    "downstream_contract": "identity/http/private/v2/identity-catalog-authority-v2.yaml",
+    "downstream_operation": "checkCatalogAuthorization",
+    "delegate_maximum_seconds": 60,
+    "decision_maximum_ms": 2000,
+    "decision_call_budget_ms": 1000,
+    "cache_authority": false
+  },
+  "diagnostics": {
+    "categorical_outcomes_only": true,
+    "allow_token_secret_or_identifiers": false
+  },
+  "oauth_contract": {
+    "predecessor_contract": "identity/http/private/v6/identity-internal-auth-v6.yaml",
+    "method": "POST",
+    "path": "/internal/identity/oauth/token",
+    "operation_id": "issueInternalServiceToken",
+    "additional_profile_only": "gateway-bff.catalog-sale-offer-delegation",
+    "contract": "identity/http/private/v7/identity-internal-auth-v7.yaml"
+  },
+  "generation_cutover": {
+    "scope": "only_the_dedicated_catalog_offer_profile",
+    "authority": "identity_deployment_admission_control",
+    "local_evidence": "authenticated_effective_generation_and_issuer_or_receiver_admission_eligibility",
+    "effective_when": "publish_new_generation_only_after_fencing_every_prior_issuer_and_receiver_and_finishing_or_aborting_their_grants",
+    "fence": "close_profile_admission_at_each_replica_on_all_paths_and_await_quiescence_or_confirm_isolation_before_publishing",
+    "isolation": "blocks_direct_and_routed_requests_and_prevents_in_flight_token_or_delegation_publication",
+    "incomplete_fence": "keep_cutover_pending_do_not_announce_retirement_effective",
+    "ready": "authenticate_current_generation_and_complete_config_before_reopening_profile_admission",
+    "stale_or_unknown": "deny_issuance_and_delegation_before_readiness_including_after_restart",
+    "grant_boundary": "compare_admitted_and_current_generation_under_the_same_local_fence_after_awaits_before_publication",
+    "permit_in_flight": "finish_before_effective_cutover_or_abort_without_publishing_result",
+    "disabled_credential": "deny_from_effective_cutover_even_when_bearer_signature_and_exp_remain_valid",
+    "previous_overlap": "previous_version_allowed_only_while_enabled_in_effective_generation_and_before_its_configured_expiry",
+    "generation_non_reuse": true,
+    "per_request_remote_lookup": false
+  }
+}

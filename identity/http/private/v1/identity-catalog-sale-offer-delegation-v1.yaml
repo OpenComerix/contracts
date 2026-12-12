@@ -1,0 +1,118 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenComerix Identity Catalog Sale Offer Delegation",
+    "version": "1.0.0",
+    "description": "Private additive source candidate for one sale offer delegation. Verify the dedicated workload, current credential version, trusted client signal and current session before issuing the existing request-bound Catalog delegate.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://identity-tenancy.internal.example/api/v1",
+      "description": "Illustrative private TLS origin."
+    }
+  ],
+  "tags": [
+    {
+      "name": "CatalogAuthority",
+      "description": "Identity owns fresh catalog authority."
+    }
+  ],
+  "paths": {
+    "/internal/identity/catalog-sale-offer-delegations": {
+      "post": {
+        "operationId": "createCatalogSaleOfferDelegation",
+        "summary": "Delegate one exact sale offer request",
+        "description": "The workload authenticates Gateway only. Verify the signed credential version against the effective local issuer configuration before granting this delegation. Verify current account, credential, session, organization, membership, approved device, MFA, scope and both offer permissions for this exact intention. Issue the existing short-lived, request-bound Catalog delegate. Catalog independently reconstructs the request and obtains a fresh decision with both permissions on every use, including replay.",
+        "tags": [
+          "CatalogAuthority"
+        ],
+        "x-internal": true,
+        "x-workload": {
+          "client_id": "gateway-bff.catalog-sale-offer-delegation",
+          "caller": "gateway-bff",
+          "audience": "identity-tenancy.catalog-sale-offer-delegation",
+          "type": "service"
+        },
+        "x-policy": "../../shared/v1/identity-catalog-sale-offer-delegation-policy-v1.json",
+        "x-workload-claims": {
+          "$ref": "../../shared/v1/identity-catalog-sale-offer-delegation-v1.schema.json#/$defs/WorkloadClaims"
+        },
+        "security": [
+          {
+            "offerServiceBearer": [],
+            "currentSessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/components/parameters/ClientSignal"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/identity-catalog-sale-offer-delegation-v1.schema.json#/$defs/DelegationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/200"
+          },
+          "400": {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/400"
+          },
+          "401": {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/401"
+          },
+          "403": {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/403"
+          },
+          "406": {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/406"
+          },
+          "413": {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/413"
+          },
+          "415": {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/415"
+          },
+          "429": {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/429"
+          },
+          "500": {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/500"
+          },
+          "503": {
+            "$ref": "../v2/identity-catalog-authority-v2.yaml#/paths/~1internal~1identity~1catalog-delegations/post/responses/503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "offerServiceBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Identity-issued token for the dedicated sale offer delegation profile and current credential version."
+      },
+      "currentSessionCookie": {
+        "$ref": "../v2/identity-catalog-authority-v2.yaml#/components/securitySchemes/currentSessionCookie"
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false
+}

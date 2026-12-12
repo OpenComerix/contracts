@@ -1,0 +1,266 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenComerix Internal Identity Authentication API",
+    "version": "7.0.0",
+    "description": "Sucesor aditivo de la autenticacion privada H1A v6. Conserva los endpoints, cuerpos, respuestas, errores, TLS, JWKS y perfiles anteriores. Para todos los clientes y operaciones previos gobierna la politica v6. Se agrega una sola excepcion, aplicable exclusivamente a issueInternalServiceToken para el perfil de delegacion de la oferta de venta, con la politica y los claims indicados en esa operacion. La excepcion no autoriza a otro perfil a reutilizar credenciales ni reemplaza las comprobaciones humanas vigentes.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://identity-tenancy.internal.example",
+      "description": "Host interno ilustrativo, sustituido por el hostname privado del ambiente."
+    }
+  ],
+  "security": [],
+  "x-workload-token-reuse-policy": {
+    "$ref": "../../shared/v6/identity-workload-token-reuse-policy-v6.json"
+  },
+  "tags": [
+    {
+      "name": "InternalWorkloadAuth",
+      "description": "Intercambio privado de credenciales de workload y claves publicas de verificacion."
+    }
+  ],
+  "paths": {
+    "/internal/identity/oauth/token": {
+      "post": {
+        "tags": [
+          "InternalWorkloadAuth"
+        ],
+        "operationId": "issueInternalServiceToken",
+        "summary": "Emite un JWT de servicio para un workload autenticado",
+        "description": "Autentica el workload con HTTP Basic y procesa exclusivamente grant_type=client_credentials. La audiencia la deriva identity-tenancy de una allowlist del cliente; el request no puede seleccionar una audiencia. Para notifications, la unica audiencia inicial es identity-tenancy.delivery-material. El access token se firma ES256, vence como maximo a los 300 segundos y no incluye refresh_token. Exige TLS fuera del desarrollo y pruebas locales aislados. Respuestas y errores usan Cache-Control no-store y Pragma no-cache. Errores siguen JSON OAuth 2.0; nunca revelan credenciales, existencia de clientes o detalles internos. En v7, la unica excepcion adicional es el perfil fijo gateway-bff.catalog-sale-offer-delegation. Identity asigna su audiencia y firma la version opaca de la credencial Basic que autentico; la reutilizacion se limita a createCatalogSaleOfferDelegation para getCatalogSaleOffer. Una replica sin generacion efectiva confirmada no emite para ese perfil.",
+        "security": [
+          {
+            "workloadBasic": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientCredentialsRequest"
+              },
+              "examples": {
+                "valid_client_credentials": {
+                  "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-request-client-credentials.json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JWT de servicio emitido; no se emite refresh token.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                },
+                "examples": {
+                  "synthetic_service_token": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-response-success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request OAuth mal formado o grant no soportado; no se revela detalle interno.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "invalid_request": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-invalid-request.json"
+                  },
+                  "unsupported_grant_type": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-unsupported-grant-type.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial HTTP Basic invalida; respuesta indistinguible para cliente inexistente o no autorizado.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Desafio HTTP Basic del endpoint de token.",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Basic realm=\"identity-token\""
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "invalid_client": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-invalid-client.json"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno generico del servidor OAuth, sin detalles ni secretos.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "server_error": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-server-error.json"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio temporalmente no disponible; no incluye detalle operativo.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "temporarily_unavailable": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-temporarily-unavailable.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-catalog-sale-offer-workload": {
+          "clientId": "gateway-bff.catalog-sale-offer-delegation",
+          "caller": "gateway-bff",
+          "audience": "identity-tenancy.catalog-sale-offer-delegation",
+          "policy": {
+            "$ref": "../../shared/v1/identity-catalog-sale-offer-delegation-policy-v1.json"
+          },
+          "claims": {
+            "$ref": "../../shared/v1/identity-catalog-sale-offer-delegation-v1.schema.json#/$defs/WorkloadClaims"
+          },
+          "operationId": "createCatalogSaleOfferDelegation",
+          "intent": "getCatalogSaleOffer"
+        }
+      }
+    },
+    "/internal/identity/jwks.json": {
+      "get": {
+        "tags": [
+          "InternalWorkloadAuth"
+        ],
+        "operationId": "getInternalIdentityJwks",
+        "summary": "Obtiene claves publicas para verificar JWT internos",
+        "description": "Devuelve un JWKS publico limitado a claves EC P-256 para ES256. Incluye la clave actual y solo durante la ventana aprobada de rotacion la clave publica anterior; la clave anterior deja de publicarse al vencer su limite de aceptacion, que no supera 300 segundos. Nunca contiene material privado. No requiere bearer token unicamente dentro de la red privada, para evitar una dependencia circular al verificar el token. No es una ruta publica ni del gateway. Cache-Control limita el cache a 30 segundos como maximo. El consumidor valida tambien issuer, audience, type, expiry y caller; una firma valida no concede permisos de dominio.",
+        "security": [],
+        "responses": {
+          "200": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/200"
+          },
+          "400": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/400"
+          },
+          "500": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/500"
+          },
+          "503": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workloadBasic": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/securitySchemes/workloadBasic"
+      }
+    },
+    "headers": {
+      "NoStore": {
+        "description": "Impide cache HTTP o persistencia. El uso de RAM se limita a las excepciones expresas de v6 y al unico perfil y operacion de Catálogo admitidos en v7.",
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      },
+      "NoCache": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/headers/NoCache"
+      }
+    },
+    "schemas": {
+      "ClientCredentialsRequest": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/ClientCredentialsRequest"
+      },
+      "TokenResponse": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/TokenResponse"
+      },
+      "OAuthError": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/OAuthError"
+      },
+      "JsonWebKeySet": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/JsonWebKeySet"
+      },
+      "VerificationJsonWebKey": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/VerificationJsonWebKey"
+      },
+      "Problem": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/Problem"
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false
+}

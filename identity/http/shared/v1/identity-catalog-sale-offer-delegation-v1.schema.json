@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v1/identity-catalog-sale-offer-delegation-v1.schema.json",
+  "title": "Identity catalog sale offer delegation",
+  "$defs": {
+    "DelegationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "canonicalization_version",
+        "request_hash"
+      ],
+      "properties": {
+        "operation_id": {
+          "const": "getCatalogSaleOffer"
+        },
+        "canonicalization_version": {
+          "const": "catalog-sale-offer-request-v1"
+        },
+        "request_hash": {
+          "$ref": "../../private/v1/identity-catalog-authority-v1.schema.json#/$defs/DelegationRequest/properties/request_hash"
+        }
+      }
+    },
+    "WorkloadClaims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "aud",
+        "caller",
+        "type",
+        "jti",
+        "iat",
+        "exp",
+        "workload_credential_version"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "aud": {
+          "const": "identity-tenancy.catalog-sale-offer-delegation"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "type": {
+          "const": "service"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$",
+          "description": "Opaque stable identifier for exactly the issuing credential version. It contains neither the secret nor a digest of it."
+        }
+      }
+    }
+  }
+}

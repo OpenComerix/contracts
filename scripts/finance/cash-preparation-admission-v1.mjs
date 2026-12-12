@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cashPreparationSourceCommit } from '../../tools/architecture/cash-preparation-source-history.mjs';
+import { cashPreparationSourceCommit, projectSaleOfferDelegationSource } from '../../tools/architecture/cash-preparation-source-history.mjs';
 import { sha256 } from '../../tools/architecture/consumer-gate.mjs';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { parseSource } from '../../tools/architecture/graph.mjs';
@@ -83,7 +83,7 @@ export function verifyCashPreparationAdmission({ directory = root, finalRevision
   assert(finalRevision === null || !readCurrent, 'JOINT_MIXED_READERS');
   const registry = expectedCashPreparationRegistry(reader(directory, sourceCommit));
   const registrySha256 = sha256(encode(registry));
-  let projectMetadata;
+  let validateFinalMetadata;
   if (finalRevision !== null) {
     const git = (...args) => execFileSync('git', ['-C', directory, '--no-replace-objects', ...args],
       { encoding: 'utf8', windowsHide: true }).trim();
@@ -102,12 +102,16 @@ export function verifyCashPreparationAdmission({ directory = root, finalRevision
         assert(readInitial(file).equals(expected), 'CASH_PREPARATION_INITIAL_INDEX:' + indexDomains.get(file));
     }
     const indexError = initial === finalRevision ? 'CASH_PREPARATION_INITIAL_INDEX:' : 'CASH_PREPARATION_FINAL_INDEX:';
-    projectMetadata = (file, bytes) => {
+    validateFinalMetadata = (file, bytes) => {
       if (expectedIndexes.has(file))
         assert(bytes.equals(expectedIndexes.get(file)), indexError + indexDomains.get(file));
       return bytes;
     };
   }
+  const projectMetadata = (file, bytes) => {
+    const historical = projectSaleOfferDelegationSource(file, bytes, { local: finalRevision === null });
+    return validateFinalMetadata ? validateFinalMetadata(file, historical) : historical;
+  };
   return verifyJointDelivery({ root: directory, sourceCommit, finalRevision, readCurrent,
     admittedIds: ids, semanticPaths, registrySha256, projectMetadata });
 }
