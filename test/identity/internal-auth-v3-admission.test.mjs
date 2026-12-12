@@ -18,12 +18,13 @@ const bundle = '.ci-artifacts/identity-internal-auth-v3.bundle.json';
 const cases = '.ci-artifacts/identity-internal-auth-v3.tests.json';
 const producer = 'validate_identity_catalog_contracts';
 const consumer = 'validate_identity_catalog_schema';
+const admissionCommand = 'node scripts/identity/internal-auth-v3-admission.mjs --revision "$GITHUB_SHA"';
 const expected = [
   [producer, 'node --test --test-concurrency=2 test/identity/*.test.mjs'],
   [producer, 'node scripts/validate-redocly-no-warnings.mjs ' + api],
   [producer, `npx --yes @redocly/cli@2.53.3 bundle ${api} --dereferenced --ext json --output ${bundle}`],
   [producer, `node scripts/identity/prepare-internal-auth-v3.mjs ${bundle} ${cases}`],
-  [producer, 'node scripts/identity/internal-auth-v3-admission.mjs --revision "$GITHUB_SHA"'],
+  [producer, admissionCommand],
   [consumer, 'jsonschema metaschema ' + schema],
   [consumer, `jsonschema test ${cases} --resolve ${schema}`],
 ];
@@ -68,8 +69,13 @@ test('complete Identity CI verifies the exact revision and runs its contract inp
 test('the admission gate requires the CI revision argument', () => {
   const changed = structuredClone(workflow);
   const step = validation(changed.jobs[producer]);
-  step.run = step.run.replace('--revision "$GITHUB_SHA"', '--revision HEAD');
-  assert.throws(() => verifyCoverage(changed), /internal-auth-v3-admission/);
+  const invalidCommand = admissionCommand.replace('"$GITHUB_SHA"', 'HEAD');
+  const lines = step.run.split('\n');
+  const index = lines.indexOf(admissionCommand);
+  assert.notEqual(index, -1, admissionCommand);
+  lines[index] = invalidCommand;
+  step.run = lines.join('\n');
+  assert.throws(() => verifyCoverage(changed), error => error.message.includes(admissionCommand));
 });
 
 const root = fileURLToPath(new URL('../../', import.meta.url));

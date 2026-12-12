@@ -58,7 +58,10 @@ const belongsToId03 = row => id03Ids.has(row.id) || id03SourcePaths.has(row.path
 const registryPath = 'registry/contracts.json';
 const indexPath = 'identity/index.json';
 const id02AdmissionTest = 'test/identity/internal-auth-v3-admission.test.mjs';
-const id02AdmissionTestPinned = 'dc4c3f73793e2583bd642cb7408e686995c4cbad11ef067dcde2320499e6e4e7';
+const id02AdmissionTestPins = new Set([
+  'dc4c3f73793e2583bd642cb7408e686995c4cbad11ef067dcde2320499e6e4e7', // ID-03 source
+  '6e106edc22530108cdbb31c52663ab0d9a945e7a9bbde287b45ea9bf74c8a517', // F1-OPT-05 targets the v3 command by name
+]);
 const additions = new Map([
   ['identity/http/private/v3/identity-internal-auth-v3.yaml', '3c9332409d6c5f88f4eb608415b4aff88598b473a7cc39cfc5d0d936c148c85b'],
   ['identity/http/shared/v3/identity-workload-token-reuse-policy-v3.json', '1a62ffb77790e26a93ee3982ffec9ded3e946ef78c5750983abbe4b1e2109429'],
@@ -126,7 +129,7 @@ export function includeInternalAuthV3Paths(allowed, registry, read) {
   const checks = sourceCandidate ? additions : [...additions, ...admissionAdditions];
   for (const [file, hash] of checks) {
     const actual = digest(read(file));
-    assert(actual === hash || (file === id02AdmissionTest && actual === id02AdmissionTestPinned),
+    assert(actual === hash || (file === id02AdmissionTest && id02AdmissionTestPins.has(actual)),
       'ID02_SOURCE_SCOPE:' + file);
   }
   for (const [file] of checks) allowed.add(file);
