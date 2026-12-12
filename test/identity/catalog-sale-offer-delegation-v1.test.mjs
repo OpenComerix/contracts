@@ -9,6 +9,8 @@ import { checkOfferAuthority } from '../../scripts/identity/catalog-authority-v2
 import { includeCashPreparationPaths, projectSaleOfferDelegationSource, saleOfferDelegationBase } from '../../tools/architecture/cash-preparation-source-history.mjs';
 import { operationPointers } from '../../tools/architecture/graph.mjs';
 import { domainIndex } from '../../tools/architecture/registry.mjs';
+import { createGitReader } from '../../tools/architecture/git-source.mjs';
+import { sourceCommit } from '../../scripts/identity/catalog-sale-offer-delegation-admission-v1.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = file => readFileSync(new URL(file, root));
@@ -20,6 +22,7 @@ const policyPath = 'identity/http/shared/v1/identity-catalog-sale-offer-delegati
 const fixturesPath = 'identity/fixtures/catalog-sale-offer-delegation/v1/cases.json';
 const registryPath = 'registry/contracts.json';
 const indexPath = 'identity/index.json';
+const readSource = createGitReader()(fileURLToPath(root), sourceCommit);
 const api = parse(read(apiPath).toString('utf8'));
 const policy = JSON.parse(read(policyPath));
 const types = JSON.parse(read(schemaPath)).$defs;
@@ -235,7 +238,7 @@ test('both permissions remain mandatory at issuance and every downstream decisio
 });
 
 test('source registers exactly its five planned artifacts and preserves the predecessor', () => {
-  const registry = JSON.parse(read(registryPath));
+  const registry = JSON.parse(readSource(registryPath));
   const predecessor = JSON.parse(historic(registryPath));
   const difference = registry.planned.slice(predecessor.planned.length);
   assert.deepEqual(difference.map(row => [row.path, row.operations]), [
@@ -245,12 +248,12 @@ test('source registers exactly its five planned artifacts and preserves the pred
   assert(difference.every(row => row.domain === 'identity' && row.owner === 'identity-tenancy' &&
     row.status === 'planned' && row.materializeIn === 'F1-OPT-05'));
   assert.deepEqual({ ...registry, planned: registry.planned.slice(0, predecessor.planned.length) }, predecessor);
-  assert.deepEqual(JSON.parse(read(indexPath)), domainIndex(registry, 'identity'));
+  assert.deepEqual(JSON.parse(readSource(indexPath)), domainIndex(registry, 'identity'));
 });
 
 test('new historical projection accepts exact source bytes and only local Windows CRLF', () => {
   for (const file of [registryPath, indexPath, 'identity/README.md']) {
-    const lf = Buffer.from(read(file).toString('latin1').replaceAll('\r\n','\n'), 'latin1');
+    const lf = readSource(file);
     const crlf = Buffer.from(lf.toString('latin1').replaceAll('\n','\r\n'), 'latin1');
     assert(projectSaleOfferDelegationSource(file, lf).equals(historic(file)));
     assert.strictEqual(projectSaleOfferDelegationSource(file, crlf), crlf);

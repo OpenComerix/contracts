@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 import { fixtures, read, surfaces } from '../../scripts/sales/checkout-context-v1.mjs';
 import { checkoutContextHistoricalFile, includeCheckoutContextPaths } from '../../scripts/sales/checkout-context-history-v1.mjs';
 import { beforeIdentityMinimumSource } from '../../scripts/sales/identity-minimum-history-v1.mjs';
+import { projectSaleOfferDelegationSource } from '../../tools/architecture/cash-preparation-source-history.mjs';
 
 const priorSales = 'sales/http/shared/v3/sales-types-v3.schema.json';
 const nextSales = 'sales/http/shared/v4/sales-finalize-types-v4.schema.json';
@@ -139,10 +140,16 @@ test('historical consumers see their exact prior metadata only for the declared 
   assert.equal(actual.planned.length + actual.contracts.length - prior.planned.length - prior.contracts.length, 7);
   assert.deepEqual(actual.planned.slice(0, prior.planned.length), prior.planned);
   assert(!checkoutContextHistoricalFile(workflow, bytes(workflow)).includes(prepare));
-  const drift = Buffer.concat([bytes(workflow), Buffer.from(' ')]);
-  assert.strictEqual(checkoutContextHistoricalFile(workflow, drift), drift);
-  assert.throws(() => includeCheckoutContextPaths(new Set(), live, file => file === workflow ? drift : bytes(file)),
-    error => error.message.split('\n', 1)[0] === 'CASH_PREPARATION_SCOPE_DRIFT:' + workflow);
+  const previous = file => projectSaleOfferDelegationSource(file, bytes(file), { local: true });
+  for (const [reader, expected] of [
+    [previous, 'CASH_PREPARATION_SCOPE_DRIFT:'],
+    [bytes, 'SALE_OFFER_DELEGATION_SOURCE_DRIFT:'],
+  ]) {
+    const drift = Buffer.concat([reader(workflow), Buffer.from(' ')]);
+    assert.strictEqual(checkoutContextHistoricalFile(workflow, drift), drift);
+    assert.throws(() => includeCheckoutContextPaths(new Set(), reader(registry), file =>
+      file === workflow ? drift : reader(file)), error => error.message.split('\n', 1)[0] === expected + workflow);
+  }
   actual.contracts[0].purpose += ' unreviewed change';
   const changed = Buffer.from(JSON.stringify(actual, null, 2) + '\n');
   assert.strictEqual(checkoutContextHistoricalFile(registry, changed), changed);

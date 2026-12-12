@@ -12,6 +12,11 @@ const saleOfferDelegationSourceHashes = new Map([
   ['identity/index.json', '0f0c42b0fe271053290f83eef33c4cbb4507440534af7e4ca18bd9c6c0d1a8e0'],
   ['identity/README.md', 'b144ab3c862ae675d941ffb2c63c51747703b9da25f8dd9ace586690d1528407'],
 ]);
+const saleOfferDelegationAdmissionHashes = new Map([
+  ['registry/contracts.json', '67dca7c1cf377205f33f77118e3dfbc909387939a7a6b2e6e9ce6da33933caf4'],
+  ['identity/index.json', 'b324b69411cbee3c18c48cf62203f780da66e58f1916195e747a80f0b8b7848f'],
+  ['.github/workflows/ci.yml', '90df5a295aaedb337e8fd0f6acc0099666595f9df7c3cd9c3b70c8012acd3b02'],
+]);
 const saleOfferDelegationSourcePaths = [
   'identity/http/private/v1/identity-catalog-sale-offer-delegation-v1.yaml',
   'identity/http/private/v7/identity-internal-auth-v7.yaml',
@@ -57,10 +62,13 @@ function historicalBytes(commit, file) {
 }
 
 export function projectSaleOfferDelegationSource(file, bytes, { local = false } = {}) {
-  const expected = saleOfferDelegationSourceHashes.get(file);
-  if (!expected) return bytes;
+  const sourceHash = saleOfferDelegationSourceHashes.get(file);
+  const admissionHash = saleOfferDelegationAdmissionHashes.get(file);
+  if (!sourceHash && !admissionHash) return bytes;
   const input = local ? normalizeCashPreparationCheckout(file, bytes) : bytes;
-  return digest(input) === expected ? historicalBytes(saleOfferDelegationBase, file) : bytes;
+  const actual = digest(input);
+  return actual === sourceHash || actual === admissionHash
+    ? historicalBytes(saleOfferDelegationBase, file) : bytes;
 }
 
 export function normalizeCashPreparationCheckout(file, bytes) {
@@ -91,8 +99,8 @@ export function projectCashPreparationDocument(file, value) {
   }
 }
 
-// Historical path inventories account for this source only when its exact
-// registry is present. Current source tests still read all candidate files.
+// Historical inventories accept only the complete pinned source or admission
+// metadata. The current verifier reads and validates the actual candidate.
 export function includeCashPreparationPaths(allowed, registry, read, options) {
   const beforeDelegation = projectSaleOfferDelegationSource(registryPath, registry, options);
   if (beforeDelegation !== registry) {
@@ -102,9 +110,17 @@ export function includeCashPreparationPaths(allowed, registry, read, options) {
       if (!live.has(file)) live.set(file, readCurrent(file));
       return live.get(file);
     };
-    for (const file of saleOfferDelegationSourceHashes.keys()) {
+    const normalized = file => {
       const bytes = readLive(file);
-      assert(projectSaleOfferDelegationSource(file, bytes, options) !== bytes, 'SALE_OFFER_DELEGATION_SOURCE_DRIFT:' + file);
+      return options?.local ? normalizeCashPreparationCheckout(file, bytes) : bytes;
+    };
+    const isAdmission = digest(normalized(registryPath)) === saleOfferDelegationAdmissionHashes.get(registryPath);
+    const metadata = isAdmission
+      ? new Map([...saleOfferDelegationSourceHashes, ...saleOfferDelegationAdmissionHashes])
+      : saleOfferDelegationSourceHashes;
+    for (const [file, expected] of metadata) {
+      assert.equal(digest(normalized(file)), expected, 'SALE_OFFER_DELEGATION_SOURCE_DRIFT:' + file);
+      allowed.add(file);
     }
     for (const file of saleOfferDelegationSourcePaths)
       assert(readLive(file).length > 0, 'SALE_OFFER_DELEGATION_SOURCE_MISSING:' + file);
