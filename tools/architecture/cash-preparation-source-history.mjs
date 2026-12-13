@@ -1,3 +1,4 @@
+import { beforeCashResults, cashResultsScope } from './cash-and-results-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -62,6 +63,7 @@ function historicalBytes(commit, file) {
 }
 
 export function projectSaleOfferDelegationSource(file, bytes, { local = false } = {}) {
+  bytes = beforeCashResults(file, bytes, { local });
   const sourceHash = saleOfferDelegationSourceHashes.get(file);
   const admissionHash = saleOfferDelegationAdmissionHashes.get(file);
   if (!sourceHash && !admissionHash) return bytes;
@@ -72,7 +74,7 @@ export function projectSaleOfferDelegationSource(file, bytes, { local = false } 
 }
 
 export function normalizeCashPreparationCheckout(file, bytes) {
-  if (process.platform !== 'win32' || !known(file) || !bytes.includes('\r\n')) return bytes;
+  if (process.platform !== 'win32' || (!known(file) && !['inventory/index.json', 'inventory/README.md'].includes(file)) || !bytes.includes('\r\n')) return bytes;
   return Buffer.from(bytes.toString('latin1').replaceAll('\r\n', '\n'), 'latin1');
 }
 
@@ -102,6 +104,7 @@ export function projectCashPreparationDocument(file, value) {
 // Historical inventories accept only the complete pinned source or admission
 // metadata. The current verifier reads and validates the actual candidate.
 export function includeCashPreparationPaths(allowed, registry, read, options) {
+  ({ registry, read } = cashResultsScope(allowed, registry, read, options));
   const beforeDelegation = projectSaleOfferDelegationSource(registryPath, registry, options);
   if (beforeDelegation !== registry) {
     const readCurrent = read;

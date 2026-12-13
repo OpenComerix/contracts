@@ -130,3 +130,9 @@ Ocho raíces desde `748cb69b9301243a32c169b01e2c340b7102f020`: tres puertos/sche
 ## ID-04 — Preparación de venta (fuente candidata)
 
 [Lectura de depósito y ubicación v2](http/private/v2/inventory-sale-context-v2.yaml) para la ventana de preparación de venta. La lectura de referencias conserva su alcance y el callback limita su vigencia. [Alcance y validación](../sales/README.md#id-04--preparación-de-venta-fuente-candidata).
+
+## F1-OPT-14B — Resultados de venta firmados
+
+[inventory.signed-sale-result.v1](commands/v1/inventory.signed-sale-result.v1.schema.json) · [inventory.signed-sale-result.fixtures.v1](fixtures/signed-sale-result/v1/cases.json)
+
+Fuente candidata. La admisión y la CI completa preceden al consumo. Sin activación productiva. Pruebas de forma, semántica y compatibilidad en [venta](../test/identity/cash-and-results-v1.test.mjs).

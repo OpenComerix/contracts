@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/finance/commands/v1/finance.signed-sale-result.v1.schema.json",
+  "title": "finance signed sale result for Sales",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proof",
+    "signature"
+  ],
+  "properties": {
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "alg",
+        "kid",
+        "generation",
+        "issuer",
+        "audience",
+        "issued_ms",
+        "expires_ms",
+        "binding",
+        "original"
+      ],
+      "properties": {
+        "profile": {
+          "const": "sale-result-proof-v1"
+        },
+        "alg": {
+          "const": "Ed25519"
+        },
+        "kid": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "issuer": {
+          "const": "finance"
+        },
+        "audience": {
+          "const": "sales-pos"
+        },
+        "issued_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expires_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "operation_id",
+            "process_id",
+            "process_version",
+            "sale_id",
+            "step_id",
+            "step",
+            "command_id",
+            "target",
+            "command_digest"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "process_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "process_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "sale_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "step_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "step": {
+              "const": "finance.record-sale-cash.v1"
+            },
+            "command_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "target": {
+              "const": "finance"
+            },
+            "command_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "original": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 131072,
+          "description": "Exact original UTF-8 JSON result. Reject duplicate names. Validate the entire owner v1 producer and consumer result and its semantic binding."
+        }
+      }
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 86,
+      "maxLength": 86,
+      "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+    }
+  },
+  "x-data-classification": {
+    "sensitivity": "RESTRICTED",
+    "categories": [
+      "FINANCIAL",
+      "PAYMENT"
+    ]
+  },
+  "x-log-policy": "bounded diagnostic codes only, no payloads or identifiers",
+  "x-retention-profile": "existing result outbox and inbox policy, no extension of business data lifecycle",
+  "x-verification": {
+    "owner_result": "finance/commands/v1/finance.record-sale-cash.result.v1.schema.json",
+    "owner_consumer": "finance/commands/v1/finance.record-sale-cash.result.v1.consumer.schema.json",
+    "signature": "Ed25519 over RFC 8785 JCS(proof) UTF-8. Unpadded canonical base64url of 64 bytes. Require exact JCS envelope bytes. Strict UTF-8, no BOM or duplicate members.",
+    "key": "pinned by local authenticated channel, issuer, audience, step, generation and kid. Dedicated owner signing keys, never selected by an external URL or shared across owners.",
+    "maximum_wire_bytes": 131072,
+    "maximum_lifetime_ms": 2000,
+    "freshness": "issued_ms <= now < expires_ms <= issued_ms + 2000, positive duration. Also bound by monotonic remaining time anchored at first validation. Reject clock rollback and recheck immediately before local commit.",
+    "generation_cutover": {
+      "authority": "authenticated deployment coordinator with durable non-reusable generation and complete membership",
+      "initial": "closed through startup, reboot, loss of trusted state or uncertain generation until fresh instance-bound admission",
+      "cutover": "close every old issuer and receiver on all direct and routed paths, drain or abort grants and transactions through publication or commit, then confirm the new generation",
+      "missing_ack": "do not declare retirement until each previous replica acknowledges or is verifiably isolated including in-flight writes and publication",
+      "admission": "bind signed full configuration, generation, process challenge and service to the admitted instance, reject replay and rollback",
+      "retired": "reject disabled versions even before expiry, invalidate reservations and late acquisitions, never resurrect old identifiers",
+      "overlap": "current from activation inclusive, previous only while enabled and strictly before configured expiry",
+      "scope": "local check before use and after waits, hold the generation permit until publication or transaction completion, no network under SQL locks"
+    },
+    "command": "Use only the persisted local Sales command. Match organization, operation, process and version, sale, step, command and target. Require command_digest = SHA-256 lowercase hex of UTF-8 JCS({command, purpose}) with this owner's command_digest_purpose. Never store or transmit the ephemeral authority fingerprint in the proof. Never derive tenant authority from the notice.",
+    "apply": "only matching enabled step with full current owner result checks including outcome, effect, amounts and stock. Preserve stock before cash, compensation rules, process version, inbox deduplication and transition in one local transaction. Conflicts isolated. No human access or number permission granted.",
+    "persistence": "sign locally and atomically persist original result, effect or terminal rejection, audit and exact wire outbox bytes. Dispatch only after commit. Replay identical bytes without resigning, including after restart, expiry or rotation.",
+    "rollout": "default off. Deploy compatible readers first. Use original route for existing notices, oversized envelopes or unavailable signing before commit. Never truncate or publish two notifications. Roll back producers first, drain signed outboxes before removing readers.",
+    "recovery": "quarantine invalid, stale or untrusted envelopes without applying their content. Keep independent authenticated owner GET using only local coordinates and current JWT for reconciliation. Never resubmit the business command or sale. Keep existing deadlines and retry limits.",
+    "command_digest_purpose": "finance.sale-result-command.v1"
+  },
+  "x-result-channel": {
+    "extends": "finance/events/v1/finance-flow-v1.asyncapi.yaml",
+    "channel": "results",
+    "address": "sales-pos.results",
+    "sender": "finance",
+    "receiver": "sales-pos",
+    "message": "finance.signed-sale-result.v1",
+    "replaces": "finance.record-sale-cash.result.v1",
+    "content_type": "application/json",
+    "precedence": "Add this alternative to the named channel only for the matching terminal result, preserving all legacy messages and broker access controls. Send either the signed envelope or the original notice per outbox entry, never both. No change to compensation or facts.",
+    "dispatch": "Choose owner by trusted incoming queue. Strictly parse one JSON object. Presence of either top-level proof or signature requires this entire signed envelope with exact profile and owner. Never reinterpret failed proof as legacy. Without either require the original consumer and authenticated reconciliation. No notice may select its own owner or key source."
+  }
+}

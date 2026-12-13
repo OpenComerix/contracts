@@ -388,8 +388,12 @@ const toolingPaths = Object.freeze([
   'scripts/identity/validate-catalog-sale-offer-delegation-v1.sh',
   'test/identity/catalog-sale-offer-delegation-admission-v1.test.mjs',
   'test/identity/catalog-sale-offer-delegation-v1.test.mjs',
+  'scripts/identity/prepare-cash-and-results-v1.mjs',
+  'scripts/identity/validate-cash-and-results-v1.sh',
+  'test/identity/cash-and-results-v1.test.mjs',
+  'tools/architecture/cash-and-results-history.mjs',
 ]);
-const toolingReferenceSha256 = '3781d13514704c9e86c9a82bb2ac597cdb1dc0de7694e54426cf1e17aaea8605';
+const toolingReferenceSha256 = '1d7c7f2bb6dc81f61bdee7943b558bfa25883a3b1c5bed338c26ab368f6dc38c';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';

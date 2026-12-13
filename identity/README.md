@@ -272,3 +272,9 @@ La fuente A define delegación y decisión frescas para la solicitud exacta de l
 ## F1-OPT-05 — Delegación exclusiva de oferta de venta
 
 Fuente A candidata. Identity coteja en cada delegación la versión de la credencial técnica con la configuración efectiva del emisor. Las dos decisiones de Catálogo conservan catalog.read y pricing.read vigentes. [OAuth v7](http/private/v7/identity-internal-auth-v7.yaml) · [API privada](http/private/v1/identity-catalog-sale-offer-delegation-v1.yaml) · [Política](http/shared/v1/identity-catalog-sale-offer-delegation-policy-v1.json) · [Vectores](fixtures/catalog-sale-offer-delegation/v1/cases.json).
+
+## F1-OPT-14B — Credenciales técnicas de caja
+
+[identity.internal-auth.v8](http/private/v8/identity-internal-auth-v8.yaml) · [identity.cash-workloads.policy.v1](http/shared/v1/identity-cash-workloads-policy-v1.json) · [identity.cash-workloads.claims.v1](http/shared/v1/identity-cash-workloads-v1.schema.json) · [identity.cash-workloads.fixtures.v1](fixtures/cash-workloads/v1/cases.json)
+
+Fuente candidata. La admisión y la CI completa preceden al consumo. Sin activación productiva. Pruebas de forma, semántica y compatibilidad en [venta](../test/identity/cash-and-results-v1.test.mjs).

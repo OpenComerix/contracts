@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { beforeCashResults } from '../../tools/architecture/cash-and-results-history.mjs';
 import test from 'node:test';
 
 import { contracts, evaluateScenario, verifyDocuments, verifyMetadata, verifyScenarios } from '../../scripts/sales/preparation-window-v1.mjs';
@@ -72,10 +73,13 @@ test('ID-04 optional timing bounds distinguish absence from an invalid value', (
   }
 });
 
+const prior = file => beforeCashResults(file, read(file), { local: true });
+
 test('ID-04 historical view projects only exact supplied metadata', () => {
   const file = 'inventory/index.json';
-  const value = JSON.parse(read(file));
+  const value = JSON.parse(prior(file));
   const previous = projectPreparationWindowDocument(file, value);
+  assert.deepEqual(projectPreparationWindowDocument(file, JSON.parse(read(file))), previous);
   const successor = 'inventory.sale-context.http.v2';
   assert.notEqual(value.planned.includes(successor), value.contracts.includes(successor));
   assert.deepEqual(previous.planned, value.planned.filter(id => id !== successor));
@@ -88,13 +92,17 @@ test('ID-04 historical view projects only exact supplied metadata', () => {
 
 test('ID-04 rejects a UTF-8 BOM while keeping line ending normalization', () => {
   const file = 'inventory/index.json';
-  const bytes = read(file);
+  const bytes = prior(file);
   const crlf = Buffer.from(bytes.toString('utf8').replace(/\r?\n/g, '\r\n'));
   assert.deepEqual(projectPreparationWindowFile(file, crlf), projectPreparationWindowFile(file, bytes));
   const withBom = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), bytes]);
   assert.equal(projectPreparationWindowFile(file, withBom), withBom);
+  assert.throws(() => includePreparationWindowPaths(new Set(), prior('registry/contracts.json'), name =>
+    name === file ? withBom : prior(name)), /ID04_SOURCE_SCOPE:inventory\/index\.json/);
+  const liveBom = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), read(file)]);
+  assert.equal(projectPreparationWindowFile(file, liveBom), liveBom);
   assert.throws(() => includePreparationWindowPaths(new Set(), read('registry/contracts.json'), name =>
-    name === file ? withBom : read(name)), /ID04_SOURCE_SCOPE:inventory\/index\.json/);
+    name === file ? liveBom : read(name)), /SALE_OFFER_DELEGATION_SOURCE_DRIFT:inventory\/index\.json/);
 });
 
 test('ID-04 scope reads each changed input once and rejects drift on the next invocation', () => {

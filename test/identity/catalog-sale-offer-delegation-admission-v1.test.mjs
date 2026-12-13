@@ -1,3 +1,4 @@
+import { beforeCashResults } from '../../tools/architecture/cash-and-results-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -154,7 +155,7 @@ test('Git validates the first parent and exact registry, index and source at the
     const tree = git(['write-tree']);
     return git(['commit-tree', tree, ...parents.flatMap(parent => ['-p', parent]), '-m', 'Synthetic B']);
   };
-  const entries = [registryPath, indexPath].map(path => [path, normalizeCashPreparationCheckout(path, current(path))]);
+  const entries = [registryPath, indexPath].map(path => [path, normalizeCashPreparationCheckout(path, beforeCashResults(path, current(path), { local: true }))]);
   const b = commit(sourceCommit, entries);
   const verify = finalRevision => verifyDelegationAdmission({ directory, finalRevision });
   assert.equal(verify(b).checkedCommit, b);

@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v1/identity-cash-workloads-v1.schema.json",
+  "title": "Cash service credential payload, additional semantic checks required by the policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "iss",
+    "aud",
+    "caller",
+    "type",
+    "jti",
+    "iat",
+    "exp",
+    "workload_credential_version",
+    "cash_operation"
+  ],
+  "properties": {
+    "iss": {
+      "type": "string",
+      "format": "uri"
+    },
+    "aud": {
+      "type": "string"
+    },
+    "caller": {
+      "type": "string"
+    },
+    "type": {
+      "const": "service"
+    },
+    "jti": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "iat": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "exp": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "workload_credential_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{16,64}$",
+      "description": "Opaque stable identifier for exactly the issuing credential version. It contains neither the secret nor a digest of it."
+    },
+    "cash_operation": {
+      "type": "string"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "aud": {
+          "const": "finance.cash-workload"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "cash_operation": {
+          "const": "listCashRegisters"
+        }
+      }
+    },
+    {
+      "properties": {
+        "aud": {
+          "const": "identity-tenancy.cash-workload"
+        },
+        "caller": {
+          "const": "finance"
+        },
+        "cash_operation": {
+          "const": "listCashRegisters"
+        }
+      }
+    },
+    {
+      "properties": {
+        "aud": {
+          "const": "finance.cash-workload"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "cash_operation": {
+          "const": "getOpenCashShift"
+        }
+      }
+    },
+    {
+      "properties": {
+        "aud": {
+          "const": "identity-tenancy.cash-workload"
+        },
+        "caller": {
+          "const": "finance"
+        },
+        "cash_operation": {
+          "const": "getOpenCashShift"
+        }
+      }
+    },
+    {
+      "properties": {
+        "aud": {
+          "const": "finance.cash-workload"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "cash_operation": {
+          "const": "openCashShift"
+        }
+      }
+    },
+    {
+      "properties": {
+        "aud": {
+          "const": "identity-tenancy.cash-workload"
+        },
+        "caller": {
+          "const": "finance"
+        },
+        "cash_operation": {
+          "const": "openCashShift"
+        }
+      }
+    },
+    {
+      "properties": {
+        "aud": {
+          "const": "finance.cash-workload"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "cash_operation": {
+          "const": "getCashPreparation"
+        }
+      }
+    },
+    {
+      "properties": {
+        "aud": {
+          "const": "identity-tenancy.cash-workload"
+        },
+        "caller": {
+          "const": "finance"
+        },
+        "cash_operation": {
+          "const": "getCashPreparation"
+        }
+      }
+    }
+  ]
+}

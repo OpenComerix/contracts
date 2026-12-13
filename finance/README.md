@@ -144,3 +144,9 @@ Una raíz pública Finance, cuatro GET, desde `96d6e4909b08e7406c5bd0289e9cce1b0
 La fuente A define una lectura del turno del responsable y su efectivo esperado. Finanzas devuelve ambos desde el mismo corte y aplica una decisión fresca de Identity antes de revelar detalle o saldo. [API pública](http/public/v1/finance-cash-preparation-v1.yaml) · [API privada](http/private/v1/finance-cash-preparation-v1.yaml) · [Política](http/shared/v1/finance-cash-preparation-policy-v1.json) · [Fixtures](fixtures/cash-preparation/v1/validation.json).
 
 Los jobs vigentes de Finanzas ejecutan las pruebas de fuente, Redocly y Sourcemeta. Para consumir esta capacidad se requiere la admisión B y su CI completa. La prueba del ahorro de Identity y de la observabilidad corresponde a la integración con servicios reales.
+
+## F1-OPT-14B — Resultados de venta firmados
+
+[finance.signed-sale-result.v1](commands/v1/finance.signed-sale-result.v1.schema.json) · [finance.signed-sale-result.fixtures.v1](fixtures/signed-sale-result/v1/cases.json)
+
+Fuente candidata. La admisión y la CI completa preceden al consumo. Sin activación productiva. Pruebas de forma, semántica y compatibilidad en [venta](../test/identity/cash-and-results-v1.test.mjs).

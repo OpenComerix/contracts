@@ -1,3 +1,4 @@
+import { beforeCashResults } from '../../tools/architecture/cash-and-results-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -107,6 +108,7 @@ export function verifyDelegationAdmission({ directory = root, finalRevision = nu
   return verifyJointDelivery({ root: directory, sourceCommit, finalRevision, readCurrent, admittedIds: ids,
     semanticPaths, registrySha256: sha256(metadata.get(registryPath)),
     projectMetadata(path, bytes) {
+      bytes = beforeCashResults(path, bytes, { local: finalRevision === null });
       if (!metadata.has(path)) return bytes;
       const local = finalRevision === null && process.platform === 'win32';
       const actual = local ? Buffer.from(bytes.toString('latin1').replaceAll('\r\n', '\n'), 'latin1') : bytes;

@@ -1,0 +1,181 @@
+{
+  "policy_version": 1,
+  "status": "candidate",
+  "runtime_demonstrated": false,
+  "production_enabled": false,
+  "owner": "identity-tenancy",
+  "predecessor": "identity/http/private/v7/identity-internal-auth-v7.yaml",
+  "extends_reuse_policy": "identity/http/shared/v6/identity-workload-token-reuse-policy-v6.json",
+  "bindings": [
+    {
+      "client_id": "gateway-bff.cash-registers",
+      "caller": "gateway-bff",
+      "audience": "finance.cash-workload",
+      "operation": "listCashRegisters",
+      "method": "GET",
+      "path": "/api/v1/finance/cash-registers",
+      "port": "finance/http/private/v1/finance-internal-v1.yaml",
+      "port_operation": "listCashRegisters",
+      "previous_workload_audience": "finance.user-api",
+      "delegation_audience": "finance.user-api"
+    },
+    {
+      "client_id": "finance.cash-registers",
+      "caller": "finance",
+      "audience": "identity-tenancy.cash-workload",
+      "operation": "listCashRegisters",
+      "method": "POST",
+      "path": "/api/v1/internal/identity/finance-authorizations",
+      "port": "identity/http/private/v1/identity-finance-authority-v1.yaml",
+      "port_operation": "checkFinanceAuthorization",
+      "previous_workload_audience": "identity-tenancy.finance-authority",
+      "delegation_audience": "finance.user-api"
+    },
+    {
+      "client_id": "gateway-bff.cash-open-shift",
+      "caller": "gateway-bff",
+      "audience": "finance.cash-workload",
+      "operation": "getOpenCashShift",
+      "method": "GET",
+      "path": "/api/v1/finance/cash-registers/{cash_register_id}/open-shift",
+      "port": "finance/http/private/v1/finance-open-shift-v1.yaml",
+      "port_operation": "getOpenCashShift",
+      "previous_workload_audience": "finance.user-api",
+      "delegation_audience": "finance.user-api"
+    },
+    {
+      "client_id": "finance.cash-open-shift",
+      "caller": "finance",
+      "audience": "identity-tenancy.cash-workload",
+      "operation": "getOpenCashShift",
+      "method": "POST",
+      "path": "/api/v1/internal/identity/finance-operational-authorizations",
+      "port": "identity/http/private/v1/identity-finance-operational-authority-v1.yaml",
+      "port_operation": "checkFinanceOperationalAuthorization",
+      "previous_workload_audience": "identity-tenancy.finance-authority",
+      "delegation_audience": "finance.user-api"
+    },
+    {
+      "client_id": "gateway-bff.cash-open",
+      "caller": "gateway-bff",
+      "audience": "finance.cash-workload",
+      "operation": "openCashShift",
+      "method": "POST",
+      "path": "/api/v1/finance/cash-shifts",
+      "port": "finance/http/private/v1/finance-internal-v1.yaml",
+      "port_operation": "openCashShift",
+      "previous_workload_audience": "finance.user-api",
+      "delegation_audience": "finance.user-api"
+    },
+    {
+      "client_id": "finance.cash-open",
+      "caller": "finance",
+      "audience": "identity-tenancy.cash-workload",
+      "operation": "openCashShift",
+      "method": "POST",
+      "path": "/api/v1/internal/identity/finance-authorizations",
+      "port": "identity/http/private/v1/identity-finance-authority-v1.yaml",
+      "port_operation": "checkFinanceAuthorization",
+      "previous_workload_audience": "identity-tenancy.finance-authority",
+      "delegation_audience": "finance.user-api"
+    },
+    {
+      "client_id": "gateway-bff.cash-preparation",
+      "caller": "gateway-bff",
+      "audience": "finance.cash-workload",
+      "operation": "getCashPreparation",
+      "method": "GET",
+      "path": "/api/v1/finance/cash-registers/{cash_register_id}/preparation",
+      "port": "finance/http/private/v1/finance-cash-preparation-v1.yaml",
+      "port_operation": "getCashPreparation",
+      "previous_workload_audience": "finance.user-api",
+      "delegation_audience": "finance.user-api"
+    },
+    {
+      "client_id": "finance.cash-preparation",
+      "caller": "finance",
+      "audience": "identity-tenancy.cash-workload",
+      "operation": "getCashPreparation",
+      "method": "POST",
+      "path": "/api/v1/internal/identity/finance-cash-preparation-authorizations",
+      "port": "identity/http/private/v1/identity-cash-preparation-authority-v1.yaml",
+      "port_operation": "checkFinanceCashPreparationAuthorization",
+      "previous_workload_audience": "identity-tenancy.finance-authority",
+      "delegation_audience": "finance.user-api"
+    }
+  ],
+  "issuance": {
+    "grant": "client_credentials",
+    "transport": "private TLS, HTTP Basic, ES256",
+    "audience_and_operation": "derived only from authenticated fixed client_id, each with a distinct secret",
+    "version": "opaque immutable workload_credential_version of matched secret, verified again before publishing the token",
+    "token_maximum_seconds": 300,
+    "old_profiles": "unchanged; no new reuse or interchangeable audiences"
+  },
+  "receiving": {
+    "checks": [
+      "strict JWT header typ JWT, alg ES256 and trusted kid",
+      "signature",
+      "configured issuer",
+      "exact audience and caller",
+      "service type",
+      "jti",
+      "iat <= now < exp <= iat + 300",
+      "enabled credential version in confirmed generation",
+      "method and concrete path matched to bound cash_operation and canonical request"
+    ],
+    "authorization": "preserve fresh delegation and all current human, device, permission, organization, branch, POS, register and shift checks including replays and validity after waits",
+    "permissions": {
+      "listCashRegisters": "finance.cash.read",
+      "getOpenCashShift": "finance.cash.read",
+      "openCashShift": "finance.cash.open",
+      "getCashPreparation": "finance.cash.read"
+    },
+    "routes": "no other operations, no history or configuration access, no fallback to old credentials on denial, existing human authority contracts unchanged"
+  },
+  "reuse": {
+    "location": "private process RAM only",
+    "key": [
+      "service instance",
+      "client_id",
+      "audience",
+      "cash_operation",
+      "configuration generation"
+    ],
+    "entries": 1,
+    "shared_acquisitions": 1,
+    "acquire": "on demand, fixed bounded deadline including verification, independent deadlines and cancellation for waiters, discard late completions",
+    "verify_each_use_and_receiver": true,
+    "minimum_remaining_ms_exclusive": 2000,
+    "expiry": "earlier of verified exp and monotonic expires_in from before request; require remaining call budget; short new token only once within that budget",
+    "invalidate": [
+      "expiry",
+      "clock rollback",
+      "shutdown",
+      "configuration change",
+      "failed credential validation",
+      "401 platform_workload_invalid for matching token"
+    ],
+    "automatic_retry": false,
+    "domain_or_session_denial": "propagate unchanged, no eviction or reissue",
+    "cache_decisions": false
+  },
+  "generation_cutover": {
+    "authority": "authenticated deployment coordinator with durable non-reusable generation and complete membership",
+    "initial": "closed through startup, reboot, loss of trusted state or uncertain generation until fresh instance-bound admission",
+    "cutover": "close every old issuer and receiver on all direct and routed paths, drain or abort grants and transactions through publication or commit, then confirm the new generation",
+    "missing_ack": "do not declare retirement until each previous replica acknowledges or is verifiably isolated including in-flight writes and publication",
+    "admission": "bind signed full configuration, generation, process challenge and service to the admitted instance, reject replay and rollback",
+    "retired": "reject disabled versions even before expiry, invalidate reservations and late acquisitions, never resurrect old identifiers",
+    "overlap": "current from activation inclusive, previous only while enabled and strictly before configured expiry",
+    "scope": "local check before use and after waits, hold the generation permit until publication or transaction completion, no network under SQL locks"
+  },
+  "diagnostics": "bounded categories only, no tokens, credentials, payloads or identifiers",
+  "receiver_profile": {
+    "name": "cash-workload-v1",
+    "activation": "Authenticated deployment configuration only. Enable receivers before clients. No client-selected downgrade or per-request negotiation. Keep disabled by default. Disable clients and drain before disabling receivers.",
+    "precedence": "For enabled operations this profile replaces only the workload JWT x-audience in the named private port. Require the matching dedicated credential, caller, operation and full checks. Deny the legacy workload on the same enabled operation. On every other operation require the original profile and reject cash credentials.",
+    "unchanged": "Preserve workload AND delegation where required, all v1 request binding, session, client signal, response, error and authorization checks. The human delegation always retains audience finance.user-api and caller gateway-bff, never the workload audience.",
+    "dispatch": "Derive the operation on Finance from the concrete method and validated private request. On Identity match the authority operation AND the exact validated original request and delegation. A shared authorization endpoint never implies interchangeable operations."
+  }
+}
