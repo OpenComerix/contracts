@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { sourceCommit } from '../../scripts/identity/cash-and-results-admission-v1.mjs';
 import test from 'node:test';
 import { createHash, createPublicKey, verify } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { domainIndex } from '../../tools/architecture/registry.mjs';
 const root = new URL('../../', import.meta.url);
 const read = path => readFileSync(new URL(path, root));
 const previous = createGitReader()(fileURLToPath(root), cashResultsBase);
-const source = read;
+const source = createGitReader()(fileURLToPath(root), sourceCommit);
 const json = path => JSON.parse(source(path));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const registry = 'registry/contracts.json';

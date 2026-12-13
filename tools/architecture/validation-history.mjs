@@ -392,8 +392,10 @@ const toolingPaths = Object.freeze([
   'scripts/identity/validate-cash-and-results-v1.sh',
   'test/identity/cash-and-results-v1.test.mjs',
   'tools/architecture/cash-and-results-history.mjs',
+  'scripts/identity/cash-and-results-admission-v1.mjs',
+  'test/identity/cash-and-results-admission-v1.test.mjs',
 ]);
-const toolingReferenceSha256 = '1d7c7f2bb6dc81f61bdee7943b558bfa25883a3b1c5bed338c26ab368f6dc38c';
+const toolingReferenceSha256 = '6729ecdc8264c1e216be07b0925b841962dd3c04a5297128f736d1f2a40d57d0';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';
