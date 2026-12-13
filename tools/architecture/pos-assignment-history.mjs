@@ -22,7 +22,20 @@ const source = new Map([
     "ae6125d8fdf699936d335f7f3c4b172c1c5c8fcb1a73bbc2c85e250123bacd6b"
   ]
 ]);
-const admission = new Map([]);
+const admission = new Map([
+  [
+    "registry/contracts.json",
+    "95818d6c8bc08aec75f17ee7985dbf5422392b7be8dc86df353200e5d5097b64"
+  ],
+  [
+    "licensing/index.json",
+    "64981d07d6a0c11afc7b2d4ea094b60c441a8f04d802705456e0122e29c58786"
+  ],
+  [
+    ".github/workflows/ci.yml",
+    "5b67c97f1af6efed40f3d963f5a583bb2f5504599b112f60fbde077c0039bc74"
+  ]
+]);
 const shared = new Map([
   [
     "licensing/commands/v1/licensing.pos-assignment.v1.schema.json",

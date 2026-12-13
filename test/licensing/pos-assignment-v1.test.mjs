@@ -10,7 +10,8 @@ import { assignmentBase, assignmentScope, beforeAssignment } from '../../tools/a
 
 const root = join(import.meta.dirname, '../..');
 const read = file => readFileSync(join(root, file));
-const source = read;
+import { sourceCommit } from '../../scripts/licensing/pos-assignment-admission-v1.mjs';
+const source = createGitReader()(root, sourceCommit);
 const prior = createGitReader()(root, assignmentBase);
 const registry = 'registry/contracts.json';
 const index = 'licensing/index.json';
