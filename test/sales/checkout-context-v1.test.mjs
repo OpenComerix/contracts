@@ -7,6 +7,8 @@ import { fixtures, read, surfaces } from '../../scripts/sales/checkout-context-v
 import { checkoutContextHistoricalFile, includeCheckoutContextPaths } from '../../scripts/sales/checkout-context-history-v1.mjs';
 import { beforeIdentityMinimumSource } from '../../scripts/sales/identity-minimum-history-v1.mjs';
 import { projectSaleOfferDelegationSource } from '../../tools/architecture/cash-preparation-source-history.mjs';
+import { beforeCashResults } from '../../tools/architecture/cash-and-results-history.mjs';
+import { beforeAssignment } from '../../tools/architecture/pos-assignment-history.mjs';
 
 const priorSales = 'sales/http/shared/v3/sales-types-v3.schema.json';
 const nextSales = 'sales/http/shared/v4/sales-finalize-types-v4.schema.json';
@@ -140,16 +142,24 @@ test('historical consumers see their exact prior metadata only for the declared 
   assert.equal(actual.planned.length + actual.contracts.length - prior.planned.length - prior.contracts.length, 7);
   assert.deepEqual(actual.planned.slice(0, prior.planned.length), prior.planned);
   assert(!checkoutContextHistoricalFile(workflow, bytes(workflow)).includes(prepare));
-  const previous = file => projectSaleOfferDelegationSource(file, bytes(file), { local: true });
-  for (const [reader, expected] of [
-    [previous, 'CASH_PREPARATION_SCOPE_DRIFT:'],
-    [bytes, 'SALE_OFFER_DELEGATION_SOURCE_DRIFT:'],
-  ]) {
-    const drift = Buffer.concat([reader(workflow), Buffer.from(' ')]);
+  // Each successor checks its own workflow before projecting to the older controls.
+  const view = project => file => project(file, bytes(file), { local: true });
+  const revisions = [
+    [view(projectSaleOfferDelegationSource), 'CASH_PREPARATION_SCOPE_DRIFT:'],
+    [view(beforeCashResults), 'SALE_OFFER_DELEGATION_SOURCE_DRIFT:'],
+    [view(beforeAssignment), 'SALE_OFFER_DELEGATION_SOURCE_DRIFT:'],
+    [bytes, 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
+  ];
+  const workflows = new Set();
+  for (const [reader, expected] of revisions) {
+    const original = reader(workflow);
+    workflows.add(original.toString('latin1').replaceAll('\r\n', '\n'));
+    const drift = Buffer.concat([original, Buffer.from(' ')]);
     assert.strictEqual(checkoutContextHistoricalFile(workflow, drift), drift);
     assert.throws(() => includeCheckoutContextPaths(new Set(), reader(registry), file =>
       file === workflow ? drift : reader(file)), error => error.message.split('\n', 1)[0] === expected + workflow);
   }
+  assert.equal(workflows.size, revisions.length);
   actual.contracts[0].purpose += ' unreviewed change';
   const changed = Buffer.from(JSON.stringify(actual, null, 2) + '\n');
   assert.strictEqual(checkoutContextHistoricalFile(registry, changed), changed);
