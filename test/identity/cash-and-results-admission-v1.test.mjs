@@ -1,3 +1,4 @@
+import { beforeAssignment } from '../../tools/architecture/pos-assignment-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -159,7 +160,7 @@ test('Git validates the first parent and exact registry, index and source at the
     'tools/architecture/cash-and-results-history.mjs',
     'tools/architecture/validation-history.mjs',
     'tools/architecture/validation-tooling.json',
-  ].map(path => [path, current(path)]);
+  ].map(path => [path, beforeAssignment(path, current(path), { local: true })]);
   const b = commit(sourceCommit, entries);
   const verify = finalRevision => verifyAdmission({ directory, finalRevision });
   assert.equal(verify(b).checkedCommit, b);

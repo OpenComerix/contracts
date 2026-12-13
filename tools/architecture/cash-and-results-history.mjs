@@ -1,3 +1,4 @@
+import { beforeAssignment, assignmentScope } from './pos-assignment-history.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -81,6 +82,7 @@ const additions = [
 ];
 
 export function beforeCashResults(path, bytes, options) {
+  bytes = beforeAssignment(path, bytes, options);
   if (!source.has(path) && !admission.has(path)) return bytes;
   const hash = digest(normalized(bytes, options));
   if (hash !== source.get(path) && hash !== admission.get(path)) return bytes;
@@ -91,6 +93,7 @@ export function beforeCashResults(path, bytes, options) {
 }
 
 export function cashResultsScope(allowed, bytes, read, options) {
+  ({ registry: bytes, read } = assignmentScope(allowed, bytes, read, options));
   const prior = beforeCashResults(registry, bytes, options);
   if (prior === bytes) return { registry: bytes, read };
   const admitted = digest(normalized(bytes, options)) === admission.get(registry);

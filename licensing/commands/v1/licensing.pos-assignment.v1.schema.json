@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/licensing/commands/v1/licensing.pos-assignment.v1.schema.json",
+  "title": "Private POS assignment request to Licensing. No field establishes authority.",
+  "$defs": {
+    "identity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Opaque reference from Identity, exact match without coercion."
+    },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "maxLength": 36
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grant_id"
+      ],
+      "properties": {
+        "grant_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "assignment_id",
+        "generation"
+      ],
+      "properties": {
+        "branch_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "pos_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "device_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "assignment_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "assignment_id",
+        "generation",
+        "operation_id",
+        "canonicalization_version",
+        "request_hash"
+      ],
+      "properties": {
+        "branch_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "pos_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "device_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "assignment_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "canonicalization_version": {
+          "type": "string"
+        },
+        "request_hash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "operation_id": {
+              "enum": [
+                "createPosCashRegister",
+                "openCashShift"
+              ]
+            },
+            "canonicalization_version": {
+              "const": "finance-request-v1"
+            }
+          }
+        },
+        {
+          "properties": {
+            "operation_id": {
+              "const": "finalizeOnlineSale"
+            },
+            "canonicalization_version": {
+              "const": "sales-request-v1"
+            }
+          }
+        }
+      ]
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grant_id",
+        "valid_from",
+        "valid_until"
+      ],
+      "properties": {
+        "grant_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "maxLength": 20
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "maxLength": 20
+        }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "pos_id",
+        "device_id"
+      ],
+      "properties": {
+        "branch_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "pos_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "device_id": {
+          "$ref": "#/$defs/identity"
+        }
+      }
+    },
+    "transfer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "assignment_id",
+        "generation",
+        "handover_id",
+        "replacement_device_id"
+      ],
+      "properties": {
+        "branch_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "pos_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "device_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "assignment_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "handover_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "replacement_device_id": {
+          "$ref": "#/$defs/identity"
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "command_id",
+    "organization_id",
+    "action",
+    "actor_id",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "const": "licensing.pos-assignment.v1"
+    },
+    "command_id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "organization_id": {
+      "$ref": "#/$defs/identity"
+    },
+    "action": {
+      "enum": [
+        "grant_extra",
+        "revoke_extra",
+        "reserve",
+        "activate",
+        "release",
+        "revoke",
+        "transfer",
+        "check"
+      ]
+    },
+    "actor_id": {
+      "$ref": "#/$defs/identity"
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "action": {
+          "const": "grant_extra"
+        },
+        "data": {
+          "$ref": "#/$defs/issue"
+        }
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "revoke_extra"
+        },
+        "data": {
+          "$ref": "#/$defs/grant"
+        }
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "reserve"
+        },
+        "data": {
+          "$ref": "#/$defs/terminal"
+        }
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "activate"
+        },
+        "data": {
+          "$ref": "#/$defs/assignment"
+        }
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "release"
+        },
+        "data": {
+          "$ref": "#/$defs/assignment"
+        }
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "revoke"
+        },
+        "data": {
+          "$ref": "#/$defs/assignment"
+        }
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "transfer"
+        },
+        "data": {
+          "$ref": "#/$defs/transfer"
+        }
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "check"
+        },
+        "data": {
+          "$ref": "#/$defs/check"
+        }
+      }
+    }
+  ]
+}

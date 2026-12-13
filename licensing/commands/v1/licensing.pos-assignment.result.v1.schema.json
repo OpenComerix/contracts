@@ -1,0 +1,326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/licensing/commands/v1/licensing.pos-assignment.result.v1.schema.json",
+  "title": "POS assignment result. A receipt is not a bearer credential.",
+  "$defs": {
+    "identity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Opaque reference from Identity, exact match without coercion."
+    },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "maxLength": 36
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grant_id"
+      ],
+      "properties": {
+        "grant_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "assignment_id",
+        "generation"
+      ],
+      "properties": {
+        "branch_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "pos_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "device_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "assignment_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "command_id",
+    "organization_id",
+    "action",
+    "command_sha256",
+    "outcome"
+  ],
+  "properties": {
+    "contract": {
+      "const": "licensing.pos-assignment.result.v1"
+    },
+    "command_id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "organization_id": {
+      "$ref": "#/$defs/identity"
+    },
+    "action": {
+      "enum": [
+        "grant_extra",
+        "revoke_extra",
+        "reserve",
+        "activate",
+        "release",
+        "revoke",
+        "transfer",
+        "check"
+      ]
+    },
+    "command_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "reason": {
+      "enum": [
+        "not_authorized",
+        "quota_exhausted",
+        "unavailable",
+        "assignment_conflict",
+        "invalid_transition",
+        "idempotency_conflict",
+        "invalid_grant",
+        "handover_required"
+      ]
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "data"
+      ],
+      "not": {
+        "required": [
+          "reason"
+        ]
+      },
+      "properties": {
+        "action": {
+          "const": "grant_extra"
+        },
+        "data": {
+          "$ref": "#/$defs/grant"
+        },
+        "outcome": {
+          "const": "granted"
+        }
+      }
+    },
+    {
+      "required": [
+        "data"
+      ],
+      "not": {
+        "required": [
+          "reason"
+        ]
+      },
+      "properties": {
+        "action": {
+          "const": "revoke_extra"
+        },
+        "data": {
+          "$ref": "#/$defs/grant"
+        },
+        "outcome": {
+          "const": "withdrawn"
+        }
+      }
+    },
+    {
+      "required": [
+        "data"
+      ],
+      "not": {
+        "required": [
+          "reason"
+        ]
+      },
+      "properties": {
+        "action": {
+          "const": "reserve"
+        },
+        "data": {
+          "$ref": "#/$defs/assignment"
+        },
+        "outcome": {
+          "const": "reserved"
+        }
+      }
+    },
+    {
+      "required": [
+        "data"
+      ],
+      "not": {
+        "required": [
+          "reason"
+        ]
+      },
+      "properties": {
+        "action": {
+          "const": "activate"
+        },
+        "data": {
+          "$ref": "#/$defs/assignment"
+        },
+        "outcome": {
+          "const": "active"
+        }
+      }
+    },
+    {
+      "required": [
+        "data"
+      ],
+      "not": {
+        "required": [
+          "reason"
+        ]
+      },
+      "properties": {
+        "action": {
+          "const": "release"
+        },
+        "data": {
+          "$ref": "#/$defs/assignment"
+        },
+        "outcome": {
+          "const": "released"
+        }
+      }
+    },
+    {
+      "required": [
+        "data"
+      ],
+      "not": {
+        "required": [
+          "reason"
+        ]
+      },
+      "properties": {
+        "action": {
+          "const": "revoke"
+        },
+        "data": {
+          "$ref": "#/$defs/assignment"
+        },
+        "outcome": {
+          "const": "revoked"
+        }
+      }
+    },
+    {
+      "required": [
+        "data"
+      ],
+      "not": {
+        "required": [
+          "reason"
+        ]
+      },
+      "properties": {
+        "action": {
+          "const": "transfer"
+        },
+        "data": {
+          "$ref": "#/$defs/assignment"
+        },
+        "outcome": {
+          "const": "reserved"
+        }
+      }
+    },
+    {
+      "required": [
+        "data"
+      ],
+      "not": {
+        "required": [
+          "reason"
+        ]
+      },
+      "properties": {
+        "action": {
+          "const": "check"
+        },
+        "data": {
+          "$ref": "#/$defs/assignment"
+        },
+        "outcome": {
+          "const": "eligible"
+        }
+      }
+    },
+    {
+      "required": [
+        "reason"
+      ],
+      "not": {
+        "required": [
+          "data"
+        ]
+      },
+      "properties": {
+        "outcome": {
+          "const": "denied"
+        },
+        "reason": {
+          "not": {
+            "const": "unavailable"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "reason"
+      ],
+      "not": {
+        "required": [
+          "data"
+        ]
+      },
+      "properties": {
+        "outcome": {
+          "const": "unknown"
+        },
+        "reason": {
+          "const": "unavailable"
+        }
+      }
+    }
+  ]
+}

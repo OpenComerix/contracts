@@ -1,3 +1,4 @@
+import { beforeAssignment } from '../../tools/architecture/pos-assignment-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -145,6 +146,7 @@ export function verifyAdmission({ directory = root, finalRevision = null, readCu
     readCurrent: finalRevision === null ? readCurrent ?? local : undefined,
     semanticPaths: dependencies(source, registry), registrySha256: sha256(metadata.get(registryPath)),
     projectMetadata(path, bytes) {
+      bytes = beforeAssignment(path, bytes, { local: finalRevision === null });
       if (metadata.has(path)) assert(bytes.equals(metadata.get(path)), 'CASH_RESULTS_ADMISSION_METADATA:' + path);
       return bytes;
     },
