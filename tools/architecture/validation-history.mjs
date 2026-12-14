@@ -405,8 +405,11 @@ const toolingPaths = Object.freeze([
   'test/licensing/pos-check-v1.test.mjs',
   'tools/architecture/pos-check-history.mjs',
   'scripts/licensing/validate-pos-check-v1.sh',
+  'tools/architecture/pos-consumers.mjs',
+  'test/licensing/pos-consumers.test.mjs',
+  'scripts/catalog/sale-offer-admission-v1.mjs',
 ]);
-const toolingReferenceSha256 = 'f6835588fe310c89a58dbf8f272a49a91dec157a594c80fd9e68ae6c97edaa91';
+const toolingReferenceSha256 = 'fe5baf59a3fb5abcdd81cbe02b03d26990d819839d771efa4cf8ce5568d2456c';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';

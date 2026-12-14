@@ -1,3 +1,4 @@
+import { beforePosConsumers } from '../../tools/architecture/pos-consumers.mjs';
 import { beforePosCheck } from '../../tools/architecture/pos-check-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -91,7 +92,8 @@ export function verifyAdmission({ directory = root, finalRevision = null, readCu
     }, registry);
     for (const file of selection.files) dependencies.add(file.path);
   }
-  return verifyJointDelivery({ root: directory, sourceCommit, finalRevision, admittedIds: ids,
+  return verifyJointDelivery({ root: directory,
+    projectConsumer: (file, bytes) => beforePosConsumers(file, bytes, {local: finalRevision === null}), sourceCommit, finalRevision, admittedIds: ids,
     readCurrent: finalRevision === null ? readCurrent ?? local : undefined,
     semanticPaths: [
       'licensing/README.md', 'scripts/catalog/security-v1-common.mjs',

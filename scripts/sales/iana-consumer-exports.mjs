@@ -104,6 +104,8 @@ const frontendPaths = new Set(consumerExportPaths.filter(file => exportsByPath.g
 
 const acceptanceTest = 'test/architecture/sales-acceptance-consumer.test.mjs';
 const acceptanceTestDigest = 'f71b8e6bd3bf558c243f89ddd00e2e98ce555ae3f23d45814b7fa37d7ac18ce6';
+// The POS successor also checks the historical consumer index through the operational view.
+const posAcceptanceTestDigest = 'b6e19ed4bda3b8a8c368d4ef7da83ecf8c4bbe3a16c60ba1f23b8d8ea551c3f7';
 const historicalBytes = new Map();
 function previous(file) {
   assert(exportsByPath.has(file) || file === acceptanceTest, 'IANA_CONSUMER_EXPORT_PATH');
@@ -139,7 +141,8 @@ export function projectIanaConsumerExportFile(file, bytes) {
 export function projectIanaConsumerHistoricalTest(file, bytes) {
   if (file !== acceptanceTest) return bytes;
   try {
-    return sha256(text(bytes)) === acceptanceTestDigest ? Buffer.from(previous(file)) : bytes;
+    const accepted = sha256(bytes) === posAcceptanceTestDigest || sha256(text(bytes)) === acceptanceTestDigest;
+    return accepted ? Buffer.from(previous(file)) : bytes;
   } catch {
     return bytes;
   }

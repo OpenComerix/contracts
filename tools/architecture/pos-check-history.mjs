@@ -1,3 +1,4 @@
+import { beforePosConsumers, posConsumerScope } from './pos-consumers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -63,11 +64,13 @@ const digest = (bytes, options) => createHash('sha256').update(
 ).digest('hex');
 
 export function beforePosCheck(path, bytes, options) {
+  bytes = beforePosConsumers(path, bytes, options);
   if (!source.has(path) && !admission.has(path)) return bytes;
   const value = digest(bytes, options);
   return value === source.get(path) || value === admission.get(path) ? previous(path) : bytes;
 }
 export function posCheckScope(allowed, bytes, read, options) {
+  ({ registry: bytes, read } = posConsumerScope(allowed, bytes, read, options));
   const earlier = beforePosCheck(registry, bytes, options);
   if (earlier === bytes) return { registry: bytes, read };
   const pins = digest(bytes, options) === source.get(registry) ? source : admission;

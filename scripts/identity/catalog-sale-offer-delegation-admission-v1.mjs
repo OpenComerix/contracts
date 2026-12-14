@@ -1,3 +1,4 @@
+import { beforePosConsumers } from '../../tools/architecture/pos-consumers.mjs';
 import { beforeCashResults } from '../../tools/architecture/cash-and-results-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -105,7 +106,8 @@ export function verifyDelegationAdmission({ directory = root, finalRevision = nu
     }
   }
 
-  return verifyJointDelivery({ root: directory, sourceCommit, finalRevision, readCurrent, admittedIds: ids,
+  return verifyJointDelivery({ root: directory,
+    projectConsumer: (file, bytes) => beforePosConsumers(file, bytes, {local: finalRevision === null}), sourceCommit, finalRevision, readCurrent, admittedIds: ids,
     semanticPaths, registrySha256: sha256(metadata.get(registryPath)),
     projectMetadata(path, bytes) {
       bytes = beforeCashResults(path, bytes, { local: finalRevision === null });

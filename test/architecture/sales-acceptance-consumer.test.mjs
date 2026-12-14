@@ -81,10 +81,11 @@ test('public scope rechecks changed/missing snapshot and controlled helper bytes
 
 test('other consumers and contract registry remain at the exact immutable base', () => {
   const source = createGitReader()(root, acceptanceConsumerBase);
-  const index = JSON.parse(read('registry/consumers/index.json'));
+  const indexPath = 'registry/consumers/index.json';
+  const indexBytes = projectOperationalFile(indexPath, read(indexPath));
+  assert(indexBytes.equals(source(indexPath)), indexPath);
   // Compare every other registered snapshot once; never inside projections.
-  assert.equal(read('registry/consumers/index.json').toString().replaceAll('\r\n', '\n'),
-    source('registry/consumers/index.json').toString().replaceAll('\r\n', '\n'));
+  const index = JSON.parse(indexBytes);
   const paths = index.consumers.map(row => 'registry/consumers/' + row.file);
   for (const name of ['registry/contracts.json', ...paths.filter(name => name !== file)]) {
     assert.equal(createHash('sha256').update(projectOperationalFile(name,read(name)).toString().replaceAll('\r\n', '\n')).digest('hex'),

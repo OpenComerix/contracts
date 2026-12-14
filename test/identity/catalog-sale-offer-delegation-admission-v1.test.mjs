@@ -1,3 +1,4 @@
+import { beforePosConsumers } from '../../tools/architecture/pos-consumers.mjs';
 import { beforeCashResults } from '../../tools/architecture/cash-and-results-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -75,7 +76,10 @@ test('local B verifies all five roots and reads each current path once', () => {
   for (const path of [api, issuer, policy, 'identity/http/private/v6/identity-internal-auth-v6.yaml',
     'identity/http/private/v2/identity-catalog-authority-v2.yaml', 'registry/consumers/index.json']) {
     assert(seen.has(path), path);
-    assert(current(path).equals(source(path)), path);
+    const bytes = current(path);
+    const expected = path === 'registry/consumers/index.json'
+      ? beforePosConsumers(path, bytes, { local: true }) : bytes;
+    assert(expected.equals(source(path)), path);
   }
 });
 

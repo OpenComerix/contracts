@@ -1,3 +1,4 @@
+import { posConsumerPaths } from '../../tools/architecture/pos-consumers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -120,7 +121,9 @@ test('historical view is exact in Git, complete and tolerant only of Windows che
     const value = read(path);
     const drift = Buffer.concat([value, Buffer.from(' ')]);
     if (path !== registry) assert.throws(() => assignmentScope(new Set(), live,
-      file => file === path ? drift : read(file), options), /POS_ASSIGNMENT_SOURCE_DRIFT/);
+      file => file === path ? drift : read(file), options),
+      error => error.message.split('\n', 1)[0] === (posConsumerPaths.includes(path)
+        ? 'POS_CONSUMER_DRIFT:' : 'POS_ASSIGNMENT_SOURCE_DRIFT:') + path);
     if (path !== registry && path !== '.github/workflows/ci.yml') continue;
     const bytes = Buffer.from(value.toString('latin1').replaceAll('\r\n', '\n'), 'latin1');
     const crlf = Buffer.from(bytes.toString('latin1').replaceAll('\n', '\r\n'), 'latin1');

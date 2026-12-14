@@ -1,3 +1,4 @@
+import { beforePosConsumers } from '../../tools/architecture/pos-consumers.mjs';
 import assert from 'node:assert/strict';
 import { projectSaleOfferConsumerFile, saleOfferConsumerBase, saleOfferConsumerPaths, verifySaleOfferConsumerExports } from '../../tools/architecture/sale-offer-consumer-exports.mjs';
 import { cashPreparationBase, cashPreparationSourceCommit, projectCashPreparationFile } from '../../tools/architecture/cash-preparation-source-history.mjs';
@@ -140,7 +141,8 @@ export function verifySaleOfferAdmission({ directory = root, finalRevision = nul
   const snapshots = new Map();
   let usesNewExports = false;
   const projectConsumer = (file, bytes) => {
-    if (!allowLaterSnapshots || !saleOfferConsumerPaths.includes(file)) return bytes;
+    if (!allowLaterSnapshots) return bytes;
+    if (!saleOfferConsumerPaths.includes(file)) return beforePosConsumers(file, bytes, {local: finalRevision === null});
     snapshots.set(file, bytes);
     const previous = projectSaleOfferConsumerFile(file, bytes);
     usesNewExports ||= previous !== bytes;

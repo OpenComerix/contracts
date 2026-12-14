@@ -1,3 +1,4 @@
+import { beforePosConsumers, posConsumerBase } from '../../tools/architecture/pos-consumers.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -120,7 +121,16 @@ test('Git requires direct lineage and exact initial and final metadata', t => {
     }
     return git(['commit-tree', git(['write-tree']), ...parents.flatMap(p => ['-p', p]), '-m', 'Fixture']);
   };
-  const entries = initialPaths.map(path => [path, current(path)]);
+  const runCli = revision => JSON.parse(execFileSync(process.execPath, [
+    join(root, 'scripts/licensing/pos-check-admission-v1.mjs'), '--revision', revision,
+  ], { cwd: root, encoding: 'utf8', windowsHide: true, stdio: 'pipe',
+    env: { ...process.env, GIT_ALTERNATE_OBJECT_DIRECTORIES: join(directory, '.git/objects') } }));
+  assert.equal(runCli(posConsumerBase).checkedCommit, posConsumerBase);
+  // Even an empty descendant must not inherit the exception for the published admission.
+  const rollback = commit(posConsumerBase, []);
+  assert.throws(() => runCli(rollback), error =>
+    error.status !== 0 && error.stderr.includes('POS_CONSUMER_DRIFT:registry/consumers/index.json'));
+  const entries = initialPaths.map(path => [path, beforePosConsumers(path, current(path))]);
   const b = commit(sourceCommit, entries);
   const verify = finalRevision => verifyAdmission({ directory, finalRevision });
   assert.equal(verify(b).checkedCommit, b);

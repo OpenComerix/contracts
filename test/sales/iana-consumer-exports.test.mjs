@@ -110,7 +110,12 @@ test('Gateway and PWA exports pin the same six public operations and can only mo
 test('the operational proof receives the exact acceptance fixture for its stage', () => {
   const file = 'test/architecture/sales-acceptance-consumer.test.mjs';
   const adapted = read(file);
+  const original = createGitReader()(root, 'd394afe40d96ef188b847b38fff27e1b05a946f5')(file);
+  assert(!original.equals(adapted));
+  assert.deepEqual(projectIanaConsumerHistoricalTest(file, original), before(file));
   assert.deepEqual(projectIanaConsumerHistoricalTest(file, adapted), before(file));
+  const changedEnding = Buffer.from(adapted.toString('latin1').replace('\n', '\r\n'), 'latin1');
+  assert.strictEqual(projectIanaConsumerHistoricalTest(file, changedEnding), changedEnding);
   const changed = Buffer.concat([adapted, Buffer.from('\nUnreviewed\n')]);
   assert.equal(projectIanaConsumerHistoricalTest(file, changed), changed);
 });

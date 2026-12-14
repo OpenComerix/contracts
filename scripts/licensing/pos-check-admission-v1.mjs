@@ -1,3 +1,4 @@
+import { beforePosConsumers, checkPosConsumers, posConsumerBase } from '../../tools/architecture/pos-consumers.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -130,7 +131,8 @@ export function verifyAdmission({ directory = root, finalRevision = null, readCu
     }, registry);
     for (const file of selection.files) dependencies.add(file.path);
   }
-  return verifyJointDelivery({ root: directory, sourceCommit, finalRevision, admittedIds: ids,
+  return verifyJointDelivery({ root: directory,
+    projectConsumer: (file, bytes) => beforePosConsumers(file, bytes, {local: finalRevision === null}), sourceCommit, finalRevision, admittedIds: ids,
     readCurrent: finalRevision === null ? readCurrent ?? local : undefined,
     semanticPaths: [
       'licensing/README.md', 'scripts/catalog/security-v1-common.mjs',
@@ -139,6 +141,7 @@ export function verifyAdmission({ directory = root, finalRevision = null, readCu
     ],
     registrySha256: sha256(metadata.get(registryPath)),
     projectMetadata(path, bytes) {
+      bytes = beforePosConsumers(path, bytes, {local: finalRevision === null});
       if (metadata.has(path)) assert(bytes.equals(metadata.get(path)), 'POS_CHECK_METADATA:' + path);
       return bytes;
     },
@@ -148,5 +151,10 @@ export function verifyAdmission({ directory = root, finalRevision = null, readCu
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   assert(args.length === 0 || (args.length === 2 && args[0] === '--revision' && full(args[1])));
+  if (args[1]) {
+    execFileSync('git', ['-C', root, '--no-replace-objects', 'merge-base', '--is-ancestor', posConsumerBase, args[1]]);
+    // The original POS admission predates the consumer refresh. Descendants require all pins.
+    if (args[1] !== posConsumerBase) checkPosConsumers(reader(root, args[1]));
+  } else checkPosConsumers(path => readFileSync(resolve(root, path)), {local: true});
   console.log(JSON.stringify(verifyAdmission({ finalRevision: args[1] ?? null })));
 }

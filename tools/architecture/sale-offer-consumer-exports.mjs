@@ -1,3 +1,4 @@
+import { beforePosConsumers } from './pos-consumers.mjs';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -26,12 +27,15 @@ export function normalizeLocalSaleOfferExport(file, bytes) {
 // Historical checks may translate an exact export to the same path at the
 // admitted revision. Only the worktree reader may normalize checkout line endings.
 export function projectSaleOfferConsumerFile(file, bytes) {
+  bytes = beforePosConsumers(file, bytes);
   if (!Object.hasOwn(expected, file) || sha256(bytes) !== expected[file]) return bytes;
   return readGit(root, saleOfferConsumerBase)(file);
 }
 
 export function projectSaleOfferConsumerDocument(file, snapshot) {
-  if (!Object.hasOwn(expected, file) || snapshot?.publication !== 'published') return snapshot;
+  // Licensing also extends the index used by the earlier Finance and Catalog views.
+  if (file !== 'registry/consumers/index.json' &&
+      (!Object.hasOwn(expected, file) || snapshot?.publication !== 'published')) return snapshot;
   try {
     const bytes = Buffer.from(JSON.stringify(snapshot, null, 2) + '\n');
     const previous = projectSaleOfferConsumerFile(file, bytes);
@@ -43,6 +47,15 @@ export function projectSaleOfferConsumerDocument(file, snapshot) {
 }
 
 export function verifySaleOfferConsumerExports(read) {
-  for (const file of saleOfferConsumerPaths)
-    assert(sha256(read(file)) === expected[file], 'SALE_OFFER_CONSUMER_EXPORT:' + file);
+  let successor;
+  for (const file of saleOfferConsumerPaths) {
+    const bytes = read(file);
+    const prior = beforePosConsumers(file, bytes);
+    // Catalog itself did not change. The other five snapshots move as a set.
+    if (file !== 'registry/consumers/catalog-pricing.json') {
+      successor ??= prior !== bytes;
+      assert((prior !== bytes) === successor, 'SALE_OFFER_CONSUMER_EXPORT:' + file);
+    }
+    assert(sha256(prior) === expected[file], 'SALE_OFFER_CONSUMER_EXPORT:' + file);
+  }
 }

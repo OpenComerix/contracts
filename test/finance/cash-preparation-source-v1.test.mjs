@@ -1,3 +1,4 @@
+import { beforePosConsumers, posConsumerPaths } from '../../tools/architecture/pos-consumers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -42,7 +43,16 @@ test('historical metadata accepts exact Git bytes and limits line-ending toleran
   const registry = read(registryPath);
   assert(includeCashPreparationPaths(allowed, registry, read, { local: true }).equals(prior(registryPath)));
   for (const row of planned) assert(allowed.has(row.path), row.path);
-  assert(!allowed.has('registry/consumers/finance.json'));
+  // Preparation alone still grants no consumer export. The POS successor must verify all of them.
+  const historical = new Set();
+  const earlier = file => beforePosConsumers(file, read(file), { local: true });
+  assert(includeCashPreparationPaths(historical, earlier(registryPath), earlier, { local: true }).equals(prior(registryPath)));
+  const finance = 'registry/consumers/finance.json';
+  assert(!historical.has(finance));
+  assert.deepEqual(allowed, new Set([...historical, ...posConsumerPaths]));
+  assert.throws(() => includeCashPreparationPaths(new Set(), registry,
+    file => file === finance ? earlier(file) : read(file), { local: true }),
+    /POS_CONSUMER_DRIFT:registry\/consumers\/finance\.json/);
   const drift = Buffer.concat([registry, Buffer.from(' ')]);
   const rejected = new Set();
   assert.strictEqual(includeCashPreparationPaths(rejected, drift, read), drift);
@@ -123,7 +133,13 @@ test('registers the complete source with exact prior descriptors and consumer lo
     'finance/http/shared/v1/finance-types-v1.schema.json',
     'identity/http/private/v1/identity-finance-operational-authority-v1.yaml',
     'identity/http/shared/v1/identity-operational-context-policy-v1.json',
-  ]) assert.deepEqual(Buffer.from(read(file).toString('utf8').replaceAll('\r\n', '\n')), prior(file), file);
+  ]) {
+    const bytes = read(file);
+    const historical = file.startsWith('registry/consumers/')
+      ? beforePosConsumers(file, bytes, { local: true })
+      : Buffer.from(bytes.toString('utf8').replaceAll('\r\n', '\n'));
+    assert(historical.equals(prior(file)), file);
+  }
 });
 
 const casebook = json(fixtures);
