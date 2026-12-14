@@ -1,3 +1,4 @@
+import { beforeResumption } from '../../tools/architecture/cash-resumption-history.mjs';
 import { beforePosCheck } from '../../tools/architecture/pos-check-history.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -150,6 +151,7 @@ test('historical consumers see their exact prior metadata only for the declared 
     [view(beforeCashResults), 'SALE_OFFER_DELEGATION_SOURCE_DRIFT:'],
     [view(beforeAssignment), 'SALE_OFFER_DELEGATION_SOURCE_DRIFT:'],
     [view(beforePosCheck), 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
+    [view(beforeResumption), 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
     [bytes, 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
   ];
   const workflows = new Set();

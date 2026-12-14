@@ -23,7 +23,28 @@ const source = new Map([
     "fd94d5b37e29897889243506ca49f8e517a739fd81cd7dcd3a4379a840d66113"
   ]
 ]);
-const admission = new Map([]);
+const admission = new Map([
+  [
+    "registry/contracts.json",
+    "6b1d44bdf33cdceed340a775baf61a08b06d4f2a544dfa5e9609adf5bde08535"
+  ],
+  [
+    "finance/index.json",
+    "b31e04bf2fee01f4b0c463bac80afb02d5872a00bf63fb1207d263424df847db"
+  ],
+  [
+    "identity/index.json",
+    "3a36cbb396947a56c31fb0fd7c351d9a77cfffa1a9cf38fdfe01b2381aeeff4b"
+  ],
+  [
+    "licensing/index.json",
+    "1e2b49486c76e1be551a53a177205d5748b94389fc40996f4bb22a67be3de4d3"
+  ],
+  [
+    ".github/workflows/ci.yml",
+    "dee8e7bd904cf7dd5fb9e54f462261c73cb3ae6993c0b8eb6a133a117c64433a"
+  ]
+]);
 const inputs = new Map([
   [
     "finance/http/public/v1/finance-cash-resumption-v1.yaml",
