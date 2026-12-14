@@ -571,6 +571,12 @@ jobs:
           node scripts/identity/catalog-sale-offer-delegation-admission-v1.mjs --revision "$GITHUB_SHA"
           node scripts/identity/cash-and-results-admission-v1.mjs --revision "$GITHUB_SHA"
           node --test test/licensing/*.test.mjs
+          node scripts/licensing/pos-management-admission-v1.mjs --revision "$GITHUB_SHA"
+          node scripts/licensing/prepare-pos-management-v1.mjs .ci-artifacts/pos-management-ci
+          node scripts/validate-redocly-no-warnings.mjs identity/http/public/v1/identity-pos-management-v1.yaml
+          node scripts/validate-redocly-no-warnings.mjs identity/http/private/v1/identity-pos-management-v1.yaml
+          node scripts/validate-redocly-no-warnings.mjs licensing/http/private/v1/licensing-pos-management-v1.yaml
+          node scripts/validate-redocly-no-warnings.mjs identity/http/private/v10/identity-internal-auth-v10.yaml
           node scripts/licensing/cash-resumption-admission-v1.mjs --revision "$GITHUB_SHA"
           node scripts/licensing/prepare-cash-resumption-v1.mjs .ci-artifacts/cash-resumption-ci
           node scripts/validate-redocly-no-warnings.mjs finance/http/public/v1/finance-cash-resumption-v1.yaml
@@ -615,7 +621,7 @@ jobs:
         shell: bash
         run: |-
           paths=()
-          for path in .ci-artifacts/catalog-sale-offer-delegation-ci/ .ci-artifacts/cash-and-results-ci/ .ci-artifacts/pos-assignment-ci/ .ci-artifacts/cash-resumption-ci/ .ci-artifacts/f1-14a/ .ci-artifacts/f1-14a-ci/ .ci-artifacts/branch-time-zone-private-v2.bundle.json .ci-artifacts/catalog-history-permissions-v1.bundle.json .ci-artifacts/catalog-history-permissions-v1/ .ci-artifacts/catalog-recovery-renewal-v2.bundle.json .ci-artifacts/catalog-recovery-renewal-v2/ .ci-artifacts/identity-internal-auth-v2.bundle.json .ci-artifacts/identity-internal-auth-v2/ .ci-artifacts/identity-internal-auth-v3.tests.json .ci-artifacts/identity-internal-auth-v4.tests.json; do
+          for path in .ci-artifacts/catalog-sale-offer-delegation-ci/ .ci-artifacts/cash-and-results-ci/ .ci-artifacts/pos-assignment-ci/ .ci-artifacts/cash-resumption-ci/ .ci-artifacts/pos-management-ci/ .ci-artifacts/f1-14a/ .ci-artifacts/f1-14a-ci/ .ci-artifacts/branch-time-zone-private-v2.bundle.json .ci-artifacts/catalog-history-permissions-v1.bundle.json .ci-artifacts/catalog-history-permissions-v1/ .ci-artifacts/catalog-recovery-renewal-v2.bundle.json .ci-artifacts/catalog-recovery-renewal-v2/ .ci-artifacts/identity-internal-auth-v2.bundle.json .ci-artifacts/identity-internal-auth-v2/ .ci-artifacts/identity-internal-auth-v3.tests.json .ci-artifacts/identity-internal-auth-v4.tests.json; do
             if [ -e "$path" ]; then paths+=("$path"); fi
           done
           if [ "${#paths[@]}" -eq 0 ]; then echo '::warning::No matching original artifact paths'; fi
@@ -663,6 +669,7 @@ jobs:
           sh scripts/identity/validate-catalog-sale-offer-delegation-v1.sh .ci-artifacts/catalog-sale-offer-delegation-ci
           sh scripts/identity/validate-cash-and-results-v1.sh .ci-artifacts/cash-and-results-ci
           sh scripts/licensing/validate-pos-check-v1.sh
+          sh scripts/licensing/validate-pos-management-v1.sh .ci-artifacts/pos-management-ci
           sh scripts/licensing/validate-cash-resumption-v1.sh .ci-artifacts/cash-resumption-ci
           sh scripts/licensing/validate-pos-assignment-v1.sh .ci-artifacts/pos-assignment-ci
           (cd .ci-artifacts/f1-14a-ci && sh gate.sh)'

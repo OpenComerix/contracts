@@ -19,7 +19,24 @@ const source = new Map([
     "b6ce4d73ec84c17e4d818f0d5e1c11d7887b65847dcc6e0bcb45a885c85abb48"
   ]
 ]);
-const admission = new Map([]);
+const admission = new Map([
+  [
+    "registry/contracts.json",
+    "59ea2cc9a41a7c74d1cf15a7efd0a0957e4801fdf5d410553735e3fa5a5c4eed"
+  ],
+  [
+    "identity/index.json",
+    "d26891cbab7bea773f8f342a3797cbb1cd3f1c8ddff7dcd17ed9024f05ef1374"
+  ],
+  [
+    "licensing/index.json",
+    "c4fc2e7dbb70abb1921d4d925f77766c5eeea60e873175077587ed87521a5dce"
+  ],
+  [
+    ".github/workflows/ci.yml",
+    "5120b7683cc5e6fe1e44e6e6cb42b71d2d4028f92ea8d66ea5f57d6ac60e0cc4"
+  ]
+]);
 const inputs = new Map([
   [
     "identity/http/public/v1/identity-pos-management-v1.yaml",
