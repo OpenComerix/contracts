@@ -21,7 +21,24 @@ const source = new Map([
     "35d07f45291d8aae83ac32b6da822f082bd1c77224f1b0ff6d49901343864f63"
   ]
 ]);
-const admission = new Map([]);
+const admission = new Map([
+  [
+    "registry/contracts.json",
+    "a4868bae5d75654181ef19e329c21e477a2a6089c054f54ede6f3ea2ecf377ce"
+  ],
+  [
+    "licensing/index.json",
+    "6eb7c9ff853e9499437de7fdef90cb3165727f76f354650013a0ae5e14cd331e"
+  ],
+  [
+    "identity/index.json",
+    "5bb52d704699e168f620c184b75799b02353456836151eb702894ba09a12f5c1"
+  ],
+  [
+    ".github/workflows/ci.yml",
+    "a3f1edae8c5aafca5fc6bcaab542c1ad6c05053f2155cf698d883feaf03ea547"
+  ]
+]);
 const shared = new Map([
   [
     "identity/http/private/v9/identity-internal-auth-v9.yaml",

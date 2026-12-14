@@ -1,3 +1,4 @@
+import { beforePosCheck } from '../../tools/architecture/pos-check-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -265,9 +266,15 @@ test('new historical projection accepts exact source bytes and only local Window
   const registry = read(registryPath);
   includeCashPreparationPaths(allowed, registry, read, { local: true });
   for (const file of [apiPath, schemaPath, policyPath, fixturesPath, issuerPath]) assert(allowed.has(file));
-  assert.throws(() => includeCashPreparationPaths(new Set(), registry,
-    file => file === indexPath ? Buffer.concat([read(file), Buffer.from(' ')]) : read(file),
-    { local: true }), /SALE_OFFER_DELEGATION_SOURCE_DRIFT/);
+  const prior = file => beforePosCheck(file, read(file), { local: true });
+  for (const [reader, expected] of [
+    [prior, 'SALE_OFFER_DELEGATION_SOURCE_DRIFT:'],
+    [read, 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
+  ]) {
+    assert.throws(() => includeCashPreparationPaths(new Set(), reader(registryPath),
+      file => file === indexPath ? Buffer.concat([reader(file), Buffer.from(' ')]) : reader(file),
+      { local: true }), error => error.message.split('\n', 1)[0] === expected + indexPath);
+  }
   assert.throws(() => includeCashPreparationPaths(new Set(), registry,
     file => file === apiPath ? Buffer.alloc(0) : read(file), { local: true }), /SALE_OFFER_DELEGATION_SOURCE_MISSING/);
 });
