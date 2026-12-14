@@ -1,0 +1,572 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Cash shift resumption browser",
+    "version": "1.0.0",
+    "description": "Explicit request to resume a current shift. No cash mutation.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.opencomerix.example/api/v1",
+      "description": "Illustrative TLS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Finance",
+      "description": "Cash owner operations."
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "paths": {
+    "/finance/cash-shift-resumptions": {
+      "post": {
+        "tags": [
+          "Finance"
+        ],
+        "operationId": "resumeCashShift",
+        "summary": "Resume a currently open shift",
+        "description": "Finance authenticates the Gateway workload and delegated actor and verifies the exact request before any resource lookup. Check organization, branch, active register and POS, exact still-open shift and current responsible account under local serialization. Refuse a foreign actor without revealing shift status. Release SQL before contacting Identity. Only Finance after those checks may request resumption authorization. Recheck those conditions, unchanged shift version, authority and deadline under exclusion before success. Fail closed on drift, closure, missing state or uncertainty. No network under SQL locks.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Same UUIDv7 as body.operation_id; never replace after timeout."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "Exact allowed origin; no credentialed wildcard."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "description": "RAM token bound to current session; validated at gateway."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Current shift and POS checked. No representation.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "finance_invalid_request"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_session_invalid_or_expired"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_access_denied",
+                            "identity_reauthentication_required",
+                            "gateway_csrf_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "finance_resource_not_found"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 406
+                        },
+                        "code": {
+                          "enum": [
+                            "platform_not_acceptable"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "finance_cash_shift_required",
+                            "finance_cash_shift_not_open",
+                            "finance_version_conflict",
+                            "finance_state_conflict",
+                            "finance_operation_conflict",
+                            "finance_idempotency_key_reused",
+                            "finance_idempotency_request_in_progress"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 413
+                        },
+                        "code": {
+                          "enum": [
+                            "platform_payload_too_large"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "platform_unsupported_media_type"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds until retry when estimable.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 429
+                        },
+                        "code": {
+                          "enum": [
+                            "platform_rate_limited"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 500
+                        },
+                        "code": {
+                          "enum": [
+                            "platform_internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds until retry when estimable.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "platform_dependency_unavailable",
+                            "platform_capacity_exhausted"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Stable Problem Details; cross-tenant resources are not disclosed.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 504
+                        },
+                        "code": {
+                          "enum": [
+                            "gateway_deadline_exceeded"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "finance.cash.open",
+        "x-canonicalization": "finance-request-v1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/finance-cash-resumption-v1.schema.json"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-oc_session",
+        "description": "Current session, approved proven device, selected tenant and MFA."
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-error-catalog": "../../../../common/errors/v10/error-catalog-v10.json",
+  "x-resumption": {
+    "purpose": "Separate explicit resumption from cash reads and new openings. No change to the shift, balance, stock, sales or payments. No subscription, quota administration, handover or offline authority.",
+    "gateway": "Exact POST /api/v1/finance/cash-shift-resumptions. One request per explicit resume. Require TLS, session, same-origin and CSRF, strict JSON without duplicate members, no compression, at most 1 MiB. Reject repeated headers. Require Idempotency-Key equal to operation_id. Bind finance-request-v1 SHA-256 of the complete JCS request, including path, key and body. Never substitute an open or a sale, automatically replay or fall back to a GET.",
+    "delegation": "Use existing Finance workload profiles and validation. Gateway obtains only a request-bound delegation from Identity. Recheck current session, MFA, proven approved device, active membership, finance.cash.open, organization, branch and POS. No entitlement issued on delegation. Reads retain finance.cash.read independently and never acquire or renew a grant.",
+    "owner": "Finance authenticates the Gateway workload and delegated actor and verifies the exact request before any resource lookup. Check organization, branch, active register and POS, exact still-open shift and current responsible account under local serialization. Refuse a foreign actor without revealing shift status. Release SQL before contacting Identity. Only Finance after those checks may request resumption authorization. Supply shift_version from that locked snapshot to Identity. Recheck those conditions, unchanged shift version, authority and deadline under exclusion. Atomically commit the exact verified resumption intent, shift version and decision reference with audit before confirming to Identity. Rollback or denial prohibits confirmation. Fail closed on drift, closure, missing state or uncertainty. No network under SQL locks.",
+    "decision": "Identity independently requires the Finance workload, matching live delegation, signal, actor, request hash, finance.cash.open, credentials, MFA, membership, scope and device again. The initial authorization only checks human authority. It must never acquire, install, renew or activate eligibility. Bind the single-use decision_ref durably to this exact delegation, actor, device, request, assignment generation, signal, shift_version and original exclusive deadline. Revalidate after waits. Never use the grant for human authority. Retain ID-04 and all original limits. No Licensing calls on sales in this profile. Fail closed on missing or expired evidence for new sales, preserve authorized replay, number recovery and safe closure.",
+    "recovery": "Persist the exact intent and digest under organization and operation_id at Finance. A changed payload, actor or device conflicts. Retain replay protection at least seven days. An identical replay requires fresh authority, ownership, still-open shift and current entitlement. No cached success confers authority. On uncertain outcome keep the same key for explicit recovery. No new shift, balance mutation or second sale. Response 204 only, no data or grant sent to the browser.",
+    "observability": "Record transitions atomically. Count resumption separately from acquisition, renewal, local sale checks and withdrawal. No credentials, signed bytes, payloads, hashes or identifying labels in telemetry.",
+    "confirmation": "Only after the Finance commit, outside SQL, Finance confirms with its own authenticated workload, the same delegation, signal, canonical request, shift_version and decision_ref. Identity checks exact correspondence and current human authority, consumes the reference once under exclusion and rejects mismatches, concurrent reuse, stale versions and expiry. Only at this step check the local grant and on missing or expired evidence acquire once with the dedicated resumeCashShift proof. Before installation recheck authority, binding, version, withdrawal fence, keys and all original deadlines including the first authorization and the check response. An earlier denial, missing confirmation, failure or expired budget cannot authorize installation. Never wait for renewal of valid evidence. No automatic retry. Finance reports success only after the matching 204 within budget. A lost reply is uncertain. Recovery rechecks the current shift and authority with the same immutable intent and fresh delegation and decision, without duplicating an effect or trusting a prior approval. A later closure still blocks sales at Finance."
+  }
+}

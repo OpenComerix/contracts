@@ -1,3 +1,4 @@
+import {beforeResumption} from '../../tools/architecture/cash-resumption-history.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +14,7 @@ const prior = createGitReader()(fileURLToPath(root), posConsumerBase);
 const registry = 'registry/contracts.json';
 const index = 'registry/consumers/index.json';
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
-const read = file => readFileSync(new URL(file, root));
+const read = file => beforeResumption(file, readFileSync(new URL(file, root)), {local:true});
 const commits = {
   "gateway-bff": "9e32d14d6abcbe3c96539d0dd349176d7f4968f3",
   "identity-tenancy": "a54067a690c373531a90f5ac8f4b3c6e39a67e22",

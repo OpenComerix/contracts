@@ -1,3 +1,4 @@
+import {beforeResumption,resumptionScope} from './cash-resumption-history.mjs';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { createGitReader } from './git-source.mjs';
@@ -31,16 +32,18 @@ function matches(path, bytes, options) {
 // Only historical views may map this exact successor back to its original bytes.
 // A single projection cannot certify the rest of the current tree.
 export function beforePosConsumers(path, bytes, options) {
+  bytes=beforeResumption(path,bytes,options);
   if (path === addition || !Object.hasOwn(approved, path)) return bytes;
   return matches(path, bytes, options) ? prior(path) : bytes;
 }
 
 export function checkPosConsumers(read, options) {
   for (const path of posConsumerPaths)
-    assert(matches(path, read(path), options), 'POS_CONSUMER_DRIFT:' + path);
+    assert(matches(path, beforeResumption(path,read(path),options), options), 'POS_CONSUMER_DRIFT:' + path);
 }
 
 export function posConsumerScope(allowed, bytes, read, options) {
+  ({registry:bytes,read}=resumptionScope(allowed,bytes,read,options));
   if (!matches(registry, bytes, options)) return { registry: bytes, read };
   const live = new Map([[registry, bytes]]);
   checkPosConsumers(path => {

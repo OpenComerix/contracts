@@ -1,0 +1,519 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v2/identity-pos-check-v2.schema.json",
+  "title": "POS check, daily eligibility and withdrawal protocol. Decoded claims only. Verify every signature and semantic constraint.",
+  "$defs": {
+    "workload": {
+      "type": "object",
+      "required": [
+        "iss",
+        "caller",
+        "jti",
+        "workload_credential_version",
+        "type",
+        "aud",
+        "iat",
+        "exp",
+        "purpose"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "caller": {
+          "const": "identity-tenancy"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$",
+          "maxLength": 64
+        },
+        "type": {
+          "const": "service"
+        },
+        "aud": {
+          "const": "licensing.pos-check"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "purpose": {
+          "const": "checkPosAssignment"
+        }
+      }
+    },
+    "proof": {
+      "type": "object",
+      "required": [
+        "iss",
+        "caller",
+        "jti",
+        "workload_credential_version",
+        "type",
+        "aud",
+        "issued_at_ms",
+        "expires_at_ms",
+        "workload_sha256",
+        "command_sha256",
+        "membership_id",
+        "operation_id",
+        "permission"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "caller": {
+          "const": "identity-tenancy"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$",
+          "maxLength": 64
+        },
+        "type": {
+          "const": "pos-check"
+        },
+        "aud": {
+          "const": "licensing.pos-check.proof"
+        },
+        "issued_at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expires_at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "workload_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "command_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "membership_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "operation_id": {
+          "enum": [
+            "createPosCashRegister",
+            "openCashShift",
+            "finalizeOnlineSale",
+            "resumeCashShift"
+          ]
+        },
+        "permission": {
+          "enum": [
+            "finance.cash.configure",
+            "finance.cash.open",
+            "sales.finalize"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "operation_id": {
+              "const": "createPosCashRegister"
+            },
+            "permission": {
+              "const": "finance.cash.configure"
+            }
+          },
+          "required": [
+            "operation_id",
+            "permission"
+          ]
+        },
+        {
+          "properties": {
+            "operation_id": {
+              "const": "openCashShift"
+            },
+            "permission": {
+              "const": "finance.cash.open"
+            }
+          },
+          "required": [
+            "operation_id",
+            "permission"
+          ]
+        },
+        {
+          "properties": {
+            "operation_id": {
+              "const": "finalizeOnlineSale"
+            },
+            "permission": {
+              "const": "sales.finalize"
+            }
+          },
+          "required": [
+            "operation_id",
+            "permission"
+          ]
+        },
+        {
+          "properties": {
+            "operation_id": {
+              "const": "resumeCashShift"
+            },
+            "permission": {
+              "const": "finance.cash.open"
+            }
+          }
+        }
+      ]
+    },
+    "eligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "aud",
+        "type",
+        "jti",
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "assignment_id",
+        "generation",
+        "command_sha256",
+        "issued_at_ms",
+        "expires_at_ms"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "aud": {
+          "const": "identity-tenancy.pos-eligibility"
+        },
+        "type": {
+          "const": "pos-eligibility"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "branch_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "pos_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "assignment_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "command_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "issued_at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expires_at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "renewalProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "caller",
+        "jti",
+        "workload_credential_version",
+        "type",
+        "aud",
+        "issued_at_ms",
+        "expires_at_ms",
+        "workload_sha256",
+        "command_sha256"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "caller": {
+          "const": "identity-tenancy"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$",
+          "maxLength": 64
+        },
+        "type": {
+          "const": "pos-renewal"
+        },
+        "aud": {
+          "const": "licensing.pos-renewal.proof"
+        },
+        "issued_at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expires_at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "workload_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "command_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "withdrawal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "aud",
+        "type",
+        "jti",
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "assignment_id",
+        "generation",
+        "issued_at_ms"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "aud": {
+          "const": "identity-tenancy.pos-withdrawal"
+        },
+        "type": {
+          "const": "pos-withdrawal"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "branch_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "pos_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "assignment_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "issued_at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "withdrawalAck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "aud",
+        "type",
+        "jti",
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "assignment_id",
+        "generation",
+        "withdrawal_sha256",
+        "issued_at_ms"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "aud": {
+          "const": "licensing.pos-withdrawal-ack"
+        },
+        "type": {
+          "const": "pos-withdrawal-ack"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "branch_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "pos_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque reference from Identity, exact match without coercion."
+        },
+        "assignment_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "withdrawal_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "issued_at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/workload"
+    },
+    {
+      "$ref": "#/$defs/proof"
+    },
+    {
+      "$ref": "#/$defs/eligibility"
+    },
+    {
+      "$ref": "#/$defs/renewalProof"
+    },
+    {
+      "$ref": "#/$defs/withdrawal"
+    },
+    {
+      "$ref": "#/$defs/withdrawalAck"
+    }
+  ]
+}

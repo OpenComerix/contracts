@@ -1,3 +1,4 @@
+import {resumptionScope} from '../../tools/architecture/cash-resumption-history.mjs';
 import { beforePosConsumers, posConsumerPaths } from '../../tools/architecture/pos-consumers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -49,7 +50,9 @@ test('historical metadata accepts exact Git bytes and limits line-ending toleran
   assert(includeCashPreparationPaths(historical, earlier(registryPath), earlier, { local: true }).equals(prior(registryPath)));
   const finance = 'registry/consumers/finance.json';
   assert(!historical.has(finance));
-  assert.deepEqual(allowed, new Set([...historical, ...posConsumerPaths]));
+  const extra=new Set();
+  resumptionScope(extra,registry,read,{local:true});
+  assert.deepEqual(allowed, new Set([...historical, ...posConsumerPaths,...extra]));
   assert.throws(() => includeCashPreparationPaths(new Set(), registry,
     file => file === finance ? earlier(file) : read(file), { local: true }),
     /POS_CONSUMER_DRIFT:registry\/consumers\/finance\.json/);
