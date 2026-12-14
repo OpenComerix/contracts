@@ -1,0 +1,576 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Internal POS eligibility",
+    "description": "Private POS eligibility for Identity. Separate one-time operation checks and renewable signed assignment evidence. No administrative privileges.",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://licensing.internal.example"
+    }
+  ],
+  "security": [
+    {
+      "posWorkload": [],
+      "posProof": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Licensing",
+      "description": "POS assignment owner."
+    }
+  ],
+  "paths": {
+    "/api/v1/internal/licensing/pos-assignment-checks": {
+      "post": {
+        "operationId": "checkPosAssignment",
+        "tags": [
+          "Licensing"
+        ],
+        "summary": "Check an assignment or renew its signed eligibility",
+        "description": "Identity only. Require the exclusive workload and a distinct proof for each request. No HTTP caching or callback. The signed entitlement is separate from any operation result.",
+        "security": [
+          {
+            "posWorkload": [],
+            "posProof": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/CheckRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RenewalRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A fresh eligibility decision bound to the exact command. An unknown result never authorizes.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-POS-Valid-Until-Ms": {
+                "required": true,
+                "description": "Single exclusive UTC epoch millisecond upper bound. Return 0 on a non-eligible outcome. Reject absent, repeated or malformed headers.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 16,
+                  "pattern": "^(0|[1-9][0-9]{0,15})$"
+                }
+              },
+              "X-POS-Eligibility": {
+                "required": true,
+                "description": "One compact Licensing JWS for eligible only. Literal none otherwise. Reject missing, multiple or malformed values.",
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 16384,
+                      "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]{86}$"
+                    },
+                    {
+                      "const": "none"
+                    }
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckResult"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Renewal only. Same active assignment, freshly signed eligibility. No operation authority.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-POS-Eligibility": {
+                "required": true,
+                "description": "One replacement Licensing JWS. Reject missing, multiple or malformed values.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 16384,
+                  "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]{86}$"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request. No assignment details. No positive authority.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credential. No assignment details. No positive authority.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authority refused. No assignment details. No positive authority.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large. No assignment details. No positive authority.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type. No assignment details. No positive authority.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity exceeded. No assignment details. No positive authority.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure. No assignment details. No positive authority.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable or budget exhausted. No assignment details. No positive authority.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "posWorkload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "posProof": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-POS-Check-Proof"
+      }
+    },
+    "schemas": {
+      "CheckRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contract",
+          "command_id",
+          "organization_id",
+          "action",
+          "actor_id",
+          "data"
+        ],
+        "properties": {
+          "contract": {
+            "const": "licensing.pos-assignment.v1"
+          },
+          "command_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "organization_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Opaque reference from Identity, exact match without coercion."
+          },
+          "action": {
+            "const": "check"
+          },
+          "actor_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Opaque reference from Identity, exact match without coercion."
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "branch_id",
+              "pos_id",
+              "device_id",
+              "assignment_id",
+              "generation",
+              "operation_id",
+              "canonicalization_version",
+              "request_hash"
+            ],
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Opaque reference from Identity, exact match without coercion."
+              },
+              "pos_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Opaque reference from Identity, exact match without coercion."
+              },
+              "device_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Opaque reference from Identity, exact match without coercion."
+              },
+              "assignment_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "maxLength": 36
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "canonicalization_version": {
+                "type": "string"
+              },
+              "request_hash": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64,
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "oneOf": [
+              {
+                "properties": {
+                  "operation_id": {
+                    "enum": [
+                      "createPosCashRegister",
+                      "openCashShift"
+                    ]
+                  },
+                  "canonicalization_version": {
+                    "const": "finance-request-v1"
+                  }
+                },
+                "required": [
+                  "operation_id",
+                  "canonicalization_version"
+                ]
+              },
+              {
+                "properties": {
+                  "operation_id": {
+                    "const": "finalizeOnlineSale"
+                  },
+                  "canonicalization_version": {
+                    "const": "sales-request-v1"
+                  }
+                },
+                "required": [
+                  "operation_id",
+                  "canonicalization_version"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "CheckResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contract",
+          "command_id",
+          "organization_id",
+          "action",
+          "command_sha256",
+          "outcome"
+        ],
+        "properties": {
+          "contract": {
+            "const": "licensing.pos-assignment.result.v1"
+          },
+          "command_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "organization_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Opaque reference from Identity, exact match without coercion."
+          },
+          "action": {
+            "const": "check"
+          },
+          "command_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "minLength": 64,
+            "maxLength": 64
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "not_authorized",
+              "quota_exhausted",
+              "unavailable",
+              "assignment_conflict",
+              "invalid_transition",
+              "idempotency_conflict",
+              "invalid_grant",
+              "handover_required"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "branch_id",
+              "pos_id",
+              "device_id",
+              "assignment_id",
+              "generation"
+            ],
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Opaque reference from Identity, exact match without coercion."
+              },
+              "pos_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Opaque reference from Identity, exact match without coercion."
+              },
+              "device_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Opaque reference from Identity, exact match without coercion."
+              },
+              "assignment_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "maxLength": 36
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "data",
+              "outcome"
+            ],
+            "not": {
+              "required": [
+                "reason"
+              ],
+              "properties": {
+                "reason": {}
+              }
+            },
+            "properties": {
+              "outcome": {
+                "const": "eligible"
+              },
+              "data": {}
+            }
+          },
+          {
+            "required": [
+              "reason",
+              "outcome"
+            ],
+            "not": {
+              "required": [
+                "data"
+              ],
+              "properties": {
+                "data": {}
+              }
+            },
+            "properties": {
+              "outcome": {
+                "const": "denied"
+              },
+              "reason": {
+                "not": {
+                  "const": "unavailable"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "reason",
+              "outcome"
+            ],
+            "not": {
+              "required": [
+                "data"
+              ],
+              "properties": {
+                "data": {}
+              }
+            },
+            "properties": {
+              "outcome": {
+                "const": "unknown"
+              },
+              "reason": {
+                "const": "unavailable"
+              }
+            }
+          }
+        ]
+      },
+      "RenewalRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contract",
+          "command_id",
+          "previous_grant"
+        ],
+        "properties": {
+          "contract": {
+            "const": "licensing.pos-renewal.v1"
+          },
+          "command_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "previous_grant": {
+            "type": "string",
+            "maxLength": 16384,
+            "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]{86}$"
+          }
+        }
+      }
+    }
+  },
+  "x-pos-security": {
+    "workload": "Only identity-tenancy.pos-check, OAuth v9 client_credentials, existing service token validation, lifetime <=300 seconds. Require active generation for issue, acquisition, verification and dispatch. Never reuse a retired credential version. Use bounded private RAM by instance, issuer, audience, purpose and credential generation only. No client-selected identity or downgrade. Bind the proof to SHA-256 lowercase hex of the exact compact service JWT in ASCII. Apply identity/http/shared/v1/identity-cash-workloads-policy-v1.json reuse and generation_cutover rules in full, substituting only the fixed POS check profile and purpose for cash_operation. One private entry and one acquisition per profile, independent deadlines and cancellation, discard late completions. Verify on each use. Use the earlier of verified exp and monotonic expires_in counted from before acquisition, require remaining budget and strictly more than 2000 ms to reuse. Invalidate on clock rollback, shutdown, configuration change, failed verification, matching invalid workload or expiry. No automatic retry or eviction on user denial.",
+    "proof": "Identity issues one compact ES256 JWS per check. Pin issuer, audience, algorithm, P-256 keys and kid by verified configuration. Distinct proof signing key and key set from workload, device and audit keys. Require exact protected header {alg:ES256,typ:pos-check+jwt,kid} for CheckRequest or typ pos-renewal+jwt with a separate pinned renewal key for RenewalRequest. No duplicate names, untrusted keys, compression, noncanonical base64url or extra headers. Exactly one Authorization Bearer and one X-POS-Check-Proof. Never trust client headers. Reject retired or unavailable keys, generation or configuration on any replica. No fallback. Drain or isolate old instances before declaring withdrawal. Keep the generation permit until completion.",
+    "binding": "For CheckRequest only. Require both claim sets and cryptographic signatures. Bind command_sha256 to UTF-8 JCS SHA-256 of the complete check command and compare operation_id, permission, generation of the credential and token digest. Identity constructs the command using authoritative actor, organization, branch, POS, assignment, generation and approved proven device. Verify active session, membership, operator permission, MFA and exact scopes, canonicalization version and hash of the original protected action. The proof conveys that current decision. No browser-supplied evidence. No grant or assignment administration. No callback to Identity.",
+    "time": "Require iat <= now < exp in seconds and issued_at_ms <= now_ms < expires_at_ms. Proof lifetime at most 2000 ms and never beyond the remaining original authorization budget, session, delegation, workload or key validity. Deduct elapsed time monotonically from before authorization including credential, network and SQL waits. No positive clock skew. Recheck after waits, before commit and before returning or using a decision. Atomically consume each proof jti once across replicas through its expiry, scoped to issuer and audience. Deny on replay or unavailable replay protection.",
+    "flow": "On missing or expired eligibility, a fresh CheckRequest is allowed only for createPosCashRegister, openCashShift and final acceptance of a new finalizeOnlineSale. Preserve ID-04 entry, authorized replay lookup, distinct fresh final authorization, zone, status read permission and prior durable obligations. Acquire the grant on opening or resuming with a real protected action, never synthesize an action. Concurrent misses share only the grant for the exact binding. Consult Licensing after releasing Identity SQL, before returning final approval. No network inside SQL. Under exclusion Licensing reconciles pending cuts and compares the active binding. No authorization from a receipt or previous decision. One request, no automatic retry. After the call or a shared wait and before granting, Identity must perform a fresh local check of the same account, session, credential, membership, organization, proven approved device, assignment reference and generation, branch and POS scope, permission, MFA, delegation and current branch zone and version where applicable. Reject revocation, drift or insufficient budget. Recheck under local authority before commit and publication. A previous authorization cannot substitute for this step.",
+    "response": "For CheckRequest only. Accept only a timely authenticated TLS response to this request, HTTP 200, matching contract, organization, command_id, command_sha256, check action, eligible outcome and all five binding fields exactly. Validate the full closed schema. Everything else fails closed. Preserve denied versus unknown and no-store on all responses. No credentials, bodies, identifiers or proofs in telemetry. TLS required outside isolated local tests. Keep disabled until both ends and provisioning are ready. To retire, stop new callers and drain outstanding checks before retiring receiver keys. Never silently skip a required check. For denied or unknown require X-POS-Valid-Until-Ms equal to 0 and X-POS-Eligibility equal to none. Never cache or replay an operation decision.",
+    "cut": "For a CheckRequest, perform a serialized Licensing check under current quota after all lock waits. Return X-POS-Valid-Until-Ms for eligible as the earliest exclusive deadline of the proof, technical credentials, keys, applicable grants and any scheduled withdrawal. Bound conservatively by the earliest active extra expiry even if unused. Require a single safe positive decimal timestamp within proof validity. Reject uncertainty or a deadline reached at any hop. Identity shortens its existing remaining decision budget to this bound with monotonic elapsed time and conservative clock uncertainty. Sales and Finance must enforce the reduced deadline after waits and immediately before new durable acceptance. Never extend the original budget."
+  },
+  "x-claims": {
+    "$ref": "../../../../identity/http/shared/v1/identity-pos-check-v1.schema.json"
+  },
+  "x-runtime-demonstrated": false,
+  "x-pos-eligibility": {
+    "maximum_lifetime_ms": 86400000,
+    "renew_before_ms": 3600000,
+    "issue": "Only Licensing can sign eligibility. On eligible CheckRequest (200) or successful RenewalRequest (204), under the same serialization reconcile all due quota changes, reject pending cuts, require the exact active binding and generation, and issue a distinct JWS. Set issued_at_ms to trusted UTC now after waits and expires_at_ms to the earliest of issuance plus maximum_lifetime_ms, key cutoff, scheduled withdrawal and any active or scheduled extra expiry even if unused. Never slide expiry on use. No subscription expiry for the free base slot. This does not extend a proof, human authorization, service credential, session, delegation, shift or acceptance deadline.",
+    "verify": "Only accept one X-POS-Eligibility over authenticated TLS on the matching live exchange within its proof and request deadlines. Parse closed eligibility claims. Bind command_sha256 to UTF-8 JCS SHA-256 of this exact request. Enforce exact organization_id, branch_id, pos_id, device_id, assignment_id and generation against authoritative state. Pin Licensing issuer per environment and audience identity-tenancy.pos-eligibility. Use a distinct trusted P-256 key set, exact protected {alg:ES256,typ:pos-eligibility+jwt,kid}, canonical compact JWS and all strict proof parsing rules. Reject key withdrawal, drift, future issue, unsafe time, rollback and uncertainty. Require issued_at_ms <= now_ms < expires_at_ms and a positive lifetime at most maximum_lifetime_ms. Recheck current key, binding, signature, local fence and time on every use. Apply conservative clock uncertainty and monotonic elapsed time. Never accept any of these JWS from browsers.",
+    "local": "Only the signed entitlement can be stored privately in the authoritative Identity database by environment and full binding. Protect it as sensitive material. One current grant per binding. No reliance on L1, stale replicas or HTTP caches. During the existing authorization transaction serialize with durable withdrawal state. When valid, use it locally without a Licensing request, including at final acceptance. Preserve independent ID-04 entry, authorized replay and fresh final authorization, operation hash, account, membership, session, credentials, device proof, scopes, permission, MFA, delegation, organization, assignment, branch, zone/version and shift checks. Recheck after waits. Bound each returned decision and durable acceptance by the earlier of its original deadline and grant expiry. Never use grant evidence to authorize the actor, recover a number, administer a POS, or extend offline authority.",
+    "renewal": "For active bindings, Identity schedules one background renewal per current grant across replicas when remaining lifetime reaches renew_before_ms, with bounded staggering. Never wait for renewal while valid. Suppress renewal loops at earlier natural cutoffs. Send only RenewalRequest with the exact current compact JWS and fresh command_id. Require the same active workload, a distinct single-use renewalProof, matching workload_sha256 and command_sha256 over the full renewal request, same generation, issuer, caller, dedicated audience, replay store and 2000 ms maximum. No human action or permission is asserted. Licensing verifies the previous grant, active keys, binding, deadlines, absence of pending cuts and current quota at issuance. Renewal may only refresh an unchanged binding. Never authorize an operation or activate an assignment. Reject other response statuses, including 200, for renewal. Failure never extends validity. Discard late responses, recheck all authorities before install, and replace atomically only if the previous JWS is still current, unexpired, unfenced and the new expiry advances. For cold installs require matching empty or expired state and no fence. After expiry require fresh evidence before new protected operations. Never retry a sale.",
+    "withdrawal": "Before any explicit withdrawal, transfer, reduction or other change invalidating an assignment, Licensing serializes the exact affected set, persists pending cuts and blocks issuance or renewal for them. Deliver a signed withdrawal for each affected binding via authenticated durable delivery outside SQL transactions. Identity atomically records an irreversible tombstone even for a missing grant, blocks all new authorizations and installations across all replicas and removes the grant. Serialize authorizations and cuts on the same binding, including absent rows. Only previously authorized exact operations may finish within their original shortened limits. Record the maximum outstanding decision deadline atomically with each approval. Snapshot that durable maximum under the same exclusion at tombstone installation, including decisions during message transit. Never count from notice issuance. Acknowledge after all such decisions have finished or expired, without delaying any sale. Licensing verifies every acknowledgement and the unchanged affected set before committing the cut or reassigning capacity. No confirmation or reuse during partition, missing acknowledgements or uncertainty. Persist pending work, resume idempotently and never roll back a tombstone. A new assignment requires a new ID and higher generation. Natural expiry is exclusive without waiting for delivery. Preserve authorized recovery, history and safe closure.",
+    "delivery": "Use separate pinned signing keys and issuers per environment and message direction, exact closed withdrawal (Licensing to Identity) and withdrawalAck (Identity to Licensing) claims, typ pos-withdrawal+jwt and pos-withdrawal-ack+jwt respectively, and identical strict ES256 parsing rules. Bind withdrawal_sha256 to SHA-256 of the exact ASCII withdrawal JWS. Require exact pending jti via this digest, assignment binding, trusted issuer, audience, key and valid issuance time. Deduplicate by issuer, audience and jti with immutable digest. Persist exact signed bytes before sending. An identical pending delivery resumes the same drain. After completion reproduce the exact durable signed acknowledgement without re-signing or re-executing the cut. Block replay, collisions, substitutions, untrusted senders and forged acknowledgements. No endpoint or administration rights are introduced by these messages. Require audited delivery and recovery, coordinated key retirement and reconciliation after restore before enabling this protocol. Never serve with uncertain withdrawal state.",
+    "observability": "Count acquisition, local use, renewal, rejection, expiry, pending cuts and acknowledgements separately. Exclude tokens, proofs, payloads, hashes and identifying labels. Audit transitions atomically in the owning service.",
+    "serialization": "Before sending any notice, Licensing locks the organization locally, reconciles due changes, validates the exact authenticated administrative intention and preconditions (including handover), freezes the deterministic affected set, and commits a durable pending barrier, audit and outbox atomically. Bind organization, aggregate version, command_id, actor, canonical command digest, affected generations and exact signed notices. Only one pending mutation per organization. Replays with the same authority and digest resume it or return its original receipt. A different digest for the same ID conflicts. Defer all competing mutations of grants, assignments, reservations, transfers or base selection until completion. Never hold SQL locks across delivery. Scheduled expirations still apply at their exact instant. Cap grants at the earliest relevant scheduled cut including future extras. Do not introduce earlier invalidation of an existing grant without first fencing it. Reconcile natural cuts in order even while pending. Preserve the immutable target set including already expired targets. No replacement may activate until all required acknowledgements are durable. Finalize under exclusion against the pending version and notices, accounting for intervening scheduled cuts only. Retire fenced generations even when a natural cut has already removed them. Never substitute targets or resurrect them. For transfers the following global hold rule is mandatory before issuing any notice. Commit outcome, original immutable receipt, audit and barrier release atomically. Retain unresolved barriers through restarts and reconcile before serving uncertain state.",
+    "transfer": "In the same local transaction as the pending barrier and outbox, first verify exclusive source, different free destination and exact confirmed handover, then durably claim the destination device and handover_id globally for this intention, retaining exclusive POS and source ownership. Enforce these claims against all live, reserved, previously consumed handovers and pending transfers across organizations, including simultaneous reservations. On conflict roll back before any notice, never fence the source and leave its existing rights intact. A pending hold is not a second assignment or right to sell. Replays only resume the same intention. Keep holds across restart, timeout and missing acknowledgement. After all acknowledgements atomically convert the hold, consume the handover once, retire the old binding and reserve the same slot with a new assignment ID and higher generation. Require separate activation. If an independent natural cut has already retired the source, preserve that expiry, reject the replacement, retire the handover and release the pending device in the terminal transaction. An unexpected conflict after fencing is an integrity failure. Keep the barrier and reconcile, never reject a transfer by silently losing the source."
+  }
+}

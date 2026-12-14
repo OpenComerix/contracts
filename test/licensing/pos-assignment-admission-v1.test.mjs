@@ -1,3 +1,4 @@
+import { beforePosCheck } from '../../tools/architecture/pos-check-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -122,7 +123,7 @@ test('Git requires direct lineage and exact initial and final metadata', t => {
     }
     return git(['commit-tree', git(['write-tree']), ...parents.flatMap(p => ['-p', p]), '-m', 'Fixture']);
   };
-  const entries = initialPaths.map(path => [path, current(path)]);
+  const entries = initialPaths.map(path => [path, beforePosCheck(path, current(path), { local: true })]);
   const b = commit(sourceCommit, entries);
   const verify = finalRevision => verifyAdmission({ directory, finalRevision });
   assert.equal(verify(b).checkedCommit, b);

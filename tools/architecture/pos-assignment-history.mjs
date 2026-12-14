@@ -1,3 +1,4 @@
+import { beforePosCheck, posCheckScope } from './pos-check-history.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -56,6 +57,7 @@ const shared = new Map([
 ]);
 
 export function beforeAssignment(path, bytes, options) {
+  bytes = beforePosCheck(path, bytes, options);
   if (path !== registry && path !== '.github/workflows/ci.yml') return bytes;
   const hash = digest(bytes, options);
   if (hash !== source.get(path) && hash !== admission.get(path)) return bytes;
@@ -63,6 +65,7 @@ export function beforeAssignment(path, bytes, options) {
 }
 
 export function assignmentScope(allowed, bytes, read, options) {
+  ({ registry: bytes, read } = posCheckScope(allowed, bytes, read, options));
   const previous = beforeAssignment(registry, bytes, options);
   if (previous === bytes) return { registry: bytes, read };
   const pins = digest(bytes, options) === source.get(registry) ? source : admission;

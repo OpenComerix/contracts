@@ -1,3 +1,4 @@
+import { beforePosCheck } from '../../tools/architecture/pos-check-history.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -99,6 +100,7 @@ export function verifyAdmission({ directory = root, finalRevision = null, readCu
     ],
     registrySha256: sha256(metadata.get(registryPath)),
     projectMetadata(path, bytes) {
+      bytes = beforePosCheck(path, bytes, { local: finalRevision === null });
       if (metadata.has(path)) assert(bytes.equals(metadata.get(path)), 'POS_METADATA:' + path);
       return bytes;
     },
