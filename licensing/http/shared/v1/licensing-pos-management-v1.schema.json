@@ -1,0 +1,2856 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/licensing/http/shared/v1/licensing-pos-management-v1.schema.json",
+  "title": "Private administrative profiles, exact management exchange and handover evidence",
+  "$defs": {
+    "GatewayWorkload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "caller",
+        "jti",
+        "workload_credential_version",
+        "type",
+        "aud",
+        "iat",
+        "exp",
+        "purpose"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$",
+          "maxLength": 64
+        },
+        "type": {
+          "const": "service"
+        },
+        "aud": {
+          "const": "identity-tenancy.pos-management"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "purpose": {
+          "const": "forwardPosManagement"
+        }
+      }
+    },
+    "ManagementWorkload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "caller",
+        "jti",
+        "workload_credential_version",
+        "type",
+        "aud",
+        "iat",
+        "exp",
+        "purpose"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "caller": {
+          "const": "identity-tenancy"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$",
+          "maxLength": 64
+        },
+        "type": {
+          "const": "service"
+        },
+        "aud": {
+          "const": "licensing.pos-management"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "purpose": {
+          "const": "managePosAssignment"
+        }
+      }
+    },
+    "Proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "jti",
+        "environment",
+        "issued_at_ms",
+        "expires_at_ms",
+        "type",
+        "aud",
+        "caller",
+        "workload_credential_version",
+        "workload_sha256",
+        "command_sha256",
+        "request_sha256",
+        "signal_sha256",
+        "organization_id",
+        "actor_id",
+        "operation_id",
+        "action",
+        "membership_id",
+        "holder_membership_id",
+        "proven_device_id",
+        "permission",
+        "authority_sha256",
+        "mfa_verified_at_ms",
+        "authority_expires_at_ms",
+        "holder_generation"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issued_at_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expires_at_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "const": "pos-management"
+        },
+        "aud": {
+          "const": "licensing.pos-management"
+        },
+        "caller": {
+          "const": "identity-tenancy"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$",
+          "maxLength": 64
+        },
+        "workload_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "command_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signal_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "actor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "action": {
+          "enum": [
+            "list",
+            "result",
+            "reserve",
+            "activate",
+            "release",
+            "revoke",
+            "transfer"
+          ]
+        },
+        "membership_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "holder_membership_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "proven_device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "permission": {
+          "const": "licensing.pos.manage"
+        },
+        "authority_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mfa_verified_at_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "authority_expires_at_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "holder_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "Closure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "jti",
+        "environment",
+        "issued_at_ms",
+        "expires_at_ms",
+        "aud",
+        "type",
+        "operation_id",
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "assignment_id",
+        "generation",
+        "replacement_device_id",
+        "handover_id",
+        "barrier_id",
+        "barrier_version",
+        "owner",
+        "cash_shift_id",
+        "shift_version",
+        "closed",
+        "drained"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issued_at_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expires_at_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "aud": {
+          "const": "licensing.pos-management"
+        },
+        "type": {
+          "const": "pos-handover"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "branch_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "pos_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "assignment_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "replacement_device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "handover_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "barrier_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "barrier_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "owner": {
+          "const": "finance"
+        },
+        "cash_shift_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "shift_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "closed": {
+          "const": true
+        },
+        "drained": {
+          "const": true
+        }
+      }
+    },
+    "Delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "jti",
+        "environment",
+        "issued_at_ms",
+        "expires_at_ms",
+        "aud",
+        "type",
+        "operation_id",
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "assignment_id",
+        "generation",
+        "replacement_device_id",
+        "handover_id",
+        "barrier_id",
+        "barrier_version",
+        "owner",
+        "final_sequence",
+        "synchronized",
+        "sealed"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issued_at_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expires_at_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "aud": {
+          "const": "licensing.pos-management"
+        },
+        "type": {
+          "const": "pos-handover"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "branch_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "pos_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "assignment_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "replacement_device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "handover_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "barrier_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "barrier_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "owner": {
+          "const": "offline-sync"
+        },
+        "final_sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "synchronized": {
+          "const": true
+        },
+        "sealed": {
+          "const": true
+        }
+      }
+    },
+    "Request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "cursor"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "list"
+            },
+            "cursor": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "original_action",
+            "original_sha256"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "result"
+            },
+            "original_action": {
+              "enum": [
+                "reserve",
+                "activate",
+                "release",
+                "revoke",
+                "transfer"
+              ]
+            },
+            "original_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "branch_id",
+            "pos_id",
+            "device_id"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "reserve"
+            },
+            "branch_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "pos_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "device_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "branch_id",
+            "pos_id",
+            "device_id",
+            "assignment_id",
+            "generation"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "activate"
+            },
+            "branch_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "pos_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "device_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "branch_id",
+            "pos_id",
+            "device_id",
+            "assignment_id",
+            "generation"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "release"
+            },
+            "branch_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "pos_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "device_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "branch_id",
+            "pos_id",
+            "device_id",
+            "assignment_id",
+            "generation"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "revoke"
+            },
+            "branch_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "pos_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "device_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "branch_id",
+            "pos_id",
+            "device_id",
+            "assignment_id",
+            "generation",
+            "replacement_device_id",
+            "handover_id",
+            "closure_jws",
+            "delivery_jws"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "transfer"
+            },
+            "branch_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "pos_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "device_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "replacement_device_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "handover_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "closure_jws": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384,
+              "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]{86}$"
+            },
+            "delivery_jws": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384,
+              "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]{86}$"
+            }
+          }
+        }
+      ]
+    },
+    "Response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "request_sha256",
+            "version",
+            "effective_slots",
+            "used_slots",
+            "assignments",
+            "next_cursor"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "list"
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "effective_slots": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "used_slots": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "assignments": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "organization_id",
+                  "branch_id",
+                  "pos_id",
+                  "device_id",
+                  "assignment_id",
+                  "generation",
+                  "state",
+                  "is_base"
+                ],
+                "properties": {
+                  "organization_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "branch_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "pos_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "device_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "assignment_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "maxLength": 36
+                  },
+                  "generation": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "state": {
+                    "enum": [
+                      "reserved",
+                      "active",
+                      "withdrawing"
+                    ]
+                  },
+                  "is_base": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "next_cursor": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "request_sha256",
+            "status"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "enum": [
+                "reserve",
+                "activate",
+                "release",
+                "revoke",
+                "transfer"
+              ]
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "const": "pending"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "request_sha256",
+            "status"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "enum": [
+                "reserve",
+                "activate",
+                "release",
+                "revoke",
+                "transfer"
+              ]
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "const": "absent"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "request_sha256",
+            "status",
+            "receipt"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "reserve"
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "const": "terminal"
+            },
+            "receipt": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "organization_id",
+                    "contract",
+                    "command_id",
+                    "command_sha256",
+                    "action",
+                    "outcome",
+                    "data"
+                  ],
+                  "properties": {
+                    "organization_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "contract": {
+                      "const": "licensing.pos-assignment.result.v1"
+                    },
+                    "command_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "maxLength": 36
+                    },
+                    "command_sha256": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "action": {
+                      "const": "reserve"
+                    },
+                    "outcome": {
+                      "const": "reserved"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "branch_id",
+                        "pos_id",
+                        "device_id",
+                        "assignment_id",
+                        "generation"
+                      ],
+                      "properties": {
+                        "branch_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "pos_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "device_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "assignment_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "maxLength": 36
+                        },
+                        "generation": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "organization_id",
+                    "contract",
+                    "command_id",
+                    "command_sha256",
+                    "action",
+                    "outcome",
+                    "reason"
+                  ],
+                  "properties": {
+                    "organization_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "contract": {
+                      "const": "licensing.pos-assignment.result.v1"
+                    },
+                    "command_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "maxLength": 36
+                    },
+                    "command_sha256": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "action": {
+                      "const": "reserve"
+                    },
+                    "outcome": {
+                      "const": "denied"
+                    },
+                    "reason": {
+                      "enum": [
+                        "quota_exhausted",
+                        "assignment_conflict",
+                        "invalid_transition",
+                        "handover_required"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "request_sha256",
+            "status",
+            "receipt"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "activate"
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "const": "terminal"
+            },
+            "receipt": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "organization_id",
+                    "contract",
+                    "command_id",
+                    "command_sha256",
+                    "action",
+                    "outcome",
+                    "data"
+                  ],
+                  "properties": {
+                    "organization_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "contract": {
+                      "const": "licensing.pos-assignment.result.v1"
+                    },
+                    "command_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "maxLength": 36
+                    },
+                    "command_sha256": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "action": {
+                      "const": "activate"
+                    },
+                    "outcome": {
+                      "const": "active"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "branch_id",
+                        "pos_id",
+                        "device_id",
+                        "assignment_id",
+                        "generation"
+                      ],
+                      "properties": {
+                        "branch_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "pos_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "device_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "assignment_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "maxLength": 36
+                        },
+                        "generation": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "organization_id",
+                    "contract",
+                    "command_id",
+                    "command_sha256",
+                    "action",
+                    "outcome",
+                    "reason"
+                  ],
+                  "properties": {
+                    "organization_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "contract": {
+                      "const": "licensing.pos-assignment.result.v1"
+                    },
+                    "command_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "maxLength": 36
+                    },
+                    "command_sha256": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "action": {
+                      "const": "activate"
+                    },
+                    "outcome": {
+                      "const": "denied"
+                    },
+                    "reason": {
+                      "enum": [
+                        "quota_exhausted",
+                        "assignment_conflict",
+                        "invalid_transition",
+                        "handover_required"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "request_sha256",
+            "status",
+            "receipt"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "release"
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "const": "terminal"
+            },
+            "receipt": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "organization_id",
+                    "contract",
+                    "command_id",
+                    "command_sha256",
+                    "action",
+                    "outcome",
+                    "data"
+                  ],
+                  "properties": {
+                    "organization_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "contract": {
+                      "const": "licensing.pos-assignment.result.v1"
+                    },
+                    "command_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "maxLength": 36
+                    },
+                    "command_sha256": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "action": {
+                      "const": "release"
+                    },
+                    "outcome": {
+                      "const": "released"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "branch_id",
+                        "pos_id",
+                        "device_id",
+                        "assignment_id",
+                        "generation"
+                      ],
+                      "properties": {
+                        "branch_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "pos_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "device_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "assignment_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "maxLength": 36
+                        },
+                        "generation": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "organization_id",
+                    "contract",
+                    "command_id",
+                    "command_sha256",
+                    "action",
+                    "outcome",
+                    "reason"
+                  ],
+                  "properties": {
+                    "organization_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "contract": {
+                      "const": "licensing.pos-assignment.result.v1"
+                    },
+                    "command_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "maxLength": 36
+                    },
+                    "command_sha256": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "action": {
+                      "const": "release"
+                    },
+                    "outcome": {
+                      "const": "denied"
+                    },
+                    "reason": {
+                      "enum": [
+                        "quota_exhausted",
+                        "assignment_conflict",
+                        "invalid_transition",
+                        "handover_required"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "request_sha256",
+            "status",
+            "receipt"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "revoke"
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "const": "terminal"
+            },
+            "receipt": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "organization_id",
+                    "contract",
+                    "command_id",
+                    "command_sha256",
+                    "action",
+                    "outcome",
+                    "data"
+                  ],
+                  "properties": {
+                    "organization_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "contract": {
+                      "const": "licensing.pos-assignment.result.v1"
+                    },
+                    "command_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "maxLength": 36
+                    },
+                    "command_sha256": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "action": {
+                      "const": "revoke"
+                    },
+                    "outcome": {
+                      "const": "revoked"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "branch_id",
+                        "pos_id",
+                        "device_id",
+                        "assignment_id",
+                        "generation"
+                      ],
+                      "properties": {
+                        "branch_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "pos_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "device_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "assignment_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "maxLength": 36
+                        },
+                        "generation": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "organization_id",
+                    "contract",
+                    "command_id",
+                    "command_sha256",
+                    "action",
+                    "outcome",
+                    "reason"
+                  ],
+                  "properties": {
+                    "organization_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "contract": {
+                      "const": "licensing.pos-assignment.result.v1"
+                    },
+                    "command_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "maxLength": 36
+                    },
+                    "command_sha256": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "action": {
+                      "const": "revoke"
+                    },
+                    "outcome": {
+                      "const": "denied"
+                    },
+                    "reason": {
+                      "enum": [
+                        "quota_exhausted",
+                        "assignment_conflict",
+                        "invalid_transition",
+                        "handover_required"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "actor_id",
+            "operation_id",
+            "action",
+            "request_sha256",
+            "status",
+            "receipt"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "action": {
+              "const": "transfer"
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "const": "terminal"
+            },
+            "receipt": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "organization_id",
+                    "contract",
+                    "command_id",
+                    "command_sha256",
+                    "action",
+                    "outcome",
+                    "data"
+                  ],
+                  "properties": {
+                    "organization_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "contract": {
+                      "const": "licensing.pos-assignment.result.v1"
+                    },
+                    "command_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "maxLength": 36
+                    },
+                    "command_sha256": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "action": {
+                      "const": "transfer"
+                    },
+                    "outcome": {
+                      "const": "reserved"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "branch_id",
+                        "pos_id",
+                        "device_id",
+                        "assignment_id",
+                        "generation"
+                      ],
+                      "properties": {
+                        "branch_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "pos_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "device_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "assignment_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "maxLength": 36
+                        },
+                        "generation": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "organization_id",
+                    "contract",
+                    "command_id",
+                    "command_sha256",
+                    "action",
+                    "outcome",
+                    "reason"
+                  ],
+                  "properties": {
+                    "organization_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "contract": {
+                      "const": "licensing.pos-assignment.result.v1"
+                    },
+                    "command_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "maxLength": 36
+                    },
+                    "command_sha256": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "action": {
+                      "const": "transfer"
+                    },
+                    "outcome": {
+                      "const": "denied"
+                    },
+                    "reason": {
+                      "enum": [
+                        "quota_exhausted",
+                        "assignment_conflict",
+                        "invalid_transition",
+                        "handover_required"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "HandoverControl": {
+      "type": "object",
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issued_at_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "branch_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "pos_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "assignment_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "replacement_device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "handover_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "type": {
+          "const": "pos-handover-control"
+        }
+      },
+      "required": [
+        "iss",
+        "jti",
+        "environment",
+        "issued_at_ms",
+        "operation_id",
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "assignment_id",
+        "generation",
+        "replacement_device_id",
+        "handover_id",
+        "type"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "original_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "abort_request"
+            },
+            "sender": {
+              "const": "identity-tenancy"
+            },
+            "aud": {
+              "const": "licensing"
+            },
+            "original_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "expires_at_ms",
+            "original_sha256",
+            "authority_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "prepare"
+            },
+            "sender": {
+              "const": "identity-tenancy"
+            },
+            "aud": {
+              "const": "finance"
+            },
+            "expires_at_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "original_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "authority_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "barrier_id",
+            "barrier_version",
+            "evidence_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "inspect"
+            },
+            "sender": {
+              "const": "licensing"
+            },
+            "aud": {
+              "const": "finance"
+            },
+            "barrier_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "barrier_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "barrier_id",
+            "barrier_version",
+            "evidence_sha256",
+            "request_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "held"
+            },
+            "sender": {
+              "const": "finance"
+            },
+            "aud": {
+              "const": "licensing"
+            },
+            "barrier_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "barrier_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "request_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "declined"
+            },
+            "sender": {
+              "const": "finance"
+            },
+            "aud": {
+              "const": "identity-tenancy"
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "original_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "abort"
+            },
+            "sender": {
+              "const": "licensing"
+            },
+            "aud": {
+              "const": "finance"
+            },
+            "original_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "barrier_id",
+            "barrier_version",
+            "evidence_sha256",
+            "receipt_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "retire"
+            },
+            "sender": {
+              "const": "licensing"
+            },
+            "aud": {
+              "const": "finance"
+            },
+            "barrier_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "barrier_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "receipt_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "resolution_sha256",
+            "outcome"
+          ],
+          "properties": {
+            "phase": {
+              "const": "resolved"
+            },
+            "sender": {
+              "const": "finance"
+            },
+            "aud": {
+              "const": "licensing"
+            },
+            "resolution_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "outcome": {
+              "enum": [
+                "aborted",
+                "retired"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "expires_at_ms",
+            "original_sha256",
+            "authority_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "prepare"
+            },
+            "sender": {
+              "const": "identity-tenancy"
+            },
+            "aud": {
+              "const": "offline-sync"
+            },
+            "expires_at_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "original_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "authority_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "barrier_id",
+            "barrier_version",
+            "evidence_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "inspect"
+            },
+            "sender": {
+              "const": "licensing"
+            },
+            "aud": {
+              "const": "offline-sync"
+            },
+            "barrier_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "barrier_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "barrier_id",
+            "barrier_version",
+            "evidence_sha256",
+            "request_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "held"
+            },
+            "sender": {
+              "const": "offline-sync"
+            },
+            "aud": {
+              "const": "licensing"
+            },
+            "barrier_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "barrier_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "request_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "declined"
+            },
+            "sender": {
+              "const": "offline-sync"
+            },
+            "aud": {
+              "const": "identity-tenancy"
+            },
+            "request_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "original_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "abort"
+            },
+            "sender": {
+              "const": "licensing"
+            },
+            "aud": {
+              "const": "offline-sync"
+            },
+            "original_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "barrier_id",
+            "barrier_version",
+            "evidence_sha256",
+            "receipt_sha256"
+          ],
+          "properties": {
+            "phase": {
+              "const": "retire"
+            },
+            "sender": {
+              "const": "licensing"
+            },
+            "aud": {
+              "const": "offline-sync"
+            },
+            "barrier_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "barrier_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "receipt_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "phase",
+            "sender",
+            "aud",
+            "resolution_sha256",
+            "outcome"
+          ],
+          "properties": {
+            "phase": {
+              "const": "resolved"
+            },
+            "sender": {
+              "const": "offline-sync"
+            },
+            "aud": {
+              "const": "licensing"
+            },
+            "resolution_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "outcome": {
+              "enum": [
+                "aborted",
+                "retired"
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "HolderControl": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "iss",
+            "environment",
+            "jti",
+            "issued_at_ms",
+            "type",
+            "organization_id",
+            "holder_membership_id",
+            "holder_generation",
+            "sender",
+            "aud",
+            "phase"
+          ],
+          "properties": {
+            "iss": {
+              "type": "string",
+              "format": "uri"
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "jti": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "issued_at_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "type": {
+              "const": "pos-holder"
+            },
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "holder_membership_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "holder_generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "sender": {
+              "const": "licensing"
+            },
+            "aud": {
+              "const": "identity-tenancy"
+            },
+            "phase": {
+              "enum": [
+                "designate",
+                "fence"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "iss",
+            "environment",
+            "jti",
+            "issued_at_ms",
+            "type",
+            "organization_id",
+            "holder_membership_id",
+            "holder_generation",
+            "sender",
+            "aud",
+            "phase",
+            "fence_sha256"
+          ],
+          "properties": {
+            "iss": {
+              "type": "string",
+              "format": "uri"
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "jti": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            },
+            "issued_at_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "type": {
+              "const": "pos-holder"
+            },
+            "organization_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "holder_membership_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "holder_generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "sender": {
+              "const": "identity-tenancy"
+            },
+            "aud": {
+              "const": "licensing"
+            },
+            "phase": {
+              "const": "fenced"
+            },
+            "fence_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

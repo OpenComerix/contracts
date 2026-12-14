@@ -1,3 +1,4 @@
+import {beforeManagement,managementScope} from './pos-management-history.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
@@ -84,12 +85,14 @@ const digest = (bytes, options) => sha256(options?.local && process.platform ===
   ? Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1') : bytes);
 
 export function beforeResumption(path, bytes, options) {
+  bytes=beforeManagement(path,bytes,options);
   if (!source.has(path) && !admission.has(path)) return bytes;
   const hash=digest(bytes,options);
   return hash===source.get(path) || hash===admission.get(path) ? prior(path) : bytes;
 }
 
 export function resumptionScope(allowed, bytes, read, options) {
+  ({registry:bytes,read}=managementScope(allowed,bytes,read,options));
   const earlier=beforeResumption(registry,bytes,options);
   if (earlier===bytes) return {registry:bytes,read};
   const pins=digest(bytes,options)===source.get(registry)?source:admission;

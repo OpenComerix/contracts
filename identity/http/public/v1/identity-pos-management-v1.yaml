@@ -1,0 +1,2427 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "POS management browser",
+    "version": "1.0.0",
+    "description": "Explicit holder actions only. Do not use for a sale or an eligibility check.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://pos.opencomerix.example/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "PosManagement",
+      "description": "Holder-scoped administration, independent from sale authorization."
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "paths": {
+    "/identity/pos-management": {
+      "get": {
+        "operationId": "listPosManagement",
+        "tags": [
+          "PosManagement"
+        ],
+        "summary": "List scoped POS and devices",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          }
+        ],
+        "x-permission": "licensing.pos.manage",
+        "x-holder-only": true,
+        "x-current-mfa": true,
+        "responses": {
+          "200": {
+            "description": "Authorized result for this request only",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Inventory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "identity_invalid_request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "identity_session_invalid_or_expired",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_session_invalid_or_expired"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "identity_access_denied or identity_reauthentication_required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_access_denied",
+                            "identity_reauthentication_required"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "identity_idempotency_key_reused",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "platform_payload_too_large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "platform_unsupported_media_type",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "platform_rate_limited",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "platform_dependency_unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/pos-management/operations/{operation_id}": {
+      "get": {
+        "operationId": "getPosManagementResult",
+        "tags": [
+          "PosManagement"
+        ],
+        "summary": "Recover one administration result",
+        "parameters": [
+          {
+            "name": "operation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 36
+            }
+          },
+          {
+            "name": "original_action",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "create",
+                "reserve",
+                "activate",
+                "release",
+                "revoke",
+                "transfer"
+              ]
+            }
+          },
+          {
+            "name": "original_sha256",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "x-permission": "licensing.pos.manage",
+        "x-holder-only": true,
+        "x-current-mfa": true,
+        "responses": {
+          "200": {
+            "description": "Authorized recovery only. Absent requires serialized proof of no effect or pending work for this intent.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "identity_invalid_request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "identity_session_invalid_or_expired",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_session_invalid_or_expired"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "identity_access_denied or identity_reauthentication_required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_access_denied",
+                            "identity_reauthentication_required"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "identity_idempotency_key_reused",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "platform_payload_too_large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "platform_unsupported_media_type",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "platform_rate_limited",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "platform_dependency_unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/pos-management/logical": {
+      "post": {
+        "operationId": "createLogicalPos",
+        "tags": [
+          "PosManagement"
+        ],
+        "summary": "Create an unassigned logical POS",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Same UUIDv7 as body.operation_id; never replace after timeout."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "Exact allowed origin; no credentialed wildcard."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "description": "RAM token bound to current session; validated at gateway."
+          }
+        ],
+        "x-permission": "licensing.pos.manage",
+        "x-holder-only": true,
+        "x-current-mfa": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Create"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result for this request only",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Created"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durable intent only. Recover explicitly using the original operation ID.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Pending"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "identity_invalid_request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "identity_session_invalid_or_expired",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_session_invalid_or_expired"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "identity_access_denied or identity_reauthentication_required or gateway_csrf_invalid",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_access_denied",
+                            "identity_reauthentication_required",
+                            "gateway_csrf_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "identity_idempotency_key_reused",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "platform_payload_too_large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "platform_unsupported_media_type",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Definitive authorized business denial. No assignment information.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Denied"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "platform_rate_limited",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "platform_dependency_unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/pos-management/reservations": {
+      "post": {
+        "operationId": "reservePos",
+        "tags": [
+          "PosManagement"
+        ],
+        "summary": "Reserve one available slot",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Same UUIDv7 as body.operation_id; never replace after timeout."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "Exact allowed origin; no credentialed wildcard."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "description": "RAM token bound to current session; validated at gateway."
+          }
+        ],
+        "x-permission": "licensing.pos.manage",
+        "x-holder-only": true,
+        "x-current-mfa": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Reserve"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result for this request only",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/ReserveResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durable intent only. Recover explicitly using the original operation ID.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Pending"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "identity_invalid_request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "identity_session_invalid_or_expired",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_session_invalid_or_expired"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "identity_access_denied or identity_reauthentication_required or gateway_csrf_invalid",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_access_denied",
+                            "identity_reauthentication_required",
+                            "gateway_csrf_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "identity_idempotency_key_reused",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "platform_payload_too_large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "platform_unsupported_media_type",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Definitive authorized business denial. No assignment information.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Denied"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "platform_rate_limited",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "platform_dependency_unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/pos-management/activations": {
+      "post": {
+        "operationId": "activatePos",
+        "tags": [
+          "PosManagement"
+        ],
+        "summary": "Activate on the proven destination",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Same UUIDv7 as body.operation_id; never replace after timeout."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "Exact allowed origin; no credentialed wildcard."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "description": "RAM token bound to current session; validated at gateway."
+          }
+        ],
+        "x-permission": "licensing.pos.manage",
+        "x-holder-only": true,
+        "x-current-mfa": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Activate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result for this request only",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/ActivateResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durable intent only. Recover explicitly using the original operation ID.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Pending"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "identity_invalid_request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "identity_session_invalid_or_expired",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_session_invalid_or_expired"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "identity_access_denied or identity_reauthentication_required or gateway_csrf_invalid",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_access_denied",
+                            "identity_reauthentication_required",
+                            "gateway_csrf_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "identity_idempotency_key_reused",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "platform_payload_too_large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "platform_unsupported_media_type",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Definitive authorized business denial. No assignment information.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Denied"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "platform_rate_limited",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "platform_dependency_unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/pos-management/releases": {
+      "post": {
+        "operationId": "releasePosReservation",
+        "tags": [
+          "PosManagement"
+        ],
+        "summary": "Cancel an exact reservation",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Same UUIDv7 as body.operation_id; never replace after timeout."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "Exact allowed origin; no credentialed wildcard."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "description": "RAM token bound to current session; validated at gateway."
+          }
+        ],
+        "x-permission": "licensing.pos.manage",
+        "x-holder-only": true,
+        "x-current-mfa": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Release"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result for this request only",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/ReleaseResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durable intent only. Recover explicitly using the original operation ID.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Pending"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "identity_invalid_request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "identity_session_invalid_or_expired",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_session_invalid_or_expired"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "identity_access_denied or identity_reauthentication_required or gateway_csrf_invalid",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_access_denied",
+                            "identity_reauthentication_required",
+                            "gateway_csrf_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "identity_idempotency_key_reused",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "platform_payload_too_large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "platform_unsupported_media_type",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Definitive authorized business denial. No assignment information.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Denied"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "platform_rate_limited",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "platform_dependency_unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/pos-management/revocations": {
+      "post": {
+        "operationId": "revokePos",
+        "tags": [
+          "PosManagement"
+        ],
+        "summary": "Withdraw an active POS",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Same UUIDv7 as body.operation_id; never replace after timeout."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "Exact allowed origin; no credentialed wildcard."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "description": "RAM token bound to current session; validated at gateway."
+          }
+        ],
+        "x-permission": "licensing.pos.manage",
+        "x-holder-only": true,
+        "x-current-mfa": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Revoke"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result for this request only",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/RevokeResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durable intent only. Recover explicitly using the original operation ID.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Pending"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "identity_invalid_request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "identity_session_invalid_or_expired",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_session_invalid_or_expired"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "identity_access_denied or identity_reauthentication_required or gateway_csrf_invalid",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_access_denied",
+                            "identity_reauthentication_required",
+                            "gateway_csrf_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "identity_idempotency_key_reused",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "platform_payload_too_large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "platform_unsupported_media_type",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Definitive authorized business denial. No assignment information.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Denied"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "platform_rate_limited",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "platform_dependency_unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/pos-management/transfers": {
+      "post": {
+        "operationId": "transferPos",
+        "tags": [
+          "PosManagement"
+        ],
+        "summary": "Request verified handover",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Same UUIDv7 as body.operation_id; never replace after timeout."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "Exact allowed origin; no credentialed wildcard."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "description": "RAM token bound to current session; validated at gateway."
+          }
+        ],
+        "x-permission": "licensing.pos.manage",
+        "x-holder-only": true,
+        "x-current-mfa": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Transfer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result for this request only",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/TransferResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durable intent only. Recover explicitly using the original operation ID.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Pending"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "identity_invalid_request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "identity_session_invalid_or_expired",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_session_invalid_or_expired"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "identity_access_denied or identity_reauthentication_required or gateway_csrf_invalid",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "enum": [
+                            "identity_access_denied",
+                            "identity_reauthentication_required",
+                            "gateway_csrf_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "identity_idempotency_key_reused",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "platform_payload_too_large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "platform_unsupported_media_type",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Definitive authorized business denial. No assignment information.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/identity-pos-management-v1.schema.json#/$defs/Denied"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "platform_rate_limited",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "platform_dependency_unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-oc_session",
+        "description": "Current session, approved proven device, selected tenant and MFA."
+      }
+    }
+  },
+  "x-pos-management": {
+    "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-policy-v1.json"
+  },
+  "x-runtime-demonstrated": false
+}

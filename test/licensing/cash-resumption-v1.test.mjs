@@ -1,3 +1,4 @@
+import {beforeManagement} from '../../tools/architecture/pos-management-history.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -6,7 +7,7 @@ import {jcs} from '../../scripts/catalog/security-v1-common.mjs';
 import {beforeResumption,resumptionScope} from '../../tools/architecture/cash-resumption-history.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
 
-const read=p=>readFileSync(new URL('../../'+p,import.meta.url));
+const read=p=>beforeManagement(p,readFileSync(new URL('../../'+p,import.meta.url)),{local:true});
 const json=p=>JSON.parse(read(p));
 const digest=o=>createHash('sha256').update(jcs(o)).digest('hex');
 const registry='registry/contracts.json';

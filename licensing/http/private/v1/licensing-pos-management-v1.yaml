@@ -1,0 +1,265 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "POS management Identity to Licensing",
+    "version": "1.0.0",
+    "description": "Explicit holder actions only. Do not use for a sale or an eligibility check.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "PosManagement",
+      "description": "Holder-scoped administration, independent from sale authorization."
+    }
+  ],
+  "security": [
+    {
+      "workload": [],
+      "managementProof": []
+    }
+  ],
+  "paths": {
+    "/internal/licensing/pos-management": {
+      "post": {
+        "operationId": "managePosAssignment",
+        "summary": "Read or apply a single authorized management intent",
+        "tags": [
+          "PosManagement"
+        ],
+        "x-caller": "identity-tenancy",
+        "x-audience": "licensing.pos-management",
+        "x-permission": "licensing.pos.manage",
+        "x-proof-claims": {
+          "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-v1.schema.json#/$defs/Proof"
+        },
+        "x-closure": {
+          "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-v1.schema.json#/$defs/Closure"
+        },
+        "x-delivery": {
+          "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-v1.schema.json#/$defs/Delivery"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-v1.schema.json#/$defs/Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result for this request only",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-v1.schema.json#/$defs/Response"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "identity_invalid_request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "platform_workload_invalid",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "platform_workload_forbidden",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "identity_idempotency_key_reused",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "platform_payload_too_large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "platform_unsupported_media_type",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "platform_rate_limited",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "platform_dependency_unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT"
+      },
+      "managementProof": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-POS-Management-Proof"
+      }
+    }
+  },
+  "x-pos-management": {
+    "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-policy-v1.json"
+  },
+  "x-runtime-demonstrated": false
+}
