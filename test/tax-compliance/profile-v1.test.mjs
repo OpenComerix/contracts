@@ -6,11 +6,14 @@ import {Parser} from '@asyncapi/parser';
 import {hash,jcs} from '../../scripts/catalog/security-v1-common.mjs';
 import {files,read,resolve,noticeSchema,envelope,problem} from '../../scripts/tax-compliance/profile-v1.mjs';
 import {operationPointers,resolveSelection,worktreeReader} from '../../tools/architecture/graph.mjs';
+import {sourceCommit} from '../../scripts/tax-compliance/profile-admission-v1.mjs';
+import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
 import {beforeTaxProfile,taxProfileScope} from '../../tools/architecture/tax-profile-history.mjs';
 
 const registryFile = 'registry/contracts.json';
-const registry = read(registryFile);
+const source = createGitReader()(process.cwd(),sourceCommit);
+const registry = JSON.parse(source(registryFile));
 const policy = read(files.policy);
 const fixtures = read(files.fixtures);
 const proofs = read(files.proofs);
@@ -25,10 +28,10 @@ const local = {local:true};
 test('source has exact intentions and resolvable graphs, without admission or consumer changes',()=>{
   const rows = registry.planned.filter(row=>row.materializeIn==='F2-01B');
   assert.deepEqual(rows.map(row=>row.path),Object.values(files));
-  const prior = JSON.parse(beforeTaxProfile(registryFile,readFileSync(registryFile),local));
+  const prior = JSON.parse(beforeTaxProfile(registryFile,source(registryFile)));
   assert.deepEqual({...registry,planned:registry.planned.filter(row=>!rows.includes(row))},prior);
   for(const domain of ['identity','tax-compliance','common'])
-    assert.deepEqual(read(domain+'/index.json'),domainIndex(registry,domain));
+    assert.deepEqual(JSON.parse(source(domain+'/index.json')),domainIndex(registry,domain));
   const parentAuth = registry.contracts.find(r=>r.id==='identity.internal-auth.v10');
   const mapping = {uri:read(envelope).$id,path:envelope};
   for(const row of rows){
@@ -55,9 +58,9 @@ test('only exact metadata projects and the source scope rejects drift on a fresh
     return readFileSync(file);
   },local);
   assert.deepEqual(allowed,new Set([registryFile,'common/index.json','identity/index.json',
-    'tax-compliance/index.json','tax-compliance/README.md',...Object.values(files)]));
+    'tax-compliance/index.json','tax-compliance/README.md','.github/workflows/ci.yml',...Object.values(files)]));
   assert.deepEqual(allowed,visits);
-  for(const path of [registryFile,'common/index.json','identity/index.json']){
+  for(const path of [registryFile,'common/index.json','identity/index.json','.github/workflows/ci.yml']){
     const raw = readFileSync(path);
     assert.notStrictEqual(beforeTaxProfile(path,raw,local),raw);
     const altered = Buffer.concat([raw,Buffer.from(' ')]);

@@ -1,3 +1,4 @@
+import { beforeTaxProfile } from '../../tools/architecture/tax-profile-history.mjs';
 import { beforeManagement } from '../../tools/architecture/pos-management-history.mjs';
 import { beforeResumption } from '../../tools/architecture/cash-resumption-history.mjs';
 import { beforePosCheck } from '../../tools/architecture/pos-check-history.mjs';
@@ -154,7 +155,8 @@ test('historical consumers see their exact prior metadata only for the declared 
     [view(beforePosCheck), 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
     [view(beforeResumption), 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
     [view(beforeManagement), 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
-    [bytes, 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
+    [view(beforeTaxProfile), 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
+    [bytes, 'TAX_PROFILE_SOURCE_DRIFT:']
   ];
   const workflows = new Set();
   for (const [reader, expected] of revisions) {
