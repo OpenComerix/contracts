@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "owner": "tax-compliance",
+  "status": "candidate",
+  "runtime_demonstrated": false,
+  "production_enabled": false,
+  "extends": "../v1/tax-profile-policy-v1.json",
+  "operations": [
+    "scheduleTaxProfile",
+    "correctScheduledTaxProfile"
+  ],
+  "confirmation": {
+    "method": "POST",
+    "path": "/api/v2/internal/identity/tax-profile-authorizations",
+    "operation_id": "checkTaxProfileAuthorization",
+    "workload": "tax-compliance.tax-authority",
+    "fallback": false,
+    "decision_ms_max": 2000,
+    "reuse": false,
+    "automatic_retries": 0
+  },
+  "scope": "Complemento normativo de v1. Solo estas dos operaciones requieren la confirmación v2, incluso al repetir la escritura. Permanecen v1 la delegación de Gateway, los JWT, la huella canónica, la API de Tax, el alta inicial, el resultado, las lecturas y la captura. No cambia la selección por fecha local en ventas. Se conservan auth v11, catálogo v12, errores, clasificación y autorización de v1.",
+  "binding": "Mismos vínculos de v1. Identity primero revalida credencial, usuario, organización, sucursal editora y conjunto completo de establecimientos en alcance. Consume la delegación una sola vez y audita atómicamente. El agregado temporal no concede permisos adicionales ni permite inferir acceso a otra sucursal. Tax verifica sucursal, zona y expected_time_zone_version de la editora, además de la coincidencia completa de solicitud, JWT y decisión. protected_through se origina solo en la decisión.",
+  "calendar": {
+    "field": "protected_through",
+    "boundary": "inclusive",
+    "source": "Identity calcula con tiempo PostgreSQL el máximo de las fechas civiles de todas las sucursales reales activas de la organización, aunque no figuren en el formulario o en las referencias recibidas. Incluye la editora. Compara también con el último día ya alcanzado por la organización y toma el mayor. La zona de la editora nunca sustituye el máximo.",
+    "preservation": "Mantener por organización el máximo histórico sin retroceso, incluso sin consultas intermedias. Registrar el máximo anterior al hacer efectiva una baja o un cambio de zona y el nuevo al dar de alta, reactivar o cambiar zona. Preservar el día alcanzado aunque deje de haber sucursales activas. Inicializar con la historia real disponible. Si no puede acreditarse el límite, fallar cerrado.",
+    "missing_zone": "Tras autorizar, una sucursal activa sin zona IANA vigente y válida impide confirmar. Devolver 409 tax_time_zone_conflict sin identificarla. Si hay incertidumbre de dependencia o reloj, devolver 503 platform_dependency_unavailable.",
+    "transition": "La vigencia termina a más tardar en el primer instante de cambio de fecha civil de cualquiera de las sucursales activas. Considerar las reglas IANA aplicables sin asumir jornadas de 24 horas."
+  },
+  "reservation": {
+    "serialized_with": [
+      "create",
+      "deactivate",
+      "reactivate",
+      "change_time_zone"
+    ],
+    "identity": "Serializar en Identity por organización la decisión y la reserva con las mutaciones efectivas de sucursales. En una misma transacción comprobar el estado tras las esperas, fijar checked_at, actualizar el máximo, consumir el intento, auditar y reservar hasta checked_at más valid_for_ms. Confirmar antes de responder. Ninguna mutación incompatible puede hacerse efectiva durante ese intervalo. Si coexisten decisiones válidas, preservar la mayor expiración. No mantener locks SQL en red.",
+    "deadline": "valid_for_ms es un entero positivo de hasta 2000 ms redondeado hacia abajo y acotado por la siguiente transición civil, sesión, reautenticación, delegación y credenciales verificadas. Sin plazo útil, denegar. No hay renovación. La expiración es exclusiva. Cada parte aplica todos los vencimientos que conoce.",
+    "tax": "Tax descuenta desde antes de adquirir credenciales el tiempo monotónico transcurrido según v1. Limita además por checked_at más valid_for_ms y todos los vencimientos. Revalidar autoridad y plazo después de esperas y antes de producir efecto, confirmar o revelar datos. Si vencen o hay incertidumbre, abortar y revertir la transacción pendiente. No recurrir a v1 ni deducir el día de una sola zona."
+  },
+  "writes": {
+    "existing_cut": "La corrección requiere el corte activo indicado con inicio estrictamente posterior a protected_through. Si ya fue alcanzado, devolver 409 tax_state_conflict.",
+    "new_cut": "En ambas operaciones el nuevo valid_from debe ser estrictamente posterior a protected_through. En otro caso devolver 409 tax_interval_conflict. Conservar versión, orden de vecinos, historia inmutable y resolución por fecha civil de v1.",
+    "replay": "Tras confirmar de nuevo la autoridad, un replay vinculado recupera la respuesta previa según v1 sin recalcular la admisibilidad de su fecha como si fuera otra escritura."
+  },
+  "privacy": {
+    "protected_through": "RESTRICTED",
+    "purpose": "Proteger vigencias de la organización. El único dato añadido es una fecha civil agregada. No devolver identificadores, zonas, cantidades ni detalles de otras sucursales. No propagar el agregado a respuestas de Tax, avisos, métricas ni logs.",
+    "retention": "Solo el máximo por organización y la evidencia mínima de decisión bajo ADR-015/016. La reserva pierde todo efecto al vencer. No conservar credenciales ni el conjunto de sucursales como parte de la reserva."
+  },
+  "rollout": "Primero disponer de confirmación y reserva v2 en Identity. Antes de habilitar estas escrituras exigir lectores Tax compatibles y retirar escritores que solo verifiquen v1. Ante incompatibilidad o reversión detener dichas escrituras y preservar el máximo, las revisiones y la recuperación."
+}

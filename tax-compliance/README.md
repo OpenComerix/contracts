@@ -9,3 +9,10 @@ Desplegar lectores compatibles antes de productores. Ante incompatibilidad, dete
 - [AsyncAPI](events/v1/tax-profile-v1.asyncapi.yaml) y [aviso](events/v1/tax.profile.changed.v1.schema.json) documentan el registro de una revisión. No prueban vigencia ni verificación del emisor.
 - [Casos de Tax](fixtures/profile/v1/cases.json) y [pruebas de autoridad](../identity/fixtures/tax-profile/v1/cases.json) son sintéticos. Los JWT son ejemplos de forma sin firma válida.
 - [Pruebas](../test/tax-compliance/profile-v1.test.mjs) y [herramientas](../scripts/tax-compliance/) comprueban grafo, compatibilidad, OpenAPI, AsyncAPI y JSON Schema. Las pruebas de contratos no acreditan autenticación real, persistencia ni entrega.
+
+## Confirmación privada v2 de cortes futuros
+
+Fuente candidata F2-01C. La [política complementaria](http/shared/v2/tax-profile-policy-v2.json) exige para programar o corregir el día civil más adelantado alcanzado por la organización. Una decisión v1 no habilita esas escrituras. Alta, lectura, recuperación y captura conservan sus contratos. Antes del consumo se requieren admisión y CI completa.
+
+- [Identity](../identity/http/private/v2/identity-tax-profile-authority-v2.yaml) mantiene la delegación v1 y añade a la [decisión privada](../identity/http/shared/v2/identity-tax-profile-authority-v2.schema.json) solo la fecha protegida inclusive.
+- [Vectores](../identity/fixtures/tax-profile/v2/cases.json), [pruebas](../test/tax-compliance/authority-v2.test.mjs), [preparación](../scripts/tax-compliance/prepare-authority-v2.mjs) y [Sourcemeta](../scripts/tax-compliance/validate-authority-v2.sh) verifican el contrato y su integración en CI. Los ejemplos sintéticos no prueban la reserva ni la serialización en PostgreSQL.

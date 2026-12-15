@@ -9,7 +9,7 @@ import {operationPointers,resolveSelection,worktreeReader} from '../../tools/arc
 import {sourceCommit} from '../../scripts/tax-compliance/profile-admission-v1.mjs';
 import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
-import {beforeTaxProfile,taxProfileScope} from '../../tools/architecture/tax-profile-history.mjs';
+import {authorityRoots,beforeTaxProfile,taxProfileScope} from '../../tools/architecture/tax-profile-history.mjs';
 
 const registryFile = 'registry/contracts.json';
 const source = createGitReader()(process.cwd(),sourceCommit);
@@ -58,7 +58,7 @@ test('only exact metadata projects and the source scope rejects drift on a fresh
     return readFileSync(file);
   },local);
   assert.deepEqual(allowed,new Set([registryFile,'common/index.json','identity/index.json',
-    'tax-compliance/index.json','tax-compliance/README.md','.github/workflows/ci.yml',...Object.values(files)]));
+    'tax-compliance/index.json','tax-compliance/README.md','.github/workflows/ci.yml',...Object.values(files),...authorityRoots]));
   assert.deepEqual(allowed,visits);
   for(const path of [registryFile,'common/index.json','identity/index.json','.github/workflows/ci.yml']){
     const raw = readFileSync(path);

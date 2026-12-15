@@ -5,6 +5,46 @@ import {sha256} from './consumer-gate.mjs';
 
 const base = '44dafc5f083dbb7f7851f44991d1ca50c5e1fe2d';
 const prior = createGitReader()(fileURLToPath(new URL('../../',import.meta.url)),base);
+const authorityBase = createGitReader()(fileURLToPath(new URL('../../',import.meta.url)),
+  '4300148212f869370d5262820283e9e5aefae270');
+const sourceV2 = new Map([
+  [
+    "registry/contracts.json",
+    "5159cf7b8c73e1a2096e063c7f96d268e50d898f2349642e8df2bbce3ce283b9"
+  ],
+  [
+    "identity/index.json",
+    "cd48759b4eaba39a9c75cae29790b12c6d41fb1de3a7711604eddbada2eb73e6"
+  ],
+  [
+    "tax-compliance/index.json",
+    "86b87c141b40e68feb285f20e4b6b1fa77c75951969043deb2b0ae4128ce89b4"
+  ],
+  [
+    "tax-compliance/README.md",
+    "7007248ee8c026eac86cfeb1708354f772d60b87dc4f58adafe50b1aa2a5976f"
+  ],
+  [
+    ".github/workflows/ci.yml",
+    "5e9d7cd7c6e56517539de7be63ca10a7b240b7427b41ac35658cf8dccce3a2b8"
+  ],
+  [
+    "identity/http/private/v2/identity-tax-profile-authority-v2.yaml",
+    "9a7a039e913ff34266489fdb60cf819e63a3de2c4710f92be852fe917aa1d053"
+  ],
+  [
+    "identity/http/shared/v2/identity-tax-profile-authority-v2.schema.json",
+    "3c5bfff379ea6bf0b58d74a7cf8c1e71d71bb0d4955690ad1a443f434ca79dfd"
+  ],
+  [
+    "tax-compliance/http/shared/v2/tax-profile-policy-v2.json",
+    "6874dd54d7f9d34793955d0747d79f4540220b395d4f065338e53faf40350d23"
+  ],
+  [
+    "identity/fixtures/tax-profile/v2/cases.json",
+    "2ed57c6241e25983ab4ea62d80ce1333dceb45966b73952deab17577b26523d2"
+  ]
+]);
 const metadata = new Map([
   [
     "registry/contracts.json",
@@ -105,9 +145,17 @@ const registry = 'registry/contracts.json';
 const digest = (bytes,options) => sha256(options?.local && process.platform==='win32'
   ? Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1') : bytes);
 
+// The four new roots have no earlier representation. Project only exact metadata.
+export const authorityRoots = Object.freeze([...sourceV2.keys()].slice(5));
+export function beforeTaxAuthorityV2(path,bytes,options) {
+  if (!sourceV2.has(path) || authorityRoots.includes(path)) return bytes;
+  return digest(bytes,options)===sourceV2.get(path) ? authorityBase(path) : bytes;
+}
+
 // Only exact metadata from this cut has an earlier representation.
 // In particular the new domain has no index in the prior Git revision.
 export function beforeTaxProfile(path,bytes,options) {
+  bytes = beforeTaxAuthorityV2(path,bytes,options);
   if (!metadata.has(path) && !admitted.has(path)) return bytes;
   const hash = digest(bytes,options);
   return hash===metadata.get(path) || hash===admitted.get(path) ? prior(path) : bytes;
@@ -122,11 +170,15 @@ export function taxProfileScope(allowed,bytes,read,options) {
     expectedFiles.set('tax-compliance/index.json',admittedIndex);
     expectedFiles.set('tax-compliance/README.md',admittedReadmeSha256);
   }
+  // A single flat inventory. No recursive admission runs or skipped v1 inputs.
+  const extended = digest(bytes,options)===sourceV2.get(registry);
+  if (extended) for (const [path,hash] of sourceV2) expectedFiles.set(path,hash);
   const live = new Map([[registry,bytes]]);
   for (const [path,expected] of expectedFiles) {
     if (!live.has(path)) live.set(path,read(path));
     assert.equal(digest(live.get(path),options),expected,'TAX_PROFILE_SOURCE_DRIFT:'+path);
   }
   for (const path of live.keys()) allowed.add(path);
-  return {registry:earlier,read:path=>pins.has(path)?prior(path):live.has(path)?live.get(path):read(path)};
+  return {registry:earlier,read:path=>pins.has(path)?prior(path):live.has(path)?
+    (extended?beforeTaxAuthorityV2(path,live.get(path),options):live.get(path)):read(path)};
 }

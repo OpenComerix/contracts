@@ -5,13 +5,14 @@ import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {worktreeReader} from '../../tools/architecture/graph.mjs';
 import {sha256} from '../../tools/architecture/consumer-gate.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
-import {taxProfileScope} from '../../tools/architecture/tax-profile-history.mjs';
+import {beforeTaxAuthorityV2,taxProfileScope} from '../../tools/architecture/tax-profile-history.mjs';
 import {files,envelope} from '../../scripts/tax-compliance/profile-v1.mjs';
 import {
   sourceCommit,expectedMetadata,checkMetadata,checkInitial,checkReadme,verifyAdmission,
 } from '../../scripts/tax-compliance/profile-admission-v1.mjs';
 
-const current = worktreeReader(process.cwd());
+const live = worktreeReader(process.cwd());
+const current = path=>beforeTaxAuthorityV2(path,live(path));
 const source = createGitReader()(process.cwd(),sourceCommit);
 const registry = 'registry/contracts.json';
 const readme = 'tax-compliance/README.md';
@@ -69,7 +70,7 @@ function checkWorkflow(jobs) {
 }
 
 test('full workflow executes the technical gates, transfers native inputs and checks the actual SHA once',()=>{
-  const {jobs} = parse(current(workflow).toString());
+  const {jobs} = parse(live(workflow).toString());
   checkWorkflow(jobs);
   for(const line of [...commands,runNative,artifact]){
     const changed = structuredClone(jobs);

@@ -7,7 +7,7 @@ import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {resolveSelection,worktreeReader} from '../../tools/architecture/graph.mjs';
 import {verifyJointDelivery} from '../../tools/architecture/joint-delivery.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
-import {admittedReadmeSha256} from '../../tools/architecture/tax-profile-history.mjs';
+import {admittedReadmeSha256,beforeTaxAuthorityV2} from '../../tools/architecture/tax-profile-history.mjs';
 import {files,envelope} from './profile-v1.mjs';
 
 export const sourceCommit = 'ece81ab5cd1aba12e87a91adf5e806d24bbed4d8';
@@ -134,12 +134,13 @@ export function verifyAdmission(finalRevision=null) {
   const metadata = expectedMetadata(source);
   verifyLineage(finalRevision,metadata);
   const candidate = finalRevision===null ? worktreeReader(root) : undefined;
-  checkReadme(candidate ?? gitReader(root,finalRevision));
+  const raw = candidate ?? gitReader(root,finalRevision);
+  checkReadme(path=>beforeTaxAuthorityV2(path,raw(path)));
   return verifyJointDelivery({
     root,sourceCommit,finalRevision,admittedIds:ids,semanticPaths:semanticPaths(source),
     registrySha256:sha256(metadata.get(registryPath)),
     readCurrent:candidate,
-    projectMetadata:(path,bytes)=>checkMetadata(metadata,path,bytes),
+    projectMetadata:(path,bytes)=>checkMetadata(metadata,path,beforeTaxAuthorityV2(path,bytes)),
   });
 }
 
