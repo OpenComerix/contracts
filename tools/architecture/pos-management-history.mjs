@@ -1,3 +1,4 @@
+import {beforeTaxProfile,taxProfileScope} from './tax-profile-history.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
@@ -76,12 +77,14 @@ const digest = (bytes, options) => sha256(options?.local && process.platform ===
   ? Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1') : bytes);
 
 export function beforeManagement(path, bytes, options) {
+  bytes=beforeTaxProfile(path,bytes,options);
   if (!source.has(path) && !admission.has(path)) return bytes;
   const hash=digest(bytes,options);
   return hash===source.get(path) || hash===admission.get(path) ? prior(path) : bytes;
 }
 
 export function managementScope(allowed, bytes, read, options) {
+  ({registry:bytes,read}=taxProfileScope(allowed,bytes,read,options));
   const earlier=beforeManagement(registry,bytes,options);
   if (earlier===bytes) return {registry:bytes,read};
   const pins=digest(bytes,options)===source.get(registry)?source:admission;

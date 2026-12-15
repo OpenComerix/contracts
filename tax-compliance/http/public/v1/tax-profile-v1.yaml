@@ -1,0 +1,3773 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Perfil tributario · Gateway",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "description": "Candidato F2-01B. Sin activación. Política normativa de vigencia, privacidad, autorización y recuperación en tax-profile-policy-v1.json. Rechazar campos, parámetros y métodos no declarados. Prohibido registrar identificadores, URL concretas o cuerpos."
+  },
+  "servers": [
+    {
+      "url": "https://gateway.opencomerix.example/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Perfil tributario",
+      "description": "Configuración tributaria restringida por organización. Sin emisión ni activación de ventas."
+    }
+  ],
+  "x-policy-file": "../../shared/v1/tax-profile-policy-v1.json",
+  "x-error-catalog": "../../../../common/errors/v12/error-catalog-v12.json",
+  "paths": {
+    "/tax-profiles/effective": {
+      "get": {
+        "operationId": "getTaxProfile",
+        "tags": [
+          "Perfil tributario"
+        ],
+        "summary": "Consulta el perfil efectivo y el próximo cambio en una sola lectura para la fecha civil solicitada",
+        "description": "Consulta el perfil efectivo y el próximo cambio en una sola lectura para la fecha civil solicitada. Exige permiso de lectura y MFA vigentes. Primera observación de zona y versión actuales. No admite versión esperada ni acredita historia de zona.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "tax.profile.read",
+        "x-step-up": false,
+        "parameters": [
+          {
+            "name": "traceparent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+            },
+            "description": "Trazado W3C opcional. Regenerar contexto externo no confiable."
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Correlación opcional sin valor de autoridad."
+          },
+          {
+            "name": "organization_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Contexto esperado. Identity debe comprobarlo contra la sesión activa.",
+            "example": "019b0000-0000-7000-8000-000000000001",
+            "x-invalid-example": "invalid"
+          },
+          {
+            "name": "branch_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Sucursal autorizada para el contexto temporal.",
+            "example": "019b0000-0000-7000-8000-000000000002"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "description": "Fecha civil explícita.",
+            "example": "2026-12-15"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la solicitud autorizada.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Prohibido almacenar la respuesta.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "description": "Identificador de diagnóstico generado por el receptor.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/tax-profile-v1.schema.json#/$defs/Effective"
+                },
+                "example": {
+                  "as_of": "2026-12-15",
+                  "branch": {
+                    "branch_id": "019b0000-0000-7000-8000-000000000002",
+                    "iana_zone": "America/Argentina/Cordoba",
+                    "time_zone_version": "1"
+                  },
+                  "version": 1,
+                  "current": {
+                    "revision": {
+                      "profile_id": "019b0000-0000-7000-8000-000000000004",
+                      "revision_id": "019b0000-0000-7000-8000-000000000005",
+                      "version": 1,
+                      "valid_from": "2026-12-15",
+                      "replaces_revision_id": null,
+                      "recorded_at": "2026-12-15T14:00:00.000Z",
+                      "change": "createTaxProfile",
+                      "operation_id": "019b0000-0000-7000-8000-000000000003",
+                      "reason": "Alta de prueba",
+                      "declaration": {
+                        "cuit": "30000000007",
+                        "legal_name": "Emisor sintético",
+                        "fiscal_address": {
+                          "country": "AR",
+                          "province_code": "AR-X",
+                          "locality": "Localidad de prueba",
+                          "postal_code": "0000",
+                          "street": "Calle sintética 1"
+                        },
+                        "vat_condition": "registered",
+                        "jurisdictions": [
+                          {
+                            "level": "national",
+                            "code": "AR",
+                            "authority": "ARCA",
+                            "source_ref": "019b0000-0000-7000-8000-000000000009",
+                            "valid_from": "2026-12-15",
+                            "valid_to": null
+                          }
+                        ],
+                        "activities": [
+                          {
+                            "jurisdiction_code": "AR",
+                            "source_ref": "019b0000-0000-7000-8000-000000000009",
+                            "valid_from": "2026-12-15",
+                            "valid_to": null,
+                            "code": "TEST"
+                          }
+                        ],
+                        "registrations": [
+                          {
+                            "jurisdiction_code": "AR",
+                            "source_ref": "019b0000-0000-7000-8000-000000000009",
+                            "valid_from": "2026-12-15",
+                            "valid_to": null,
+                            "tax_code": "IVA",
+                            "regime": "national",
+                            "status": {
+                              "kind": "registered",
+                              "number": "TEST-01"
+                            }
+                          }
+                        ],
+                        "establishments": [
+                          {
+                            "branch_id": "019b0000-0000-7000-8000-000000000002",
+                            "activity_started_on": "2026-12-15",
+                            "source_ref": "019b0000-0000-7000-8000-000000000009"
+                          }
+                        ],
+                        "source_ref": "019b0000-0000-7000-8000-000000000009"
+                      },
+                      "verification": {
+                        "state": "declared",
+                        "evidence": []
+                      },
+                      "actor_ref": "019b0000-0000-7000-8000-000000000006",
+                      "source": {
+                        "kind": "owner_declaration",
+                        "reference_id": "019b0000-0000-7000-8000-000000000009",
+                        "source_version": "1",
+                        "recorded_at": "2026-12-15T14:00:00.000Z"
+                      }
+                    },
+                    "valid_to": null
+                  },
+                  "next": null
+                },
+                "x-invalid-example": {
+                  "as_of": "2026-12-15",
+                  "branch": {
+                    "branch_id": "019b0000-0000-7000-8000-000000000002",
+                    "iana_zone": "",
+                    "time_zone_version": "1"
+                  },
+                  "version": 1,
+                  "current": {
+                    "revision": {
+                      "profile_id": "019b0000-0000-7000-8000-000000000004",
+                      "revision_id": "019b0000-0000-7000-8000-000000000005",
+                      "version": 1,
+                      "valid_from": "2026-12-15",
+                      "replaces_revision_id": null,
+                      "recorded_at": "2026-12-15T14:00:00.000Z",
+                      "change": "createTaxProfile",
+                      "operation_id": "019b0000-0000-7000-8000-000000000003",
+                      "reason": "Alta de prueba",
+                      "declaration": {
+                        "cuit": "30000000007",
+                        "legal_name": "Emisor sintético",
+                        "fiscal_address": {
+                          "country": "AR",
+                          "province_code": "AR-X",
+                          "locality": "Localidad de prueba",
+                          "postal_code": "0000",
+                          "street": "Calle sintética 1"
+                        },
+                        "vat_condition": "registered",
+                        "jurisdictions": [
+                          {
+                            "level": "national",
+                            "code": "AR",
+                            "authority": "ARCA",
+                            "source_ref": "019b0000-0000-7000-8000-000000000009",
+                            "valid_from": "2026-12-15",
+                            "valid_to": null
+                          }
+                        ],
+                        "activities": [
+                          {
+                            "jurisdiction_code": "AR",
+                            "source_ref": "019b0000-0000-7000-8000-000000000009",
+                            "valid_from": "2026-12-15",
+                            "valid_to": null,
+                            "code": "TEST"
+                          }
+                        ],
+                        "registrations": [
+                          {
+                            "jurisdiction_code": "AR",
+                            "source_ref": "019b0000-0000-7000-8000-000000000009",
+                            "valid_from": "2026-12-15",
+                            "valid_to": null,
+                            "tax_code": "IVA",
+                            "regime": "national",
+                            "status": {
+                              "kind": "registered",
+                              "number": "TEST-01"
+                            }
+                          }
+                        ],
+                        "establishments": [
+                          {
+                            "branch_id": "019b0000-0000-7000-8000-000000000002",
+                            "activity_started_on": "2026-12-15",
+                            "source_ref": "019b0000-0000-7000-8000-000000000009"
+                          }
+                        ],
+                        "source_ref": "019b0000-0000-7000-8000-000000000009"
+                      },
+                      "verification": {
+                        "state": "declared",
+                        "evidence": []
+                      },
+                      "actor_ref": "019b0000-0000-7000-8000-000000000006",
+                      "source": {
+                        "kind": "owner_declaration",
+                        "reference_id": "019b0000-0000-7000-8000-000000000009",
+                        "source_version": "1",
+                        "recorded_at": "2026-12-15T14:00:00.000Z"
+                      }
+                    },
+                    "valid_to": null
+                  },
+                  "next": null
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_0"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_2"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406_3"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409_4"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_5"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_6"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_7"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504_8"
+          }
+        }
+      }
+    },
+    "/tax-profiles/history": {
+      "get": {
+        "operationId": "listTaxProfileHistory",
+        "tags": [
+          "Perfil tributario"
+        ],
+        "summary": "Lista revisiones del emisor por versión descendente con cursor firmado sobre un corte estable",
+        "description": "Lista revisiones del emisor por versión descendente con cursor firmado sobre un corte estable. Exige permiso de lectura y MFA vigentes.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "tax.profile.read",
+        "x-step-up": false,
+        "parameters": [
+          {
+            "name": "traceparent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+            },
+            "description": "Trazado W3C opcional. Regenerar contexto externo no confiable."
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Correlación opcional sin valor de autoridad."
+          },
+          {
+            "name": "organization_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Contexto esperado. Identity debe comprobarlo contra la sesión activa.",
+            "example": "019b0000-0000-7000-8000-000000000001",
+            "x-invalid-example": "invalid"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "description": "Tamaño de página fijado en el primer pedido."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_.-]{1,2048}$"
+            },
+            "description": "Cursor opaco de continuación del mismo corte."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la solicitud autorizada.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Prohibido almacenar la respuesta.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "description": "Identificador de diagnóstico generado por el receptor.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/tax-profile-v1.schema.json#/$defs/History"
+                },
+                "example": {
+                  "snapshot_at": "2026-12-15T14:00:00.000Z",
+                  "snapshot_version": 1,
+                  "items": [
+                    {
+                      "profile_id": "019b0000-0000-7000-8000-000000000004",
+                      "revision_id": "019b0000-0000-7000-8000-000000000005",
+                      "version": 1,
+                      "valid_from": "2026-12-15",
+                      "replaces_revision_id": null,
+                      "recorded_at": "2026-12-15T14:00:00.000Z",
+                      "change": "createTaxProfile"
+                    }
+                  ],
+                  "page": {
+                    "next_cursor": null,
+                    "has_more": false,
+                    "limit": 50
+                  }
+                },
+                "x-invalid-example": {
+                  "snapshot_at": "2026-12-15T14:00:00.000Z",
+                  "snapshot_version": 1,
+                  "items": [
+                    {
+                      "profile_id": "019b0000-0000-7000-8000-000000000004",
+                      "revision_id": "019b0000-0000-7000-8000-000000000005",
+                      "version": 1,
+                      "valid_from": "2026-12-15",
+                      "replaces_revision_id": null,
+                      "recorded_at": "2026-12-15T14:00:00.000Z",
+                      "change": "createTaxProfile"
+                    }
+                  ],
+                  "page": {
+                    "next_cursor": null,
+                    "has_more": true,
+                    "limit": 50
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_9"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_2"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406_3"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_5"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_6"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_7"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504_8"
+          }
+        }
+      }
+    },
+    "/tax-profiles/revisions/{revision_id}": {
+      "get": {
+        "operationId": "getTaxProfileRevision",
+        "tags": [
+          "Perfil tributario"
+        ],
+        "summary": "Recupera una revisión inmutable con su procedencia, incluso si fue reemplazada",
+        "description": "Recupera una revisión inmutable con su procedencia, incluso si fue reemplazada. Exige permiso de lectura y MFA vigentes.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "tax.profile.read",
+        "x-step-up": false,
+        "parameters": [
+          {
+            "name": "traceparent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+            },
+            "description": "Trazado W3C opcional. Regenerar contexto externo no confiable."
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Correlación opcional sin valor de autoridad."
+          },
+          {
+            "name": "organization_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Contexto esperado. Identity debe comprobarlo contra la sesión activa.",
+            "example": "019b0000-0000-7000-8000-000000000001",
+            "x-invalid-example": "invalid"
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Identificador de revisión dentro del emisor.",
+            "example": "019b0000-0000-7000-8000-000000000005"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la solicitud autorizada.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Prohibido almacenar la respuesta.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "description": "Identificador de diagnóstico generado por el receptor.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/tax-profile-v1.schema.json#/$defs/Revision"
+                },
+                "example": {
+                  "profile_id": "019b0000-0000-7000-8000-000000000004",
+                  "revision_id": "019b0000-0000-7000-8000-000000000005",
+                  "version": 1,
+                  "valid_from": "2026-12-15",
+                  "replaces_revision_id": null,
+                  "recorded_at": "2026-12-15T14:00:00.000Z",
+                  "change": "createTaxProfile",
+                  "operation_id": "019b0000-0000-7000-8000-000000000003",
+                  "reason": "Alta de prueba",
+                  "declaration": {
+                    "cuit": "30000000007",
+                    "legal_name": "Emisor sintético",
+                    "fiscal_address": {
+                      "country": "AR",
+                      "province_code": "AR-X",
+                      "locality": "Localidad de prueba",
+                      "postal_code": "0000",
+                      "street": "Calle sintética 1"
+                    },
+                    "vat_condition": "registered",
+                    "jurisdictions": [
+                      {
+                        "level": "national",
+                        "code": "AR",
+                        "authority": "ARCA",
+                        "source_ref": "019b0000-0000-7000-8000-000000000009",
+                        "valid_from": "2026-12-15",
+                        "valid_to": null
+                      }
+                    ],
+                    "activities": [
+                      {
+                        "jurisdiction_code": "AR",
+                        "source_ref": "019b0000-0000-7000-8000-000000000009",
+                        "valid_from": "2026-12-15",
+                        "valid_to": null,
+                        "code": "TEST"
+                      }
+                    ],
+                    "registrations": [
+                      {
+                        "jurisdiction_code": "AR",
+                        "source_ref": "019b0000-0000-7000-8000-000000000009",
+                        "valid_from": "2026-12-15",
+                        "valid_to": null,
+                        "tax_code": "IVA",
+                        "regime": "national",
+                        "status": {
+                          "kind": "registered",
+                          "number": "TEST-01"
+                        }
+                      }
+                    ],
+                    "establishments": [
+                      {
+                        "branch_id": "019b0000-0000-7000-8000-000000000002",
+                        "activity_started_on": "2026-12-15",
+                        "source_ref": "019b0000-0000-7000-8000-000000000009"
+                      }
+                    ],
+                    "source_ref": "019b0000-0000-7000-8000-000000000009"
+                  },
+                  "verification": {
+                    "state": "declared",
+                    "evidence": []
+                  },
+                  "actor_ref": "019b0000-0000-7000-8000-000000000006",
+                  "source": {
+                    "kind": "owner_declaration",
+                    "reference_id": "019b0000-0000-7000-8000-000000000009",
+                    "source_version": "1",
+                    "recorded_at": "2026-12-15T14:00:00.000Z"
+                  }
+                },
+                "x-invalid-example": {
+                  "profile_id": "019b0000-0000-7000-8000-000000000004",
+                  "revision_id": "019b0000-0000-7000-8000-000000000005",
+                  "version": 1,
+                  "valid_from": "2026-12-15",
+                  "replaces_revision_id": null,
+                  "recorded_at": "2026-12-15T14:00:00.000Z",
+                  "change": "createTaxProfile",
+                  "operation_id": "019b0000-0000-7000-8000-000000000003",
+                  "reason": "Alta de prueba",
+                  "declaration": {
+                    "cuit": "30000000007",
+                    "legal_name": "Emisor sintético",
+                    "fiscal_address": {
+                      "country": "AR",
+                      "province_code": "AR-X",
+                      "locality": "Localidad de prueba",
+                      "postal_code": "0000",
+                      "street": "Calle sintética 1"
+                    },
+                    "vat_condition": "registered",
+                    "jurisdictions": [
+                      {
+                        "level": "national",
+                        "code": "AR",
+                        "authority": "ARCA",
+                        "source_ref": "019b0000-0000-7000-8000-000000000009",
+                        "valid_from": "2026-12-15",
+                        "valid_to": null
+                      }
+                    ],
+                    "activities": [
+                      {
+                        "jurisdiction_code": "AR",
+                        "source_ref": "019b0000-0000-7000-8000-000000000009",
+                        "valid_from": "2026-12-15",
+                        "valid_to": null,
+                        "code": "TEST"
+                      }
+                    ],
+                    "registrations": [
+                      {
+                        "jurisdiction_code": "AR",
+                        "source_ref": "019b0000-0000-7000-8000-000000000009",
+                        "valid_from": "2026-12-15",
+                        "valid_to": null,
+                        "tax_code": "IVA",
+                        "regime": "national",
+                        "status": {
+                          "kind": "registered",
+                          "number": "TEST-01"
+                        }
+                      }
+                    ],
+                    "establishments": [
+                      {
+                        "branch_id": "019b0000-0000-7000-8000-000000000002",
+                        "activity_started_on": "2026-12-15",
+                        "source_ref": "019b0000-0000-7000-8000-000000000009"
+                      }
+                    ],
+                    "source_ref": "019b0000-0000-7000-8000-000000000009"
+                  },
+                  "verification": {
+                    "state": "verified",
+                    "evidence": []
+                  },
+                  "actor_ref": "019b0000-0000-7000-8000-000000000006",
+                  "source": {
+                    "kind": "owner_declaration",
+                    "reference_id": "019b0000-0000-7000-8000-000000000009",
+                    "source_version": "1",
+                    "recorded_at": "2026-12-15T14:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_0"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_2"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404_10"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406_3"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_5"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_6"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_7"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504_8"
+          }
+        }
+      }
+    },
+    "/tax-profiles": {
+      "post": {
+        "operationId": "createTaxProfile",
+        "tags": [
+          "Perfil tributario"
+        ],
+        "summary": "Registra la primera revisión declarada con vigencia explícita",
+        "description": "Registra la primera revisión declarada con vigencia explícita. Rechaza una segunda alta. Exige permiso de administración, MFA y reautenticación reciente incluso al repetir.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "tax.profile.manage",
+        "x-step-up": true,
+        "parameters": [
+          {
+            "name": "traceparent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+            },
+            "description": "Trazado W3C opcional. Regenerar contexto externo no confiable."
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Correlación opcional sin valor de autoridad."
+          },
+          {
+            "name": "organization_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Contexto esperado. Identity debe comprobarlo contra la sesión activa.",
+            "example": "019b0000-0000-7000-8000-000000000001",
+            "x-invalid-example": "invalid"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Mismo UUIDv7 que operation_id. Conservarlo ante respuesta incierta."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "description": "Origen exacto autorizado por Gateway."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "description": "Secreto de sesión en memoria, validado por Gateway."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/tax-profile-v1.schema.json#/$defs/Create"
+              },
+              "example": {
+                "operation_id": "019b0000-0000-7000-8000-000000000003",
+                "expected_version": 0,
+                "branch_id": "019b0000-0000-7000-8000-000000000002",
+                "expected_time_zone_version": "1",
+                "valid_from": "2026-12-15",
+                "reason": "Alta de prueba",
+                "declaration": {
+                  "cuit": "30000000007",
+                  "legal_name": "Emisor sintético",
+                  "fiscal_address": {
+                    "country": "AR",
+                    "province_code": "AR-X",
+                    "locality": "Localidad de prueba",
+                    "postal_code": "0000",
+                    "street": "Calle sintética 1"
+                  },
+                  "vat_condition": "registered",
+                  "jurisdictions": [
+                    {
+                      "level": "national",
+                      "code": "AR",
+                      "authority": "ARCA",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null
+                    }
+                  ],
+                  "activities": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "code": "TEST"
+                    }
+                  ],
+                  "registrations": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "tax_code": "IVA",
+                      "regime": "national",
+                      "status": {
+                        "kind": "registered",
+                        "number": "TEST-01"
+                      }
+                    }
+                  ],
+                  "establishments": [
+                    {
+                      "branch_id": "019b0000-0000-7000-8000-000000000002",
+                      "activity_started_on": "2026-12-15",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009"
+                    }
+                  ],
+                  "source_ref": "019b0000-0000-7000-8000-000000000009"
+                }
+              },
+              "x-invalid-example": {
+                "operation_id": "019b0000-0000-7000-8000-000000000003",
+                "expected_version": 0,
+                "branch_id": "019b0000-0000-7000-8000-000000000002",
+                "expected_time_zone_version": "1",
+                "valid_from": "2026-12-15",
+                "reason": "Alta de prueba",
+                "declaration": {
+                  "cuit": "30000000007",
+                  "legal_name": "Emisor sintético",
+                  "fiscal_address": {
+                    "country": "AR",
+                    "province_code": "AR-X",
+                    "locality": "Localidad de prueba",
+                    "postal_code": "0000",
+                    "street": "Calle sintética 1"
+                  },
+                  "vat_condition": "registered",
+                  "jurisdictions": [
+                    {
+                      "level": "national",
+                      "code": "AR",
+                      "authority": "ARCA",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null
+                    }
+                  ],
+                  "activities": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "code": "TEST"
+                    }
+                  ],
+                  "registrations": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "tax_code": "IVA",
+                      "regime": "national",
+                      "status": {
+                        "kind": "registered",
+                        "number": "TEST-01"
+                      }
+                    }
+                  ],
+                  "establishments": [
+                    {
+                      "branch_id": "019b0000-0000-7000-8000-000000000002",
+                      "activity_started_on": "2026-12-15",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009"
+                    }
+                  ],
+                  "source_ref": "019b0000-0000-7000-8000-000000000009"
+                },
+                "verification": {
+                  "state": "declared",
+                  "evidence": []
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Revisión registrada o repetición autorizada.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Prohibido almacenar la respuesta.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "description": "Identificador de diagnóstico generado por el receptor.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                }
+              },
+              "Idempotency-Replayed": {
+                "required": true,
+                "description": "Verdadero solo para un resultado guardado.",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Location": {
+                "required": true,
+                "description": "Ruta de la revisión creada en la organización seleccionada.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/tax-profile-v1.schema.json#/$defs/Receipt"
+                },
+                "example": {
+                  "profile_id": "019b0000-0000-7000-8000-000000000004",
+                  "revision_id": "019b0000-0000-7000-8000-000000000005",
+                  "version": 1,
+                  "valid_from": "2026-12-15",
+                  "replaces_revision_id": null,
+                  "recorded_at": "2026-12-15T14:00:00.000Z",
+                  "change": "createTaxProfile",
+                  "operation_id": "019b0000-0000-7000-8000-000000000003"
+                },
+                "x-invalid-example": {
+                  "profile_id": "019b0000-0000-7000-8000-000000000004",
+                  "revision_id": "019b0000-0000-7000-8000-000000000005",
+                  "version": 0,
+                  "valid_from": "2026-12-15",
+                  "replaces_revision_id": null,
+                  "recorded_at": "2026-12-15T14:00:00.000Z",
+                  "change": "createTaxProfile",
+                  "operation_id": "019b0000-0000-7000-8000-000000000003"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_0"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_11"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406_3"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409_12"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem410_13"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413_14"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415_15"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422_16"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_5"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_6"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_7"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504_8"
+          }
+        }
+      }
+    },
+    "/tax-profiles/schedules": {
+      "post": {
+        "operationId": "scheduleTaxProfile",
+        "tags": [
+          "Perfil tributario"
+        ],
+        "summary": "Programa un nuevo corte futuro sobre la versión vigente del agregado",
+        "description": "Programa un nuevo corte futuro sobre la versión vigente del agregado. Exige permiso de administración, MFA y reautenticación reciente incluso al repetir.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "tax.profile.manage",
+        "x-step-up": true,
+        "parameters": [
+          {
+            "name": "traceparent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+            },
+            "description": "Trazado W3C opcional. Regenerar contexto externo no confiable."
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Correlación opcional sin valor de autoridad."
+          },
+          {
+            "name": "organization_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Contexto esperado. Identity debe comprobarlo contra la sesión activa.",
+            "example": "019b0000-0000-7000-8000-000000000001",
+            "x-invalid-example": "invalid"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Mismo UUIDv7 que operation_id. Conservarlo ante respuesta incierta."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "description": "Origen exacto autorizado por Gateway."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "description": "Secreto de sesión en memoria, validado por Gateway."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/tax-profile-v1.schema.json#/$defs/Schedule"
+              },
+              "example": {
+                "operation_id": "019b0000-0000-7000-8000-000000000011",
+                "expected_version": 1,
+                "branch_id": "019b0000-0000-7000-8000-000000000002",
+                "expected_time_zone_version": "1",
+                "valid_from": "2027-01-01",
+                "reason": "Programación de prueba",
+                "declaration": {
+                  "cuit": "30000000007",
+                  "legal_name": "Emisor sintético",
+                  "fiscal_address": {
+                    "country": "AR",
+                    "province_code": "AR-X",
+                    "locality": "Localidad de prueba",
+                    "postal_code": "0000",
+                    "street": "Calle sintética 1"
+                  },
+                  "vat_condition": "registered",
+                  "jurisdictions": [
+                    {
+                      "level": "national",
+                      "code": "AR",
+                      "authority": "ARCA",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null
+                    }
+                  ],
+                  "activities": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "code": "TEST"
+                    }
+                  ],
+                  "registrations": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "tax_code": "IVA",
+                      "regime": "national",
+                      "status": {
+                        "kind": "registered",
+                        "number": "TEST-01"
+                      }
+                    }
+                  ],
+                  "establishments": [
+                    {
+                      "branch_id": "019b0000-0000-7000-8000-000000000002",
+                      "activity_started_on": "2026-12-15",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009"
+                    }
+                  ],
+                  "source_ref": "019b0000-0000-7000-8000-000000000009"
+                }
+              },
+              "x-invalid-example": {
+                "operation_id": "019b0000-0000-7000-8000-000000000011",
+                "expected_version": 0,
+                "branch_id": "019b0000-0000-7000-8000-000000000002",
+                "expected_time_zone_version": "1",
+                "valid_from": "2027-01-01",
+                "reason": "Programación de prueba",
+                "declaration": {
+                  "cuit": "30000000007",
+                  "legal_name": "Emisor sintético",
+                  "fiscal_address": {
+                    "country": "AR",
+                    "province_code": "AR-X",
+                    "locality": "Localidad de prueba",
+                    "postal_code": "0000",
+                    "street": "Calle sintética 1"
+                  },
+                  "vat_condition": "registered",
+                  "jurisdictions": [
+                    {
+                      "level": "national",
+                      "code": "AR",
+                      "authority": "ARCA",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null
+                    }
+                  ],
+                  "activities": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "code": "TEST"
+                    }
+                  ],
+                  "registrations": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "tax_code": "IVA",
+                      "regime": "national",
+                      "status": {
+                        "kind": "registered",
+                        "number": "TEST-01"
+                      }
+                    }
+                  ],
+                  "establishments": [
+                    {
+                      "branch_id": "019b0000-0000-7000-8000-000000000002",
+                      "activity_started_on": "2026-12-15",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009"
+                    }
+                  ],
+                  "source_ref": "019b0000-0000-7000-8000-000000000009"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Revisión registrada o repetición autorizada.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Prohibido almacenar la respuesta.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "description": "Identificador de diagnóstico generado por el receptor.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                }
+              },
+              "Idempotency-Replayed": {
+                "required": true,
+                "description": "Verdadero solo para un resultado guardado.",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Location": {
+                "required": true,
+                "description": "Ruta de la revisión creada en la organización seleccionada.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/tax-profile-v1.schema.json#/$defs/Receipt"
+                },
+                "example": {
+                  "profile_id": "019b0000-0000-7000-8000-000000000004",
+                  "revision_id": "019b0000-0000-7000-8000-000000000010",
+                  "version": 2,
+                  "valid_from": "2027-01-01",
+                  "replaces_revision_id": null,
+                  "recorded_at": "2026-12-15T14:00:00.000Z",
+                  "change": "scheduleTaxProfile",
+                  "operation_id": "019b0000-0000-7000-8000-000000000011"
+                },
+                "x-invalid-example": {
+                  "profile_id": "019b0000-0000-7000-8000-000000000004",
+                  "revision_id": "019b0000-0000-7000-8000-000000000005",
+                  "version": 0,
+                  "valid_from": "2026-12-15",
+                  "replaces_revision_id": null,
+                  "recorded_at": "2026-12-15T14:00:00.000Z",
+                  "change": "createTaxProfile",
+                  "operation_id": "019b0000-0000-7000-8000-000000000003"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_0"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_11"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406_3"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409_17"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem410_13"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413_14"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415_15"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422_16"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_5"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_6"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_7"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504_8"
+          }
+        }
+      }
+    },
+    "/tax-profiles/corrections": {
+      "post": {
+        "operationId": "correctScheduledTaxProfile",
+        "tags": [
+          "Perfil tributario"
+        ],
+        "summary": "Reemplaza una programación todavía futura",
+        "description": "Reemplaza una programación todavía futura. Conserva la revisión anterior y su motivo. Exige permiso de administración, MFA y reautenticación reciente incluso al repetir.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "tax.profile.manage",
+        "x-step-up": true,
+        "parameters": [
+          {
+            "name": "traceparent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+            },
+            "description": "Trazado W3C opcional. Regenerar contexto externo no confiable."
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Correlación opcional sin valor de autoridad."
+          },
+          {
+            "name": "organization_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Contexto esperado. Identity debe comprobarlo contra la sesión activa.",
+            "example": "019b0000-0000-7000-8000-000000000001",
+            "x-invalid-example": "invalid"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Mismo UUIDv7 que operation_id. Conservarlo ante respuesta incierta."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "description": "Origen exacto autorizado por Gateway."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "description": "Secreto de sesión en memoria, validado por Gateway."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/tax-profile-v1.schema.json#/$defs/Correct"
+              },
+              "example": {
+                "operation_id": "019b0000-0000-7000-8000-000000000012",
+                "expected_version": 2,
+                "branch_id": "019b0000-0000-7000-8000-000000000002",
+                "expected_time_zone_version": "1",
+                "valid_from": "2027-02-01",
+                "reason": "Corrección de prueba",
+                "declaration": {
+                  "cuit": "30000000007",
+                  "legal_name": "Emisor sintético",
+                  "fiscal_address": {
+                    "country": "AR",
+                    "province_code": "AR-X",
+                    "locality": "Localidad de prueba",
+                    "postal_code": "0000",
+                    "street": "Calle sintética 1"
+                  },
+                  "vat_condition": "registered",
+                  "jurisdictions": [
+                    {
+                      "level": "national",
+                      "code": "AR",
+                      "authority": "ARCA",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null
+                    }
+                  ],
+                  "activities": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "code": "TEST"
+                    }
+                  ],
+                  "registrations": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "tax_code": "IVA",
+                      "regime": "national",
+                      "status": {
+                        "kind": "registered",
+                        "number": "TEST-01"
+                      }
+                    }
+                  ],
+                  "establishments": [
+                    {
+                      "branch_id": "019b0000-0000-7000-8000-000000000002",
+                      "activity_started_on": "2026-12-15",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009"
+                    }
+                  ],
+                  "source_ref": "019b0000-0000-7000-8000-000000000009"
+                },
+                "replaces_revision_id": "019b0000-0000-7000-8000-000000000010"
+              },
+              "x-invalid-example": {
+                "operation_id": "019b0000-0000-7000-8000-000000000012",
+                "expected_version": 2,
+                "branch_id": "019b0000-0000-7000-8000-000000000002",
+                "expected_time_zone_version": "1",
+                "valid_from": "2027-02-01",
+                "reason": "Corrección de prueba",
+                "declaration": {
+                  "cuit": "30000000007",
+                  "legal_name": "Emisor sintético",
+                  "fiscal_address": {
+                    "country": "AR",
+                    "province_code": "AR-X",
+                    "locality": "Localidad de prueba",
+                    "postal_code": "0000",
+                    "street": "Calle sintética 1"
+                  },
+                  "vat_condition": "registered",
+                  "jurisdictions": [
+                    {
+                      "level": "national",
+                      "code": "AR",
+                      "authority": "ARCA",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null
+                    }
+                  ],
+                  "activities": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "code": "TEST"
+                    }
+                  ],
+                  "registrations": [
+                    {
+                      "jurisdiction_code": "AR",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009",
+                      "valid_from": "2026-12-15",
+                      "valid_to": null,
+                      "tax_code": "IVA",
+                      "regime": "national",
+                      "status": {
+                        "kind": "registered",
+                        "number": "TEST-01"
+                      }
+                    }
+                  ],
+                  "establishments": [
+                    {
+                      "branch_id": "019b0000-0000-7000-8000-000000000002",
+                      "activity_started_on": "2026-12-15",
+                      "source_ref": "019b0000-0000-7000-8000-000000000009"
+                    }
+                  ],
+                  "source_ref": "019b0000-0000-7000-8000-000000000009"
+                },
+                "replaces_revision_id": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Revisión registrada o repetición autorizada.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Prohibido almacenar la respuesta.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "description": "Identificador de diagnóstico generado por el receptor.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                }
+              },
+              "Idempotency-Replayed": {
+                "required": true,
+                "description": "Verdadero solo para un resultado guardado.",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Location": {
+                "required": true,
+                "description": "Ruta de la revisión creada en la organización seleccionada.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/tax-profile-v1.schema.json#/$defs/Receipt"
+                },
+                "example": {
+                  "profile_id": "019b0000-0000-7000-8000-000000000004",
+                  "revision_id": "019b0000-0000-7000-8000-000000000013",
+                  "version": 3,
+                  "valid_from": "2027-02-01",
+                  "replaces_revision_id": "019b0000-0000-7000-8000-000000000010",
+                  "recorded_at": "2026-12-15T14:00:00.000Z",
+                  "change": "correctScheduledTaxProfile",
+                  "operation_id": "019b0000-0000-7000-8000-000000000012"
+                },
+                "x-invalid-example": {
+                  "profile_id": "019b0000-0000-7000-8000-000000000004",
+                  "revision_id": "019b0000-0000-7000-8000-000000000005",
+                  "version": 0,
+                  "valid_from": "2026-12-15",
+                  "replaces_revision_id": null,
+                  "recorded_at": "2026-12-15T14:00:00.000Z",
+                  "change": "createTaxProfile",
+                  "operation_id": "019b0000-0000-7000-8000-000000000003"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_0"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_11"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406_3"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409_17"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem410_13"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413_14"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415_15"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422_16"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_5"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_6"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_7"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504_8"
+          }
+        }
+      }
+    },
+    "/tax-profiles/operations/result": {
+      "get": {
+        "operationId": "getTaxProfileOperation",
+        "tags": [
+          "Perfil tributario"
+        ],
+        "summary": "Consulta el resultado de una escritura propia incierta sin reenviarla ni extender su vigencia",
+        "description": "Consulta el resultado de una escritura propia incierta sin reenviarla ni extender su vigencia. Exige permiso de administración, MFA y reautenticación reciente incluso al repetir.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "tax.profile.manage",
+        "x-step-up": true,
+        "parameters": [
+          {
+            "name": "traceparent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$"
+            },
+            "description": "Trazado W3C opcional. Regenerar contexto externo no confiable."
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Correlación opcional sin valor de autoridad."
+          },
+          {
+            "name": "organization_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Contexto esperado. Identity debe comprobarlo contra la sesión activa.",
+            "example": "019b0000-0000-7000-8000-000000000001",
+            "x-invalid-example": "invalid"
+          },
+          {
+            "name": "original_action",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createTaxProfile",
+                "scheduleTaxProfile",
+                "correctScheduledTaxProfile"
+              ]
+            },
+            "description": "Acción original del titular.",
+            "example": "createTaxProfile"
+          },
+          {
+            "name": "X-OC-Operation-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "description": "Identificador de la escritura original."
+          },
+          {
+            "name": "X-OC-Original-Request-SHA256",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Huella canónica de la escritura original. No concede autoridad."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la solicitud autorizada.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Prohibido almacenar la respuesta.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "description": "Identificador de diagnóstico generado por el receptor.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/tax-profile-v1.schema.json#/$defs/Outcome"
+                },
+                "example": {
+                  "state": "committed",
+                  "receipt": {
+                    "profile_id": "019b0000-0000-7000-8000-000000000004",
+                    "revision_id": "019b0000-0000-7000-8000-000000000005",
+                    "version": 1,
+                    "valid_from": "2026-12-15",
+                    "replaces_revision_id": null,
+                    "recorded_at": "2026-12-15T14:00:00.000Z",
+                    "change": "createTaxProfile",
+                    "operation_id": "019b0000-0000-7000-8000-000000000003"
+                  }
+                },
+                "x-invalid-example": {
+                  "state": "absent",
+                  "receipt": {
+                    "profile_id": "019b0000-0000-7000-8000-000000000004",
+                    "revision_id": "019b0000-0000-7000-8000-000000000005",
+                    "version": 1,
+                    "valid_from": "2026-12-15",
+                    "replaces_revision_id": null,
+                    "recorded_at": "2026-12-15T14:00:00.000Z",
+                    "change": "createTaxProfile",
+                    "operation_id": "019b0000-0000-7000-8000-000000000003"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_0"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_18"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404_10"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406_3"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_5"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_6"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_7"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504_8"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-oc_session",
+        "description": "Sesión vigente con dispositivo aprobado, organización seleccionada y MFA."
+      }
+    },
+    "responses": {
+      "Problem400_0": {
+        "description": "tax_invalid_request. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 400
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:tax_invalid_request"
+                    },
+                    "code": {
+                      "const": "tax_invalid_request"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:tax_invalid_request",
+              "title": "Solicitud tributaria inválida.",
+              "status": 400,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_invalid_request",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:tax_invalid_request",
+              "title": "Solicitud tributaria inválida.",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_invalid_request",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem401_1": {
+        "description": "identity_session_invalid_or_expired. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 401
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:identity_session_invalid_or_expired"
+                    },
+                    "code": {
+                      "const": "identity_session_invalid_or_expired"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:identity_session_invalid_or_expired",
+              "title": "Sesión inválida o expirada",
+              "status": 401,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "identity_session_invalid_or_expired",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:identity_session_invalid_or_expired",
+              "title": "Sesión inválida o expirada",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "identity_session_invalid_or_expired",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem403_2": {
+        "description": "identity_access_denied, identity_mfa_required. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 403
+                    },
+                    "detail": false,
+                    "errors": false
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_access_denied"
+                        },
+                        "code": {
+                          "const": "identity_access_denied"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_mfa_required"
+                        },
+                        "code": {
+                          "const": "identity_mfa_required"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:identity_access_denied",
+              "title": "La cuenta autenticada no tiene permiso vigente para esta operación",
+              "status": 403,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "identity_access_denied",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:identity_access_denied",
+              "title": "La cuenta autenticada no tiene permiso vigente para esta operación",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "identity_access_denied",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem406_3": {
+        "description": "platform_not_acceptable. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 406
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_not_acceptable"
+                    },
+                    "code": {
+                      "const": "platform_not_acceptable"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:platform_not_acceptable",
+              "title": "Representación no producible",
+              "status": 406,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_not_acceptable",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:platform_not_acceptable",
+              "title": "Representación no producible",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_not_acceptable",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem409_4": {
+        "description": "tax_time_zone_conflict. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 409
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:tax_time_zone_conflict"
+                    },
+                    "code": {
+                      "const": "tax_time_zone_conflict"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:tax_time_zone_conflict",
+              "title": "La zona de la sucursal falta o cambió.",
+              "status": 409,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_time_zone_conflict",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:tax_time_zone_conflict",
+              "title": "La zona de la sucursal falta o cambió.",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_time_zone_conflict",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem429_5": {
+        "description": "platform_rate_limited. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          },
+          "Retry-After": {
+            "required": true,
+            "description": "Segundos mínimos de espera.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 429
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_rate_limited"
+                    },
+                    "code": {
+                      "const": "platform_rate_limited"
+                    },
+                    "retryable": {
+                      "const": true
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:platform_rate_limited",
+              "title": "Límite temporal excedido",
+              "status": 429,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_rate_limited",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": true
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:platform_rate_limited",
+              "title": "Límite temporal excedido",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_rate_limited",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": true
+            }
+          }
+        }
+      },
+      "Problem500_6": {
+        "description": "platform_internal_error. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 500
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_internal_error"
+                    },
+                    "code": {
+                      "const": "platform_internal_error"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:platform_internal_error",
+              "title": "Error interno inesperado",
+              "status": 500,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_internal_error",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:platform_internal_error",
+              "title": "Error interno inesperado",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_internal_error",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem503_7": {
+        "description": "platform_dependency_unavailable, platform_capacity_exhausted. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 503
+                    },
+                    "detail": false,
+                    "errors": false
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_dependency_unavailable"
+                        },
+                        "code": {
+                          "const": "platform_dependency_unavailable"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_capacity_exhausted"
+                        },
+                        "code": {
+                          "const": "platform_capacity_exhausted"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:platform_dependency_unavailable",
+              "title": "Dependencia temporalmente no disponible",
+              "status": 503,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_dependency_unavailable",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": true
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:platform_dependency_unavailable",
+              "title": "Dependencia temporalmente no disponible",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_dependency_unavailable",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": true
+            }
+          }
+        }
+      },
+      "Problem504_8": {
+        "description": "gateway_deadline_exceeded. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 504
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:gateway_deadline_exceeded"
+                    },
+                    "code": {
+                      "const": "gateway_deadline_exceeded"
+                    },
+                    "retryable": {
+                      "const": true
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:gateway_deadline_exceeded",
+              "title": "El plazo máximo de respuesta del gateway se agotó",
+              "status": 504,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "gateway_deadline_exceeded",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": true
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:gateway_deadline_exceeded",
+              "title": "El plazo máximo de respuesta del gateway se agotó",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "gateway_deadline_exceeded",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": true
+            }
+          }
+        }
+      },
+      "Problem400_9": {
+        "description": "tax_invalid_request, tax_invalid_cursor. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 400
+                    },
+                    "detail": false,
+                    "errors": false
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_invalid_request"
+                        },
+                        "code": {
+                          "const": "tax_invalid_request"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_invalid_cursor"
+                        },
+                        "code": {
+                          "const": "tax_invalid_cursor"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:tax_invalid_request",
+              "title": "Solicitud tributaria inválida.",
+              "status": 400,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_invalid_request",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:tax_invalid_request",
+              "title": "Solicitud tributaria inválida.",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_invalid_request",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem404_10": {
+        "description": "tax_not_found. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 404
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:tax_not_found"
+                    },
+                    "code": {
+                      "const": "tax_not_found"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:tax_not_found",
+              "title": "Recurso no disponible.",
+              "status": 404,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_not_found",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:tax_not_found",
+              "title": "Recurso no disponible.",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_not_found",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem403_11": {
+        "description": "identity_access_denied, identity_mfa_required, identity_reauthentication_required, gateway_csrf_invalid. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 403
+                    },
+                    "detail": false,
+                    "errors": false
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_access_denied"
+                        },
+                        "code": {
+                          "const": "identity_access_denied"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_mfa_required"
+                        },
+                        "code": {
+                          "const": "identity_mfa_required"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_reauthentication_required"
+                        },
+                        "code": {
+                          "const": "identity_reauthentication_required"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:gateway_csrf_invalid"
+                        },
+                        "code": {
+                          "const": "gateway_csrf_invalid"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:identity_access_denied",
+              "title": "La cuenta autenticada no tiene permiso vigente para esta operación",
+              "status": 403,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "identity_access_denied",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:identity_access_denied",
+              "title": "La cuenta autenticada no tiene permiso vigente para esta operación",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "identity_access_denied",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem409_12": {
+        "description": "tax_time_zone_conflict, tax_interval_conflict, tax_state_conflict, tax_version_conflict, tax_idempotency_key_reused, tax_idempotency_request_in_progress. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          },
+          "Idempotency-Replayed": {
+            "required": false,
+            "description": "Verdadero solo para un resultado guardado.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 409
+                    },
+                    "detail": false,
+                    "errors": false
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_time_zone_conflict"
+                        },
+                        "code": {
+                          "const": "tax_time_zone_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_interval_conflict"
+                        },
+                        "code": {
+                          "const": "tax_interval_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_state_conflict"
+                        },
+                        "code": {
+                          "const": "tax_state_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_version_conflict"
+                        },
+                        "code": {
+                          "const": "tax_version_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_idempotency_key_reused"
+                        },
+                        "code": {
+                          "const": "tax_idempotency_key_reused"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_idempotency_request_in_progress"
+                        },
+                        "code": {
+                          "const": "tax_idempotency_request_in_progress"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:tax_time_zone_conflict",
+              "title": "La zona de la sucursal falta o cambió.",
+              "status": 409,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_time_zone_conflict",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:tax_time_zone_conflict",
+              "title": "La zona de la sucursal falta o cambió.",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_time_zone_conflict",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem410_13": {
+        "description": "tax_operation_expired. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 410
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:tax_operation_expired"
+                    },
+                    "code": {
+                      "const": "tax_operation_expired"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:tax_operation_expired",
+              "title": "La respuesta temporal ya venció.",
+              "status": 410,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_operation_expired",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:tax_operation_expired",
+              "title": "La respuesta temporal ya venció.",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_operation_expired",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem413_14": {
+        "description": "platform_payload_too_large. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 413
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_payload_too_large"
+                    },
+                    "code": {
+                      "const": "platform_payload_too_large"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:platform_payload_too_large",
+              "title": "Solicitud demasiado grande",
+              "status": 413,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_payload_too_large",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:platform_payload_too_large",
+              "title": "Solicitud demasiado grande",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_payload_too_large",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem415_15": {
+        "description": "platform_unsupported_media_type. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 415
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_unsupported_media_type"
+                    },
+                    "code": {
+                      "const": "platform_unsupported_media_type"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:platform_unsupported_media_type",
+              "title": "Tipo de contenido no admitido",
+              "status": 415,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_unsupported_media_type",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:platform_unsupported_media_type",
+              "title": "Tipo de contenido no admitido",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "platform_unsupported_media_type",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem422_16": {
+        "description": "tax_validation_failed. Entre uno y 32 errores de campo con punteros a la declaración o a la vigencia y el motivo, sin valores ni texto libre.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          },
+          "Idempotency-Replayed": {
+            "required": false,
+            "description": "Verdadero solo para un resultado guardado.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 422
+                    },
+                    "detail": false,
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "path",
+                          "code",
+                          "message"
+                        ],
+                        "properties": {
+                          "path": {
+                            "type": "string",
+                            "pattern": "^/(?:valid_from|reason|declaration|declaration/(?:cuit|legal_name|vat_condition|source_ref)|declaration/fiscal_address(?:/(?:country|province_code|locality|postal_code|street))?|declaration/establishments(?:/(?:0|[1-9][0-9]?|1[01][0-9]|12[0-7])(?:/(?:branch_id|activity_started_on|source_ref))?)?|declaration/jurisdictions(?:/(?:0|[1-9][0-9]?|1[01][0-9]|12[0-7])(?:/(?:level|code|authority|valid_from|valid_to|source_ref))?)?|declaration/activities(?:/(?:0|[1-9][0-9]?|1[01][0-9]|12[0-7])(?:/(?:code|(?:jurisdiction_code|valid_from|valid_to|source_ref)))?)?|declaration/registrations(?:/(?:0|[1-9][0-9]?|1[01][0-9]|12[0-7])(?:/(?:tax_code|regime|status(?:/(?:kind|number|basis))?|(?:jurisdiction_code|valid_from|valid_to|source_ref)))?)?)$",
+                            "maxLength": 96
+                          },
+                          "code": {
+                            "const": "tax_validation_failed"
+                          },
+                          "message": {
+                            "const": "Revisá este campo."
+                          }
+                        }
+                      },
+                      "minItems": 1,
+                      "maxItems": 32,
+                      "uniqueItems": true
+                    },
+                    "type": {
+                      "const": "urn:opencomerix:problem:tax_validation_failed"
+                    },
+                    "code": {
+                      "const": "tax_validation_failed"
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "title": {
+                      "const": "Revisá los campos del perfil."
+                    }
+                  },
+                  "required": [
+                    "errors"
+                  ]
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:tax_validation_failed",
+              "title": "Revisá los campos del perfil.",
+              "status": 422,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_validation_failed",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false,
+              "errors": [
+                {
+                  "path": "/declaration/cuit",
+                  "code": "tax_validation_failed",
+                  "message": "Revisá este campo."
+                }
+              ]
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:tax_validation_failed",
+              "title": "Revisá los campos del perfil.",
+              "status": 422,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_validation_failed",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false,
+              "errors": [
+                {
+                  "path": "/declaration/unknown",
+                  "code": "tax_validation_failed",
+                  "message": "Revisá este campo."
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem409_17": {
+        "description": "tax_time_zone_conflict, tax_interval_conflict, tax_state_conflict, tax_version_conflict, tax_idempotency_key_reused, tax_idempotency_request_in_progress, tax_cuit_locked. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          },
+          "Idempotency-Replayed": {
+            "required": false,
+            "description": "Verdadero solo para un resultado guardado.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 409
+                    },
+                    "detail": false,
+                    "errors": false
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_time_zone_conflict"
+                        },
+                        "code": {
+                          "const": "tax_time_zone_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_interval_conflict"
+                        },
+                        "code": {
+                          "const": "tax_interval_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_state_conflict"
+                        },
+                        "code": {
+                          "const": "tax_state_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_version_conflict"
+                        },
+                        "code": {
+                          "const": "tax_version_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_idempotency_key_reused"
+                        },
+                        "code": {
+                          "const": "tax_idempotency_key_reused"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_idempotency_request_in_progress"
+                        },
+                        "code": {
+                          "const": "tax_idempotency_request_in_progress"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:tax_cuit_locked"
+                        },
+                        "code": {
+                          "const": "tax_cuit_locked"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:tax_time_zone_conflict",
+              "title": "La zona de la sucursal falta o cambió.",
+              "status": 409,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_time_zone_conflict",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:tax_time_zone_conflict",
+              "title": "La zona de la sucursal falta o cambió.",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "tax_time_zone_conflict",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Problem403_18": {
+        "description": "identity_access_denied, identity_mfa_required, identity_reauthentication_required. Sin datos de la solicitud.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Prohibido almacenar la respuesta.",
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "description": "Identificador de diagnóstico generado por el receptor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 403
+                    },
+                    "detail": false,
+                    "errors": false
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_access_denied"
+                        },
+                        "code": {
+                          "const": "identity_access_denied"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_mfa_required"
+                        },
+                        "code": {
+                          "const": "identity_mfa_required"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_reauthentication_required"
+                        },
+                        "code": {
+                          "const": "identity_reauthentication_required"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "example": {
+              "type": "urn:opencomerix:problem:identity_access_denied",
+              "title": "La cuenta autenticada no tiene permiso vigente para esta operación",
+              "status": 403,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "identity_access_denied",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            },
+            "x-invalid-example": {
+              "type": "urn:opencomerix:problem:identity_access_denied",
+              "title": "La cuenta autenticada no tiene permiso vigente para esta operación",
+              "status": 200,
+              "instance": "urn:uuid:019b0000-0000-7000-8000-000000000044",
+              "code": "identity_access_denied",
+              "trace_id": "019b0000-0000-7000-8000-000000000045",
+              "retryable": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

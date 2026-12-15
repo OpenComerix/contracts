@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/tax-compliance/events/v1/tax.profile.changed.v1.schema.json",
+  "title": "Revisión tributaria registrada",
+  "allOf": [
+    {
+      "$ref": "../../../events/event-envelope-v1.schema.json"
+    },
+    {
+      "type": "object",
+      "required": [
+        "causation_id"
+      ],
+      "properties": {
+        "producer": {
+          "const": "tax-compliance"
+        },
+        "event_type": {
+          "const": "tax.profile.changed.v1"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "aggregate_type": {
+          "const": "tax_profile"
+        },
+        "event_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "aggregate_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "causation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "branch_id": false,
+        "pos_id": false,
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision_id",
+            "valid_from",
+            "change"
+          ],
+          "properties": {
+            "revision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            "valid_from": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "change": {
+              "type": "string",
+              "enum": [
+                "created",
+                "scheduled",
+                "corrected"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

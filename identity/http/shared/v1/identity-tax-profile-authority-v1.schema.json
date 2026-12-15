@@ -1,0 +1,1806 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v1/identity-tax-profile-authority-v1.schema.json",
+  "title": "Delegación y autorización fiscal por solicitud",
+  "$defs": {
+    "ClientSignal": {
+      "type": "string",
+      "pattern": "^v1\\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "DelegationToken": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$",
+      "maxLength": 8192
+    },
+    "GatewayDelegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "identity-tenancy.tax-delegation"
+        },
+        "purpose": {
+          "const": "createTaxProfileDelegation"
+        }
+      }
+    },
+    "GatewayTax": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "tax-compliance.user-api"
+        },
+        "purpose": {
+          "const": "forwardTaxProfile"
+        }
+      }
+    },
+    "TaxAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "tax-compliance"
+        },
+        "aud": {
+          "const": "identity-tenancy.tax-authority"
+        },
+        "purpose": {
+          "const": "checkTaxProfileAuthorization"
+        }
+      }
+    },
+    "CaptureWorkload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "tax-compliance.profile-capture"
+        },
+        "purpose": {
+          "const": "captureTaxProfile"
+        }
+      }
+    },
+    "DelegationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization_version",
+        "organization_id",
+        "operation",
+        "request_sha256",
+        "attempt_id",
+        "branch_id",
+        "client_signal",
+        "establishment_branch_ids",
+        "first_received_at"
+      ],
+      "properties": {
+        "canonicalization_version": {
+          "const": "tax-profile-v1"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "getTaxProfile",
+            "listTaxProfileHistory",
+            "getTaxProfileRevision",
+            "createTaxProfile",
+            "scheduleTaxProfile",
+            "correctScheduledTaxProfile",
+            "getTaxProfileOperation",
+            "captureTaxProfile"
+          ]
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "branch_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "client_signal": {
+          "type": "string",
+          "pattern": "^v1\\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "establishment_branch_ids": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+              },
+              "minItems": 0,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Solo escrituras. Conjunto completo y ordenado de sucursales de establecimientos, sin duplicados. La sucursal temporal se valida además por branch_id."
+        },
+        "first_received_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Solo captura. Primera recepción UTC preservada por el consumidor de confianza, ligada al intento y a la huella."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "getTaxProfile",
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile",
+                  "captureTaxProfile"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "branch_id": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "establishment_branch_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                },
+                "minItems": 0,
+                "maxItems": 128,
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "establishment_branch_ids": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "captureTaxProfile"
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "first_received_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "first_received_at": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    "AuthorizationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization_version",
+        "organization_id",
+        "operation",
+        "request_sha256",
+        "attempt_id",
+        "branch_id",
+        "client_signal",
+        "delegation_jwt",
+        "recipient",
+        "establishment_branch_ids",
+        "first_received_at"
+      ],
+      "properties": {
+        "canonicalization_version": {
+          "const": "tax-profile-v1"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "getTaxProfile",
+            "listTaxProfileHistory",
+            "getTaxProfileRevision",
+            "createTaxProfile",
+            "scheduleTaxProfile",
+            "correctScheduledTaxProfile",
+            "getTaxProfileOperation",
+            "captureTaxProfile"
+          ]
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "branch_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "client_signal": {
+          "type": "string",
+          "pattern": "^v1\\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "delegation_jwt": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$",
+          "maxLength": 8192
+        },
+        "recipient": {
+          "type": "string",
+          "enum": [
+            "tax-compliance.user-api",
+            "tax-compliance.profile-capture"
+          ]
+        },
+        "establishment_branch_ids": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+              },
+              "minItems": 0,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Solo escrituras. Conjunto completo y ordenado de sucursales de establecimientos, sin duplicados. La sucursal temporal se valida además por branch_id."
+        },
+        "first_received_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Solo captura. Primera recepción UTC preservada por el consumidor de confianza, ligada al intento y a la huella."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "getTaxProfile",
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile",
+                  "captureTaxProfile"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "branch_id": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "captureTaxProfile"
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "recipient": {
+                "const": "tax-compliance.profile-capture"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "recipient": {
+                "const": "tax-compliance.user-api"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "establishment_branch_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                },
+                "minItems": 0,
+                "maxItems": 128,
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "establishment_branch_ids": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "captureTaxProfile"
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "first_received_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "first_received_at": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    "DelegationClaims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "account_ref",
+        "session_ref",
+        "device_ref",
+        "membership_ref",
+        "versions",
+        "canonicalization_version",
+        "organization_id",
+        "operation",
+        "request_sha256",
+        "attempt_id",
+        "branch_id",
+        "delegation_id",
+        "permission",
+        "scope",
+        "mfa",
+        "step_up_at",
+        "step_up_expires_at",
+        "type",
+        "aud",
+        "caller",
+        "signal_sha256",
+        "establishment_branches_sha256",
+        "first_received_at"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "account_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "session_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "device_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "membership_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "versions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "account",
+            "session",
+            "credential",
+            "membership",
+            "authorization",
+            "device",
+            "approval",
+            "organization"
+          ],
+          "properties": {
+            "account": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "session": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "credential": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "membership": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "authorization": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "device": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "approval": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "organization": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            }
+          }
+        },
+        "canonicalization_version": {
+          "const": "tax-profile-v1"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "getTaxProfile",
+            "listTaxProfileHistory",
+            "getTaxProfileRevision",
+            "createTaxProfile",
+            "scheduleTaxProfile",
+            "correctScheduledTaxProfile",
+            "getTaxProfileOperation",
+            "captureTaxProfile"
+          ]
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "branch_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "permission": {
+          "type": "string",
+          "enum": [
+            "tax.profile.read",
+            "tax.profile.manage"
+          ]
+        },
+        "scope": {
+          "const": "organization"
+        },
+        "mfa": {
+          "const": true
+        },
+        "step_up_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "step_up_expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "const": "tax_profile_delegation"
+        },
+        "aud": {
+          "const": "tax-compliance"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "signal_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "establishment_branches_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SHA-256 de UTF-8 JCS del conjunto ordenado y autorizado de establecimientos en escrituras. Null en otras operaciones."
+        },
+        "first_received_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Solo captura. Primera recepción UTC preservada por el consumidor de confianza, ligada al intento y a la huella."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "getTaxProfile",
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile",
+                  "captureTaxProfile"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "branch_id": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile",
+                  "getTaxProfileOperation"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "permission": {
+                "const": "tax.profile.manage"
+              },
+              "step_up_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "step_up_expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "permission": {
+                "const": "tax.profile.read"
+              },
+              "step_up_at": {
+                "type": "null"
+              },
+              "step_up_expires_at": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "establishment_branches_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "establishment_branches_sha256": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "captureTaxProfile"
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "first_received_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "first_received_at": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    "Delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization_version",
+        "organization_id",
+        "operation",
+        "request_sha256",
+        "attempt_id",
+        "branch_id",
+        "delegation_id",
+        "delegation_jwt",
+        "issued_at",
+        "expires_at",
+        "establishment_branches_sha256",
+        "first_received_at"
+      ],
+      "properties": {
+        "canonicalization_version": {
+          "const": "tax-profile-v1"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "getTaxProfile",
+            "listTaxProfileHistory",
+            "getTaxProfileRevision",
+            "createTaxProfile",
+            "scheduleTaxProfile",
+            "correctScheduledTaxProfile",
+            "getTaxProfileOperation",
+            "captureTaxProfile"
+          ]
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "branch_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "delegation_jwt": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$",
+          "maxLength": 8192
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "establishment_branches_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SHA-256 de UTF-8 JCS del conjunto ordenado y autorizado de establecimientos en escrituras. Null en otras operaciones."
+        },
+        "first_received_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Solo captura. Primera recepción UTC preservada por el consumidor de confianza, ligada al intento y a la huella."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "getTaxProfile",
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile",
+                  "captureTaxProfile"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "branch_id": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "establishment_branches_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "establishment_branches_sha256": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "captureTaxProfile"
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "first_received_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "first_received_at": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    "Decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_ref",
+        "session_ref",
+        "device_ref",
+        "membership_ref",
+        "versions",
+        "canonicalization_version",
+        "organization_id",
+        "operation",
+        "request_sha256",
+        "attempt_id",
+        "branch_id",
+        "delegation_id",
+        "permission",
+        "scope",
+        "mfa",
+        "step_up_at",
+        "step_up_expires_at",
+        "authorized",
+        "decision_ref",
+        "checked_at",
+        "valid_for_ms",
+        "zone",
+        "establishment_branches_sha256",
+        "first_received_at"
+      ],
+      "properties": {
+        "account_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "session_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "device_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "membership_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "versions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "account",
+            "session",
+            "credential",
+            "membership",
+            "authorization",
+            "device",
+            "approval",
+            "organization"
+          ],
+          "properties": {
+            "account": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "session": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "credential": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "membership": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "authorization": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "device": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "approval": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "organization": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            }
+          }
+        },
+        "canonicalization_version": {
+          "const": "tax-profile-v1"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "getTaxProfile",
+            "listTaxProfileHistory",
+            "getTaxProfileRevision",
+            "createTaxProfile",
+            "scheduleTaxProfile",
+            "correctScheduledTaxProfile",
+            "getTaxProfileOperation",
+            "captureTaxProfile"
+          ]
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "branch_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "permission": {
+          "type": "string",
+          "enum": [
+            "tax.profile.read",
+            "tax.profile.manage"
+          ]
+        },
+        "scope": {
+          "const": "organization"
+        },
+        "mfa": {
+          "const": true
+        },
+        "step_up_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "step_up_expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authorized": {
+          "const": true
+        },
+        "decision_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "zone": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id",
+                "iana_zone",
+                "time_zone_version"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                },
+                "iana_zone": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)+$",
+                  "maxLength": 100
+                },
+                "time_zone_version": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id",
+                "reason"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                },
+                "reason": {
+                  "const": "zone_history_unavailable"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "establishment_branches_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SHA-256 de UTF-8 JCS del conjunto ordenado y autorizado de establecimientos en escrituras. Null en otras operaciones."
+        },
+        "first_received_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Solo captura. Primera recepción UTC preservada por el consumidor de confianza, ligada al intento y a la huella."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "getTaxProfile",
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile",
+                  "captureTaxProfile"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+              },
+              "zone": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "branch_id",
+                      "iana_zone",
+                      "time_zone_version"
+                    ],
+                    "properties": {
+                      "branch_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                      },
+                      "iana_zone": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)+$",
+                        "maxLength": 100
+                      },
+                      "time_zone_version": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,18}$"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "branch_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "branch_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                      },
+                      "reason": {
+                        "const": "zone_history_unavailable"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "branch_id": {
+                "type": "null"
+              },
+              "zone": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile",
+                  "getTaxProfileOperation"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "permission": {
+                "const": "tax.profile.manage"
+              },
+              "step_up_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "step_up_expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "permission": {
+                "const": "tax.profile.read"
+              },
+              "step_up_at": {
+                "type": "null"
+              },
+              "step_up_expires_at": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "captureTaxProfile"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "zone": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "branch_id",
+                      "iana_zone",
+                      "time_zone_version"
+                    ],
+                    "properties": {
+                      "branch_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                      },
+                      "iana_zone": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)+$",
+                        "maxLength": 100
+                      },
+                      "time_zone_version": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,18}$"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "establishment_branches_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "establishment_branches_sha256": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "captureTaxProfile"
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "first_received_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "first_received_at": {
+                "type": "null"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ]
+    }
+  }
+}

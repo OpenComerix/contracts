@@ -1,3 +1,4 @@
+import { beforeTaxProfile } from '../../tools/architecture/tax-profile-history.mjs';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign, verify } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = createGitReader()(root, posCheckBase);
 const files = ["identity/http/private/v9/identity-internal-auth-v9.yaml","identity/http/shared/v1/identity-pos-check-v1.schema.json","licensing/http/private/v1/licensing-pos-check-v1.yaml","licensing/fixtures/pos-check/v1/cases.json"];
-const read = p => readFileSync(new URL('../../' + p, import.meta.url));
+const read = p => beforeTaxProfile(p, readFileSync(new URL('../../' + p, import.meta.url)), { local: true });
 const [oauth, claims, api, cases] = files.map(p => JSON.parse(read(p)));
 const route = '/api/v1/internal/licensing/pos-assignment-checks';
 const post = api.paths[route].post;

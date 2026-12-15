@@ -157,7 +157,7 @@ export function verifyAdmission({directory=root,finalRevision=null,readCurrent}=
   return verifyJointDelivery({root:directory,sourceCommit,finalRevision,admittedIds:ids,semanticPaths:[...inputs],
     registrySha256:sha256(metadata.get(registryPath)),readCurrent:finalRevision===null?readCurrent??local:undefined,
     projectMetadata(path,bytes){
-      if(metadata.has(path))bytes=beforeManagement(path,bytes);
+      if(metadata.has(path)||path==='common/index.json')bytes=beforeManagement(path,bytes);
       if(metadata.has(path))assert(bytes.equals(metadata.get(path)),'RESUME_METADATA:'+path);
       return bytes;
     }});

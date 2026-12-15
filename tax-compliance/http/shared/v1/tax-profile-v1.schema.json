@@ -1,0 +1,1877 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+  "title": "Perfil tributario por organización",
+  "$defs": {
+    "Date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "Id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+    },
+    "Cursor": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,2048}$"
+    },
+    "Address": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country",
+        "province_code",
+        "locality",
+        "postal_code",
+        "street"
+      ],
+      "properties": {
+        "country": {
+          "const": "AR"
+        },
+        "province_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "locality": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "postal_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "street": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        }
+      }
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "reference_id",
+        "source_version",
+        "recorded_at"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "owner_declaration",
+            "official_record",
+            "professional_review"
+          ]
+        },
+        "reference_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "source_version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Versión de procedencia de la fuente."
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "Instante UTC de registro."
+        }
+      }
+    },
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "subject_ref",
+        "revision_id",
+        "valid_from",
+        "valid_to",
+        "verified_at",
+        "verifier_ref",
+        "scope"
+      ],
+      "properties": {
+        "source": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "official_record",
+                    "professional_review"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "subject_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Primer día civil incluido."
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Día civil excluido o null si el intervalo sigue abierto."
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "verifier_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "tax_identity",
+            "registration",
+            "activity",
+            "jurisdiction",
+            "professional_rule"
+          ]
+        }
+      }
+    },
+    "Jurisdiction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "code",
+        "authority",
+        "valid_from",
+        "valid_to",
+        "source_ref"
+      ],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "national",
+            "province",
+            "municipality"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Primer día civil incluido."
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Día civil excluido o null si el intervalo sigue abierto."
+        },
+        "source_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "Referencia opaca de procedencia, nunca un archivo ni una credencial."
+        }
+      }
+    },
+    "Activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "jurisdiction_code",
+        "valid_from",
+        "valid_to",
+        "source_ref"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "jurisdiction_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Primer día civil incluido."
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Día civil excluido o null si el intervalo sigue abierto."
+        },
+        "source_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "Referencia opaca de procedencia, nunca un archivo ni una credencial."
+        }
+      }
+    },
+    "Registration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jurisdiction_code",
+        "tax_code",
+        "regime",
+        "valid_from",
+        "valid_to",
+        "source_ref",
+        "status"
+      ],
+      "properties": {
+        "jurisdiction_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "tax_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "regime": {
+          "type": "string",
+          "enum": [
+            "local",
+            "multilateral",
+            "national",
+            "municipal"
+          ]
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Primer día civil incluido."
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Día civil excluido o null si el intervalo sigue abierto."
+        },
+        "source_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "Referencia opaca de procedencia, nunca un archivo ni una credencial."
+        },
+        "status": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "number"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "registered"
+                },
+                "number": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "basis"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "exempt",
+                    "not_subject"
+                  ]
+                },
+                "basis": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cuit",
+        "legal_name",
+        "fiscal_address",
+        "vat_condition",
+        "jurisdictions",
+        "activities",
+        "registrations",
+        "establishments",
+        "source_ref"
+      ],
+      "properties": {
+        "cuit": {
+          "type": "string",
+          "pattern": "^[0-9]{11}$",
+          "description": "CUIT declarado de once dígitos, control de dígito verificador en Tax."
+        },
+        "legal_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$",
+          "description": "Razón social fiscal del emisor."
+        },
+        "fiscal_address": {
+          "$ref": "#/$defs/Address",
+          "description": "Domicilio fiscal, independiente del domicilio comercial."
+        },
+        "vat_condition": {
+          "type": "string",
+          "enum": [
+            "registered",
+            "monotax",
+            "exempt"
+          ],
+          "description": "Condición declarada frente al IVA."
+        },
+        "jurisdictions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Jurisdiction"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Activity"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "registrations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Registration"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "establishments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "branch_id",
+              "activity_started_on",
+              "source_ref"
+            ],
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                "description": "Sucursal autorizada para determinar la fecha civil, sin seleccionar emisor."
+              },
+              "activity_started_on": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "description": "Inicio de actividades declarado en el establecimiento."
+              },
+              "source_ref": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                "description": "Referencia opaca de procedencia, nunca un archivo ni una credencial."
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "source_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "Referencia opaca de procedencia, nunca un archivo ni una credencial."
+        }
+      }
+    },
+    "Verification": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "properties": {
+            "state": {
+              "const": "declared"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0,
+              "maxItems": 512,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "properties": {
+            "state": {
+              "const": "verified"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 1,
+              "maxItems": 512,
+              "uniqueItems": true,
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "scope"
+                    ],
+                    "properties": {
+                      "scope": {
+                        "const": "tax_identity"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "scope"
+                    ],
+                    "properties": {
+                      "scope": {
+                        "const": "professional_rule"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "scope"
+                    ],
+                    "properties": {
+                      "scope": {
+                        "const": "activity"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "scope"
+                    ],
+                    "properties": {
+                      "scope": {
+                        "const": "jurisdiction"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              ],
+              "description": "Cobertura mínima estructural. Tax exige además prueba vigente por cada referencia y ámbito aplicable de la revisión."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evidence",
+            "reason_code"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "expired",
+                "rejected"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 1,
+              "maxItems": 512,
+              "uniqueItems": true
+            },
+            "reason_code": {
+              "type": "string",
+              "enum": [
+                "expired",
+                "mismatch",
+                "withdrawn"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Create": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "expected_version",
+        "branch_id",
+        "expected_time_zone_version",
+        "valid_from",
+        "reason",
+        "declaration"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "UUIDv7 estable de la operación, igual a Idempotency-Key en escrituras."
+        },
+        "expected_version": {
+          "const": 0,
+          "description": "Versión del agregado observada antes de escribir. Cero solo en alta."
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "Sucursal autorizada para determinar la fecha civil, sin seleccionar emisor."
+        },
+        "expected_time_zone_version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Versión de zona observada. Rechazar si ha cambiado."
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Primer día civil incluido."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$",
+          "description": "Motivo restringido, sin secretos."
+        },
+        "declaration": {
+          "$ref": "#/$defs/Declaration",
+          "description": "Declaración completa. La operación no puede declarar que está verificada."
+        }
+      }
+    },
+    "Schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "expected_version",
+        "branch_id",
+        "expected_time_zone_version",
+        "valid_from",
+        "reason",
+        "declaration"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "UUIDv7 estable de la operación, igual a Idempotency-Key en escrituras."
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Versión del agregado observada antes de escribir. Cero solo en alta."
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "Sucursal autorizada para determinar la fecha civil, sin seleccionar emisor."
+        },
+        "expected_time_zone_version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Versión de zona observada. Rechazar si ha cambiado."
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Primer día civil incluido."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$",
+          "description": "Motivo restringido, sin secretos."
+        },
+        "declaration": {
+          "$ref": "#/$defs/Declaration",
+          "description": "Declaración completa. La operación no puede declarar que está verificada."
+        }
+      }
+    },
+    "Correct": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "expected_version",
+        "branch_id",
+        "expected_time_zone_version",
+        "valid_from",
+        "reason",
+        "declaration",
+        "replaces_revision_id"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "UUIDv7 estable de la operación, igual a Idempotency-Key en escrituras."
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Versión del agregado observada antes de escribir. Cero solo en alta."
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "Sucursal autorizada para determinar la fecha civil, sin seleccionar emisor."
+        },
+        "expected_time_zone_version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Versión de zona observada. Rechazar si ha cambiado."
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Primer día civil incluido."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$",
+          "description": "Motivo restringido, sin secretos."
+        },
+        "declaration": {
+          "$ref": "#/$defs/Declaration",
+          "description": "Declaración completa. La operación no puede declarar que está verificada."
+        },
+        "replaces_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "Revisión futura sustituida, null para alta o programación."
+        }
+      }
+    },
+    "Revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "revision_id",
+        "version",
+        "valid_from",
+        "replaces_revision_id",
+        "recorded_at",
+        "operation_id",
+        "change",
+        "reason",
+        "declaration",
+        "verification",
+        "actor_ref",
+        "source"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Versión monotónica del agregado."
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Primer día civil incluido."
+        },
+        "replaces_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revisión futura sustituida, null para alta o programación."
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "Instante UTC de registro."
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "UUIDv7 estable de la operación, igual a Idempotency-Key en escrituras."
+        },
+        "change": {
+          "type": "string",
+          "enum": [
+            "createTaxProfile",
+            "scheduleTaxProfile",
+            "correctScheduledTaxProfile"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$",
+          "description": "Motivo restringido, sin secretos."
+        },
+        "declaration": {
+          "$ref": "#/$defs/Declaration",
+          "description": "Declaración completa. La operación no puede declarar que está verificada."
+        },
+        "verification": {
+          "$ref": "#/$defs/Verification",
+          "description": "Resultado de comprobaciones del propietario, sin habilitar emisión."
+        },
+        "actor_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "change": {
+                "const": "correctScheduledTaxProfile"
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "replaces_revision_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                "description": "Revisión futura sustituida, null para alta o programación."
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "replaces_revision_id": {
+                "type": "null",
+                "description": "Revisión futura sustituida, null para alta o programación."
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    "Effective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "as_of",
+        "branch",
+        "version",
+        "current",
+        "next"
+      ],
+      "properties": {
+        "as_of": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Fecha civil consultada."
+        },
+        "branch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "branch_id",
+            "iana_zone",
+            "time_zone_version"
+          ],
+          "properties": {
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+              "description": "Sucursal autorizada para determinar la fecha civil, sin seleccionar emisor."
+            },
+            "iana_zone": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)+$",
+              "maxLength": 100
+            },
+            "time_zone_version": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "description": "Versión monotónica del agregado."
+        },
+        "current": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "revision",
+                "valid_to"
+              ],
+              "properties": {
+                "revision": {
+                  "$ref": "#/$defs/Revision"
+                },
+                "valid_to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Día civil excluido o null si el intervalo sigue abierto."
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revisión efectiva y fin calculado al corte. Null indica ausencia explícita."
+        },
+        "next": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "profile_id",
+                "revision_id",
+                "version",
+                "valid_from",
+                "replaces_revision_id",
+                "recorded_at",
+                "change"
+              ],
+              "properties": {
+                "profile_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                },
+                "revision_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647,
+                  "description": "Versión monotónica del agregado."
+                },
+                "valid_from": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "description": "Primer día civil incluido."
+                },
+                "replaces_revision_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Revisión futura sustituida, null para alta o programación."
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$",
+                  "description": "Instante UTC de registro."
+                },
+                "change": {
+                  "type": "string",
+                  "enum": [
+                    "createTaxProfile",
+                    "scheduleTaxProfile",
+                    "correctScheduledTaxProfile"
+                  ]
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "change": {
+                        "const": "correctScheduledTaxProfile"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "then": {
+                    "properties": {
+                      "replaces_revision_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                        "description": "Revisión futura sustituida, null para alta o programación."
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "else": {
+                    "properties": {
+                      "replaces_revision_id": {
+                        "type": "null",
+                        "description": "Revisión futura sustituida, null para alta o programación."
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Próxima revisión por fecha. Null indica que no hay otra."
+        }
+      }
+    },
+    "History": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_at",
+        "snapshot_version",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "snapshot_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "Instante UTC asociado al corte de la primera página."
+        },
+        "snapshot_version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "description": "Cota de versión confirmada para paginación estable."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "profile_id",
+              "revision_id",
+              "version",
+              "valid_from",
+              "replaces_revision_id",
+              "recorded_at",
+              "change"
+            ],
+            "properties": {
+              "profile_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+              },
+              "revision_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647,
+                "description": "Versión monotónica del agregado."
+              },
+              "valid_from": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "description": "Primer día civil incluido."
+              },
+              "replaces_revision_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Revisión futura sustituida, null para alta o programación."
+              },
+              "recorded_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$",
+                "description": "Instante UTC de registro."
+              },
+              "change": {
+                "type": "string",
+                "enum": [
+                  "createTaxProfile",
+                  "scheduleTaxProfile",
+                  "correctScheduledTaxProfile"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "change": {
+                      "const": "correctScheduledTaxProfile"
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "then": {
+                  "properties": {
+                    "replaces_revision_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                      "description": "Revisión futura sustituida, null para alta o programación."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "else": {
+                  "properties": {
+                    "replaces_revision_id": {
+                      "type": "null",
+                      "description": "Revisión futura sustituida, null para alta o programación."
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 200,
+          "uniqueItems": true
+        },
+        "page": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "next_cursor",
+                "has_more",
+                "limit"
+              ],
+              "properties": {
+                "next_cursor": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_.-]{1,2048}$"
+                },
+                "has_more": {
+                  "const": true
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "next_cursor",
+                "has_more",
+                "limit"
+              ],
+              "properties": {
+                "next_cursor": {
+                  "type": "null"
+                },
+                "has_more": {
+                  "const": false
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "revision_id",
+        "version",
+        "valid_from",
+        "replaces_revision_id",
+        "recorded_at",
+        "operation_id",
+        "change"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Versión monotónica del agregado."
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Primer día civil incluido."
+        },
+        "replaces_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revisión futura sustituida, null para alta o programación."
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "Instante UTC de registro."
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "UUIDv7 estable de la operación, igual a Idempotency-Key en escrituras."
+        },
+        "change": {
+          "type": "string",
+          "enum": [
+            "createTaxProfile",
+            "scheduleTaxProfile",
+            "correctScheduledTaxProfile"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "change": {
+                "const": "correctScheduledTaxProfile"
+              }
+            },
+            "additionalProperties": true
+          },
+          "then": {
+            "properties": {
+              "replaces_revision_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                "description": "Revisión futura sustituida, null para alta o programación."
+              }
+            },
+            "additionalProperties": true
+          },
+          "else": {
+            "properties": {
+              "replaces_revision_id": {
+                "type": "null",
+                "description": "Revisión futura sustituida, null para alta o programación."
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    "Outcome": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "receipt"
+          ],
+          "properties": {
+            "state": {
+              "const": "committed"
+            },
+            "receipt": {
+              "$ref": "#/$defs/Receipt"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "operation_id"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "absent",
+                "expired"
+              ]
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+              "description": "UUIDv7 estable de la operación, igual a Idempotency-Key en escrituras."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "operation_id",
+            "code"
+          ],
+          "properties": {
+            "state": {
+              "const": "rejected"
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+              "description": "UUIDv7 estable de la operación, igual a Idempotency-Key en escrituras."
+            },
+            "code": {
+              "type": "string",
+              "enum": [
+                "tax_version_conflict",
+                "tax_state_conflict",
+                "tax_validation_failed",
+                "tax_cuit_locked",
+                "tax_interval_conflict"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "CaptureRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "branch_id",
+        "business_date",
+        "first_received_at",
+        "day_policy",
+        "expected_time_zone_version",
+        "purpose"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "UUIDv7 estable de la operación, igual a Idempotency-Key en escrituras."
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "Sucursal autorizada para determinar la fecha civil, sin seleccionar emisor."
+        },
+        "business_date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Día operativo en la zona autorizada. No sustituye la fecha fiscal."
+        },
+        "first_received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "Primer instante de recepción del servidor confiable, conservado en reentregas."
+        },
+        "day_policy": {
+          "const": "sales-branch-local-day-v1",
+          "description": "Regla de fecha operativa de Sales. No activa ventas."
+        },
+        "expected_time_zone_version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Versión de zona observada. Rechazar si ha cambiado."
+        },
+        "purpose": {
+          "const": "issuer_snapshot",
+          "description": "Finalidad cerrada de la captura."
+        }
+      }
+    },
+    "CaptureResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "organization_id",
+        "branch",
+        "business_date",
+        "first_received_at",
+        "day_policy",
+        "purpose",
+        "captured_at",
+        "result"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "description": "UUIDv7 estable de la operación, igual a Idempotency-Key en escrituras."
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "branch": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id",
+                "iana_zone",
+                "time_zone_version"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                  "description": "Sucursal autorizada para determinar la fecha civil, sin seleccionar emisor."
+                },
+                "iana_zone": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)+$",
+                  "maxLength": 100
+                },
+                "time_zone_version": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                }
+              }
+            }
+          ]
+        },
+        "business_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first_received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "Primer instante de recepción del servidor confiable, conservado en reentregas."
+        },
+        "day_policy": {
+          "const": "sales-branch-local-day-v1",
+          "description": "Regla de fecha operativa de Sales. No activa ventas."
+        },
+        "purpose": {
+          "const": "issuer_snapshot",
+          "description": "Finalidad cerrada de la captura."
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "Instante UTC de captura."
+        },
+        "result": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state",
+                "reason"
+              ],
+              "properties": {
+                "state": {
+                  "const": "unavailable"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "profile_absent",
+                    "verification_required",
+                    "jurisdiction_unverified",
+                    "outside_validity",
+                    "ambiguous_interval",
+                    "zone_history_unavailable",
+                    "representation_limit"
+                  ],
+                  "description": "Motivo restringido, sin secretos."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state",
+                "profile_id",
+                "revision_id",
+                "version",
+                "valid_from",
+                "valid_to",
+                "source",
+                "source_version",
+                "legal_name",
+                "cuit",
+                "vat_condition",
+                "fiscal_address",
+                "jurisdictions",
+                "registrations",
+                "activities",
+                "verification"
+              ],
+              "properties": {
+                "state": {
+                  "const": "resolved"
+                },
+                "profile_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                },
+                "revision_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647,
+                  "description": "Versión monotónica del agregado."
+                },
+                "valid_from": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "description": "Primer día civil incluido."
+                },
+                "valid_to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Día civil excluido o null si el intervalo sigue abierto."
+                },
+                "source": {
+                  "const": "tax-compliance"
+                },
+                "source_version": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$",
+                  "description": "Versión de procedencia de la fuente."
+                },
+                "legal_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$",
+                  "description": "Razón social fiscal del emisor."
+                },
+                "cuit": {
+                  "type": "string",
+                  "pattern": "^[0-9]{11}$",
+                  "description": "CUIT declarado de once dígitos, control de dígito verificador en Tax."
+                },
+                "vat_condition": {
+                  "type": "string",
+                  "enum": [
+                    "registered",
+                    "monotax",
+                    "exempt"
+                  ],
+                  "description": "Condición declarada frente al IVA."
+                },
+                "fiscal_address": {
+                  "$ref": "#/$defs/Address",
+                  "description": "Domicilio fiscal, independiente del domicilio comercial."
+                },
+                "jurisdictions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Jurisdiction"
+                  },
+                  "minItems": 1,
+                  "maxItems": 128,
+                  "uniqueItems": true
+                },
+                "registrations": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Registration"
+                  },
+                  "minItems": 0,
+                  "maxItems": 128,
+                  "uniqueItems": true
+                },
+                "activities": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Activity"
+                  },
+                  "minItems": 1,
+                  "maxItems": 128,
+                  "uniqueItems": true
+                },
+                "verification": {
+                  "const": "verified",
+                  "description": "Resultado de comprobaciones del propietario, sin habilitar emisión."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "result": {
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "reason": {
+                "const": "zone_history_unavailable"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "then": {
+        "properties": {
+          "branch": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "branch_id"
+            ],
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+              }
+            }
+          },
+          "business_date": {
+            "type": "null"
+          }
+        },
+        "additionalProperties": true
+      },
+      "else": {
+        "properties": {
+          "branch": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "branch_id",
+              "iana_zone",
+              "time_zone_version"
+            ],
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                "description": "Sucursal autorizada para determinar la fecha civil, sin seleccionar emisor."
+              },
+              "iana_zone": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)+$",
+                "maxLength": 100
+              },
+              "time_zone_version": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,18}$"
+              }
+            }
+          },
+          "business_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

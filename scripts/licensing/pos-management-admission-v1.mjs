@@ -1,3 +1,4 @@
+import {beforeTaxProfile} from '../../tools/architecture/tax-profile-history.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -166,6 +167,7 @@ export function verifyAdmission({directory=root,finalRevision=null,readCurrent}=
   return verifyJointDelivery({root:directory,sourceCommit,finalRevision,admittedIds:ids,semanticPaths:[...inputs],
     registrySha256:sha256(metadata.get(registryPath)),readCurrent:finalRevision===null?readCurrent??local:undefined,
     projectMetadata(path,bytes){
+      if(metadata.has(path)||path==='common/index.json')bytes=beforeTaxProfile(path,bytes);
       if(metadata.has(path))assert(bytes.equals(metadata.get(path)),'MANAGEMENT_METADATA:'+path);
       return bytes;
     }});

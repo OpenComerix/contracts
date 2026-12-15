@@ -1,3 +1,4 @@
+import { beforeTaxProfile } from '../../tools/architecture/tax-profile-history.mjs';
 import { posConsumerPaths } from '../../tools/architecture/pos-consumers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -10,7 +11,7 @@ import { domainIndex } from '../../tools/architecture/registry.mjs';
 import { assignmentBase, assignmentScope, beforeAssignment } from '../../tools/architecture/pos-assignment-history.mjs';
 
 const root = join(import.meta.dirname, '../..');
-const read = file => readFileSync(join(root, file));
+const read = file => beforeTaxProfile(file, readFileSync(join(root, file)), { local: true });
 import { sourceCommit } from '../../scripts/licensing/pos-assignment-admission-v1.mjs';
 const source = createGitReader()(root, sourceCommit);
 const prior = createGitReader()(root, assignmentBase);

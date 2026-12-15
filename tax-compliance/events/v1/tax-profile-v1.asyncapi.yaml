@@ -1,0 +1,53 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Perfil tributario",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    },
+    "description": "Aviso interno del registro de una revisión, incluso futura. El consumidor autorizado recupera el detalle por separado."
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "events": {
+      "address": "tax-compliance.events",
+      "messages": {
+        "changed": {
+          "$ref": "#/components/messages/tax.profile.changed.v1"
+        }
+      }
+    }
+  },
+  "operations": {
+    "notifyTaxProfileChange": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/events"
+      }
+    }
+  },
+  "components": {
+    "messages": {
+      "tax.profile.changed.v1": {
+        "name": "tax.profile.changed.v1",
+        "title": "Revisión del perfil registrada",
+        "contentType": "application/json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "tax.profile.changed.v1.schema.json"
+          }
+        }
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-delivery": {
+    "producer": "tax-compliance",
+    "consumers": [],
+    "queues": [],
+    "activation": "No suscriptores productivos. E usa una cola de prueba aislada."
+  }
+}
