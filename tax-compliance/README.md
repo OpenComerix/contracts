@@ -12,7 +12,7 @@ Desplegar lectores compatibles antes de productores. Ante incompatibilidad, dete
 
 ## Confirmación privada v2 de cortes futuros
 
-Fuente candidata F2-01C. La [política complementaria](http/shared/v2/tax-profile-policy-v2.json) exige para programar o corregir el día civil más adelantado alcanzado por la organización. Una decisión v1 no habilita esas escrituras. Alta, lectura, recuperación y captura conservan sus contratos. Antes del consumo se requieren admisión y CI completa.
+La [admisión F2-01C](../scripts/tax-compliance/authority-admission-v2.mjs) fija las cuatro raíces en la fuente `ca8bde7f87e675cef88199c9139340c4c6f0b71c`. La [política complementaria](http/shared/v2/tax-profile-policy-v2.json) exige para programar o corregir el día civil más adelantado alcanzado por la organización. Una decisión v1 no habilita esas escrituras. Alta, lectura, recuperación y captura conservan sus contratos. El consumo requiere CI completa aprobada de la revisión final.
 
 - [Identity](../identity/http/private/v2/identity-tax-profile-authority-v2.yaml) mantiene la delegación v1 y añade a la [decisión privada](../identity/http/shared/v2/identity-tax-profile-authority-v2.schema.json) solo la fecha protegida inclusive.
 - [Vectores](../identity/fixtures/tax-profile/v2/cases.json), [pruebas](../test/tax-compliance/authority-v2.test.mjs), [preparación](../scripts/tax-compliance/prepare-authority-v2.mjs) y [Sourcemeta](../scripts/tax-compliance/validate-authority-v2.sh) verifican el contrato y su integración en CI. Los ejemplos sintéticos no prueban la reserva ni la serialización en PostgreSQL.

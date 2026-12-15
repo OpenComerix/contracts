@@ -7,8 +7,10 @@ import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {operationPointers,resolveSelection,worktreeReader} from '../../tools/architecture/graph.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
 import {authorityRoots,beforeTaxAuthorityV2,taxProfileScope} from '../../tools/architecture/tax-profile-history.mjs';
+import {sourceCommit} from '../../scripts/tax-compliance/authority-admission-v2.mjs';
 
 const root = process.cwd();
+const source = createGitReader()(root,sourceCommit);
 const base = createGitReader()(root,'4300148212f869370d5262820283e9e5aefae270');
 const current = worktreeReader(root);
 const registry = 'registry/contracts.json', workflow = '.github/workflows/ci.yml';
@@ -22,7 +24,7 @@ const operations = ['scheduleTaxProfile','correctScheduledTaxProfile'];
 const doc = read(http), types = read(schema), rules = read(policy), vectors = read(cases);
 
 test('source extends only the four intended roots and resolves the private reference graph',()=>{
-  const prior = JSON.parse(base(registry)), candidate = JSON.parse(current(registry));
+  const prior = JSON.parse(base(registry)), candidate = JSON.parse(source(registry));
   const add = candidate.planned.slice(prior.planned.length);
   assert.deepEqual({...candidate,planned:candidate.planned.slice(0,prior.planned.length)},prior);
   assert.deepEqual(add.map(r=>[r.id,r.path,r.version,r.owner]),[
@@ -33,13 +35,13 @@ test('source extends only the four intended roots and resolves the private refer
   ]);
   assert.deepEqual(authorityRoots,add.map(row=>row.path));
   for(const domain of ['identity','tax-compliance'])
-    assert.deepEqual(JSON.parse(current(domain+'/index.json')),domainIndex(candidate,domain));
+    assert.deepEqual(JSON.parse(source(domain+'/index.json')),domainIndex(candidate,domain));
   for(const row of add){
     assert.equal(row.status,'planned');
     assert.equal(row.materializeIn,'F2-01C');
     assert.equal(row.domain,row.path.split('/')[0]);
     assert.deepEqual(row.operations,[...operationPointers(read(row.path)).keys()]);
-    const closure = resolveSelection(current,{...row,uriMappings:[]},
+    const closure = resolveSelection(source,{...row,uriMappings:[]},
       {version:row.version,operations:[],pointers:['']},candidate);
     if(row.path===http)assert.deepEqual(new Set(closure.files.map(f=>f.path)),new Set([http,schema,problem]));
   }
@@ -180,6 +182,7 @@ const commands = [
   [build,'node --test test/tax-compliance/*.test.mjs'],
   [build,'node scripts/validate-redocly-no-warnings.mjs '+http],
   [build,'node '+prepare+' '+out],
+  [build,'node scripts/tax-compliance/authority-admission-v2.mjs --revision "$GITHUB_SHA"'],
   [native,'sh '+validate+' '+out],
 ];
 function coverage(jobs){

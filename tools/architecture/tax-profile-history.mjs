@@ -45,6 +45,28 @@ const sourceV2 = new Map([
     "2ed57c6241e25983ab4ea62d80ce1333dceb45966b73952deab17577b26523d2"
   ]
 ]);
+const admittedV2 = new Map([
+  [
+    "registry/contracts.json",
+    "74c5a271205b8d1cd487e697c55b54d3b6ff3a0add7a1d8a89b19ab935863ce9"
+  ],
+  [
+    "identity/index.json",
+    "0d0283a7e51b59599de6011209640aebebaece0a28e89f050e52b0bab8d8fcf6"
+  ],
+  [
+    "tax-compliance/index.json",
+    "ff7ef4538da12560597324bc757af7b251cb9385c54307bc4caf71d7603fe2a2"
+  ],
+  [
+    "tax-compliance/README.md",
+    "2e5c127d535581cc130483117f3c35f4d7b830544d528c9e5d14317ca99a5564"
+  ],
+  [
+    ".github/workflows/ci.yml",
+    "f143c9b9ab41029eab9abbcfbda800861f6e24e96fe555e6c8e6fd42335ac723"
+  ]
+]);
 const metadata = new Map([
   [
     "registry/contracts.json",
@@ -149,7 +171,8 @@ const digest = (bytes,options) => sha256(options?.local && process.platform==='w
 export const authorityRoots = Object.freeze([...sourceV2.keys()].slice(5));
 export function beforeTaxAuthorityV2(path,bytes,options) {
   if (!sourceV2.has(path) || authorityRoots.includes(path)) return bytes;
-  return digest(bytes,options)===sourceV2.get(path) ? authorityBase(path) : bytes;
+  const hash = digest(bytes,options);
+  return hash===sourceV2.get(path)||hash===admittedV2.get(path) ? authorityBase(path) : bytes;
 }
 
 // Only exact metadata from this cut has an earlier representation.
@@ -171,8 +194,11 @@ export function taxProfileScope(allowed,bytes,read,options) {
     expectedFiles.set('tax-compliance/README.md',admittedReadmeSha256);
   }
   // A single flat inventory. No recursive admission runs or skipped v1 inputs.
-  const extended = digest(bytes,options)===sourceV2.get(registry);
-  if (extended) for (const [path,hash] of sourceV2) expectedFiles.set(path,hash);
+  const revision = digest(bytes,options);
+  const finalV2 = revision===admittedV2.get(registry);
+  const extended = finalV2 || revision===sourceV2.get(registry);
+  if (extended) for (const [path,hash] of sourceV2)
+    expectedFiles.set(path,finalV2 ? admittedV2.get(path)??hash : hash);
   const live = new Map([[registry,bytes]]);
   for (const [path,expected] of expectedFiles) {
     if (!live.has(path)) live.set(path,read(path));
