@@ -7,6 +7,7 @@ import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {operationPointers,resolveSelection,worktreeReader} from '../../tools/architecture/graph.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
 import {authorityRoots,beforeTaxAuthorityV2,taxProfileScope} from '../../tools/architecture/tax-profile-history.mjs';
+import {beforeTaxConsumers} from '../../tools/architecture/tax-profile-consumers.mjs';
 import {sourceCommit} from '../../scripts/tax-compliance/authority-admission-v2.mjs';
 
 const root = process.cwd();
@@ -47,7 +48,7 @@ test('source extends only the four intended roots and resolves the private refer
   }
   const registryIndex = 'registry/consumers/index.json';
   for(const path of [registryIndex,...JSON.parse(base(registryIndex)).consumers.map(row=>'registry/consumers/'+row.file),
-    ...Object.values(files),problem])assert(current(path).equals(base(path)),path);
+    ...Object.values(files),problem])assert(beforeTaxConsumers(path,current(path)).equals(base(path)),path);
 });
 
 test('historical delta is exact, including maps and workflow, with no partial approval after drift',()=>{

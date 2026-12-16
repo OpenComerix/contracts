@@ -6,13 +6,15 @@ import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {worktreeReader} from '../../tools/architecture/graph.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
 import {taxProfileScope} from '../../tools/architecture/tax-profile-history.mjs';
+import {beforeTaxConsumers} from '../../tools/architecture/tax-profile-consumers.mjs';
 import {files} from '../../scripts/tax-compliance/profile-v1.mjs';
 import {
   sourceCommit,expectedMetadata,semanticPaths,checkInitial,checkMetadata,
   checkCommunication,revisionArgument,verifyAdmission,
 } from '../../scripts/tax-compliance/authority-admission-v2.mjs';
 
-const current = worktreeReader(process.cwd());
+const live = worktreeReader(process.cwd());
+const current = path=>beforeTaxConsumers(path,live(path));
 const source = createGitReader()(process.cwd(),sourceCommit);
 const registry = 'registry/contracts.json', workflow = '.github/workflows/ci.yml';
 const map = 'tax-compliance/README.md';

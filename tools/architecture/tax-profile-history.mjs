@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
 import {sha256} from './consumer-gate.mjs';
+import {beforeTaxConsumers,taxConsumerScope} from './tax-profile-consumers.mjs';
 
 const base = '44dafc5f083dbb7f7851f44991d1ca50c5e1fe2d';
 const prior = createGitReader()(fileURLToPath(new URL('../../',import.meta.url)),base);
@@ -170,6 +171,7 @@ const digest = (bytes,options) => sha256(options?.local && process.platform==='w
 // The four new roots have no earlier representation. Project only exact metadata.
 export const authorityRoots = Object.freeze([...sourceV2.keys()].slice(5));
 export function beforeTaxAuthorityV2(path,bytes,options) {
+  bytes = beforeTaxConsumers(path,bytes,options);
   if (!sourceV2.has(path) || authorityRoots.includes(path)) return bytes;
   const hash = digest(bytes,options);
   return hash===sourceV2.get(path)||hash===admittedV2.get(path) ? authorityBase(path) : bytes;
@@ -185,6 +187,8 @@ export function beforeTaxProfile(path,bytes,options) {
 }
 
 export function taxProfileScope(allowed,bytes,read,options) {
+  const consumers = taxConsumerScope(bytes,read,options);
+  ({registry:bytes,read} = consumers);
   const earlier = beforeTaxProfile(registry,bytes,options);
   if (earlier===bytes) return {registry:bytes,read};
   const pins = digest(bytes,options)===metadata.get(registry) ? metadata : admitted;
@@ -204,6 +208,7 @@ export function taxProfileScope(allowed,bytes,read,options) {
     if (!live.has(path)) live.set(path,read(path));
     assert.equal(digest(live.get(path),options),expected,'TAX_PROFILE_SOURCE_DRIFT:'+path);
   }
+  for (const path of consumers.paths) allowed.add(path);
   for (const path of live.keys()) allowed.add(path);
   return {registry:earlier,read:path=>pins.has(path)?prior(path):live.has(path)?
     (extended?beforeTaxAuthorityV2(path,live.get(path),options):live.get(path)):read(path)};

@@ -10,6 +10,7 @@ import {sourceCommit} from '../../scripts/tax-compliance/profile-admission-v1.mj
 import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
 import {authorityRoots,beforeTaxProfile,taxProfileScope} from '../../tools/architecture/tax-profile-history.mjs';
+import {taxConsumerPaths} from '../../tools/architecture/tax-profile-consumers.mjs';
 
 const registryFile = 'registry/contracts.json';
 const source = createGitReader()(process.cwd(),sourceCommit);
@@ -57,7 +58,7 @@ test('only exact metadata projects and the source scope rejects drift on a fresh
     visits.add(file);
     return readFileSync(file);
   },local);
-  assert.deepEqual(allowed,new Set([registryFile,'common/index.json','identity/index.json',
+  assert.deepEqual(allowed,new Set([...taxConsumerPaths,registryFile,'common/index.json','identity/index.json',
     'tax-compliance/index.json','tax-compliance/README.md','.github/workflows/ci.yml',...Object.values(files),...authorityRoots]));
   assert.deepEqual(allowed,visits);
   for(const path of [registryFile,'common/index.json','identity/index.json','.github/workflows/ci.yml']){

@@ -1,4 +1,5 @@
 import {resumptionScope} from '../../tools/architecture/cash-resumption-history.mjs';
+import {beforeTaxConsumers} from '../../tools/architecture/tax-profile-consumers.mjs';
 import { beforePosConsumers, posConsumerPaths } from '../../tools/architecture/pos-consumers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -55,6 +56,10 @@ test('historical metadata accepts exact Git bytes and limits line-ending toleran
   assert.deepEqual(allowed, new Set([...historical, ...posConsumerPaths,...extra]));
   assert.throws(() => includeCashPreparationPaths(new Set(), registry,
     file => file === finance ? earlier(file) : read(file), { local: true }),
+    /TAX_CONSUMER_DRIFT:registry\/consumers\/finance\.json/);
+  const pos = file => beforeTaxConsumers(file, read(file), { local: true });
+  assert.throws(() => includeCashPreparationPaths(new Set(), pos(registryPath),
+    file => file === finance ? earlier(file) : pos(file), { local: true }),
     /POS_CONSUMER_DRIFT:registry\/consumers\/finance\.json/);
   const drift = Buffer.concat([registry, Buffer.from(' ')]);
   const rejected = new Set();

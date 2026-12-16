@@ -1,4 +1,5 @@
 import {beforeManagement} from '../../tools/architecture/pos-management-history.mjs';
+import {beforeTaxConsumers} from '../../tools/architecture/tax-profile-consumers.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -156,6 +157,7 @@ export function verifyAdmission({directory=root,finalRevision=null,readCurrent}=
   };
   return verifyJointDelivery({root:directory,sourceCommit,finalRevision,admittedIds:ids,semanticPaths:[...inputs],
     registrySha256:sha256(metadata.get(registryPath)),readCurrent:finalRevision===null?readCurrent??local:undefined,
+    projectConsumer:beforeTaxConsumers,
     projectMetadata(path,bytes){
       if(metadata.has(path)||path==='common/index.json')bytes=beforeManagement(path,bytes);
       if(metadata.has(path))assert(bytes.equals(metadata.get(path)),'RESUME_METADATA:'+path);

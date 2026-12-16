@@ -2,9 +2,9 @@
   "formatVersion": 1,
   "publication": "published",
   "sourceRepository": "opencomerix/web-pos",
-  "sourceCommit": "99c1789037d799a2a12f9bd38157bbd3d5b82ac5",
-  "manifestSha256": "d570180bedb2fcc2521e895aeee26139631e0d097da38342562fe071635c843d",
-  "lockSha256": "ae697cb377c55a74d78e0329a2531a0321349d45f3765663394ae4bd918fa0bb",
+  "sourceCommit": "468df146e0d71b9e704a7985d936bc12c0e8f1de",
+  "manifestSha256": "a921601b497ee5b8fe7ab71f200388070342c9b25c9414a4d37cdbb6de7a6c05",
+  "lockSha256": "3941b9cfe0ef91b072d6242fb6ce44deefe108ea8ebbfaad2b72cdeac640b4a4",
   "manifest": {
     "formatVersion": 1,
     "service": "web-pos",
@@ -582,6 +582,311 @@
         ],
         "pointers": [],
         "purpose": "Read the authorized open shift and expected balance together.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "finance.cash-resumption.http-public.v1",
+        "role": "consumer",
+        "version": "1.0.0",
+        "operations": [
+          "resumeCashShift"
+        ],
+        "pointers": [
+          "/x-resumption"
+        ],
+        "purpose": "Resume only the current owned open shift with finance.cash.open. Keep read authority separate and use local signed eligibility for sales.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "finance.cash-resumption.types.v1",
+        "role": "consumer",
+        "version": "v1",
+        "operations": [],
+        "pointers": [
+          ""
+        ],
+        "purpose": "Resume only the current owned open shift with finance.cash.open. Keep read authority separate and use local signed eligibility for sales.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "licensing.cash-resumption.fixtures.v1",
+        "role": "validation",
+        "version": "v1",
+        "operations": [],
+        "pointers": [
+          "/body"
+        ],
+        "purpose": "Resume only the current owned open shift with finance.cash.open. Keep read authority separate and use local signed eligibility for sales.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "identity.pos-management.http-public.v1",
+        "role": "consumer",
+        "version": "1.0.0",
+        "operations": [
+          "listPosManagement",
+          "getPosManagementResult",
+          "createLogicalPos",
+          "reservePos",
+          "activatePos",
+          "releasePosReservation",
+          "revokePos",
+          "transferPos"
+        ],
+        "pointers": [
+          "/x-pos-management"
+        ],
+        "purpose": "Manage a POS only on a separate holder request. Preserve local daily eligibility and zero Licensing calls on the sale path.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "identity.pos-management.types.v1",
+        "role": "consumer",
+        "version": "v1",
+        "operations": [],
+        "pointers": [
+          ""
+        ],
+        "purpose": "Manage a POS only on a separate holder request. Preserve local daily eligibility and zero Licensing calls on the sale path.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "licensing.pos-management.policy.v1",
+        "role": "consumer",
+        "version": "v1",
+        "operations": [],
+        "pointers": [
+          "/lifecycle",
+          "/inventory",
+          "/recovery",
+          "/result",
+          "/latency",
+          "/absence",
+          "/errors"
+        ],
+        "purpose": "Manage a POS only on a separate holder request. Preserve local daily eligibility and zero Licensing calls on the sale path.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "licensing.pos-management.fixtures.v1",
+        "role": "validation",
+        "version": "v1",
+        "operations": [],
+        "pointers": [
+          "/Inventory",
+          "/Create",
+          "/Created",
+          "/Pending",
+          "/Denied",
+          "/Result",
+          "/Reserve",
+          "/ReserveResult",
+          "/Activate",
+          "/ActivateResult",
+          "/Release",
+          "/ReleaseResult",
+          "/Revoke",
+          "/RevokeResult",
+          "/Transfer",
+          "/TransferResult",
+          "/Absent"
+        ],
+        "purpose": "Manage a POS only on a separate holder request. Preserve local daily eligibility and zero Licensing calls on the sale path.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "tax-compliance.profile.http-public.v1",
+        "role": "consumer",
+        "version": "1.0.0",
+        "operations": [
+          "getTaxProfile",
+          "listTaxProfileHistory",
+          "getTaxProfileRevision",
+          "createTaxProfile",
+          "scheduleTaxProfile",
+          "correctScheduledTaxProfile",
+          "getTaxProfileOperation"
+        ],
+        "pointers": [],
+        "purpose": "Apply the seven human profile operations and recover uncertain writes without capture.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "tax-compliance.profile.schema.v1",
+        "role": "consumer",
+        "version": "v1",
+        "operations": [],
+        "pointers": [
+          "/$defs/Id",
+          "/$defs/Date",
+          "/$defs/Cursor",
+          "/$defs/Create",
+          "/$defs/Schedule",
+          "/$defs/Correct",
+          "/$defs/Effective",
+          "/$defs/History",
+          "/$defs/Receipt",
+          "/$defs/Revision",
+          "/$defs/Outcome"
+        ],
+        "purpose": "Validar solicitudes, consultas y recibos sin captura.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "tax-compliance.profile.policy.v1",
+        "role": "consumer",
+        "version": "v1",
+        "operations": [],
+        "pointers": [
+          "/operations/0",
+          "/operations/1",
+          "/operations/2",
+          "/operations/3",
+          "/operations/4",
+          "/operations/5",
+          "/operations/6",
+          "/security",
+          "/canonicalization",
+          "/timeline/owner",
+          "/timeline/authority",
+          "/timeline/validity",
+          "/timeline/resolution",
+          "/timeline/declaration",
+          "/timeline/history",
+          "/recovery",
+          "/compatibility",
+          "/privacy",
+          "/timeline/verification"
+        ],
+        "purpose": "Aplicar autoridad, privacidad, vigencias civiles y recuperación.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "tax-compliance.profile.policy.v2",
+        "role": "consumer",
+        "version": "v2",
+        "operations": [],
+        "pointers": [
+          "/scope",
+          "/writes"
+        ],
+        "purpose": "Proteger el corte y su reemplazo por la fecha máxima de la organización.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "common.problem-details.v3",
+        "role": "consumer",
+        "version": "v3",
+        "operations": [],
+        "pointers": [
+          ""
+        ],
+        "purpose": "Validate sanitized field errors and public problems.",
+        "gates": [
+          "pnpm contracts:metadata",
+          "pnpm contract:gate",
+          "pnpm test:unit",
+          "pnpm test:e2e:ci"
+        ]
+      },
+      {
+        "id": "common.error-catalog.v12",
+        "role": "consumer",
+        "version": "12",
+        "operations": [],
+        "pointers": [
+          "/errors/0",
+          "/errors/3",
+          "/errors/8",
+          "/errors/14",
+          "/errors/15",
+          "/errors/16",
+          "/errors/19",
+          "/errors/20",
+          "/errors/22",
+          "/errors/43",
+          "/errors/44",
+          "/errors/45",
+          "/errors/46",
+          "/errors/78",
+          "/errors/79",
+          "/errors/115",
+          "/errors/116",
+          "/errors/117",
+          "/errors/118",
+          "/errors/119",
+          "/errors/120",
+          "/errors/121",
+          "/errors/122",
+          "/errors/123",
+          "/errors/124",
+          "/errors/125",
+          "/errors/126",
+          "/errors/127",
+          "/errors/128",
+          "/errors/23"
+        ],
+        "purpose": "Usar estados y mensajes fijos de Tax y dependencias.",
         "gates": [
           "pnpm contracts:metadata",
           "pnpm contract:gate",
@@ -1598,6 +1903,41 @@
         "destination": "public/contracts/preparation/finance/http/shared/v1/finance-cash-preparation-v1.schema.json",
         "representation": "exact",
         "purpose": "validation"
+      },
+      {
+        "contractId": "finance.cash-resumption.http-public.v1",
+        "sourcePath": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+        "destination": "public/contracts/preparation/finance/http/public/v1/finance-cash-resumption-v1.yaml",
+        "representation": "exact",
+        "purpose": "validation"
+      },
+      {
+        "contractId": "finance.cash-resumption.types.v1",
+        "sourcePath": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+        "destination": "public/contracts/preparation/finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+        "representation": "exact",
+        "purpose": "validation"
+      },
+      {
+        "contractId": "tax-compliance.profile.http-public.v1",
+        "sourcePath": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+        "destination": "public/contracts/tax-profile/tax-compliance/http/public/v1/tax-profile-v1.yaml",
+        "representation": "exact",
+        "purpose": "validation"
+      },
+      {
+        "contractId": "tax-compliance.profile.schema.v1",
+        "sourcePath": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+        "destination": "public/contracts/tax-profile/tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+        "representation": "exact",
+        "purpose": "validation"
+      },
+      {
+        "contractId": "common.problem-details.v3",
+        "sourcePath": "common/http/shared/v3/problem-details-v3.schema.json",
+        "destination": "public/contracts/tax-profile/common/http/shared/v3/problem-details-v3.schema.json",
+        "representation": "exact",
+        "purpose": "validation"
       }
     ],
     "bindings": [
@@ -1650,13 +1990,23 @@
         "kind": "web-operation-matrix",
         "path": "src/app/features/preparation/integration/cash-preparation-operation.ts",
         "contractId": "finance.cash-preparation.http-public.v1"
+      },
+      {
+        "kind": "web-operation-matrix",
+        "path": "src/app/features/preparation/integration/cash-resumption-operation.ts",
+        "contractId": "finance.cash-resumption.http-public.v1"
+      },
+      {
+        "kind": "web-operation-matrix",
+        "path": "src/app/features/tax-profile/integration/operations.ts",
+        "contractId": "tax-compliance.profile.http-public.v1"
       }
     ]
   },
   "lock": {
     "formatVersion": 1,
     "service": "web-pos",
-    "manifestSha256": "d570180bedb2fcc2521e895aeee26139631e0d097da38342562fe071635c843d",
+    "manifestSha256": "a921601b497ee5b8fe7ab71f200388070342c9b25c9414a4d37cdbb6de7a6c05",
     "entries": [
       {
         "id": "identity.onboarding.v2",
@@ -8115,6 +8465,1518 @@
         ],
         "selectionSha256": "72127e168c1b24993585a69a0af43b41e379f088ac1560db6a895ed6f6f6d503",
         "runtimeSha256": "823ec470fcbd02648c5e51aabe5cb941e2f4239596ad94b651da07785681b564"
+      },
+      {
+        "id": "finance.cash-resumption.http-public.v1",
+        "role": "consumer",
+        "version": "1.0.0",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "4121a86aa0c56de4443073315acaef2aa20ac2f0",
+        "tag": null,
+        "tagObject": null,
+        "root": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+        "operations": [
+          "resumeCashShift"
+        ],
+        "pointers": [
+          "/x-resumption"
+        ],
+        "files": [
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "sha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
+          },
+          {
+            "path": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+            "sha256": "5f90fdce4e63a564929ff014b884d3f443368c5feab1b1045b1b9ac0e6e2ba5d"
+          },
+          {
+            "path": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+            "sha256": "18f0742ca4feff597ce16481cd2cd4532d3f83fe35f1e1587f736764473a5e32"
+          }
+        ],
+        "units": [
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "",
+            "sha256": "579114db9b319c285958c1655f605f8e96fb666234155c887edadde11f92653b"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "1091f451ad2cd705658e6477f777bbfe9976e969ee5727e08dfca6648b25d9aa"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+            "pointer": "/components/securitySchemes/session",
+            "sha256": "7d505c15d55458d7d6d62f0e5bcc7461e0d29b1a503ec92b16074a634c1ab484"
+          },
+          {
+            "path": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+            "pointer": "/paths/~1finance~1cash-shift-resumptions/post",
+            "sha256": "2dcfe895adeb80149ea13c0ef578c5d491c21287bdd2f6b5685c907914036901"
+          },
+          {
+            "path": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+            "pointer": "/security",
+            "sha256": "002d2a139dc9243fa790a9aa6fc6d92197e20df3ad3305d0d9f689c8529b38be"
+          },
+          {
+            "path": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+            "pointer": "/servers",
+            "sha256": "22e60f3dded22f072f233752b8b29d956d6bcfcffeb7230b9ff5cf5f7f096001"
+          },
+          {
+            "path": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+            "pointer": "/x-resumption",
+            "sha256": "97a7a3386c6549408926edeff815d26cc73e4958ae0fa5b80831a1ef12960e9a"
+          },
+          {
+            "path": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+            "pointer": "",
+            "sha256": "36be088706d355b089335662a617918f9d93bd22087af9d23a928b46d3a489b4"
+          },
+          {
+            "path": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "f32e1a1fa55ddf7b233c8d52870f1edf1a1bdb656aad24f37d0aa6c7256459ff"
+          },
+          {
+            "path": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "70740d6bd9367c052b48247aa90fdc3f568fa4c4cf9b0cf1567d89c05fb890c7",
+        "runtimeSha256": "5c9701a5598c5afa915c75548d4f82305575fb3cde968ea09e58eb0063084599"
+      },
+      {
+        "id": "finance.cash-resumption.types.v1",
+        "role": "consumer",
+        "version": "v1",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "4121a86aa0c56de4443073315acaef2aa20ac2f0",
+        "tag": null,
+        "tagObject": null,
+        "root": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+        "operations": [],
+        "pointers": [
+          ""
+        ],
+        "files": [
+          {
+            "path": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+            "sha256": "18f0742ca4feff597ce16481cd2cd4532d3f83fe35f1e1587f736764473a5e32"
+          }
+        ],
+        "units": [
+          {
+            "path": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+            "pointer": "",
+            "sha256": "36be088706d355b089335662a617918f9d93bd22087af9d23a928b46d3a489b4"
+          },
+          {
+            "path": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "f32e1a1fa55ddf7b233c8d52870f1edf1a1bdb656aad24f37d0aa6c7256459ff"
+          },
+          {
+            "path": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "4f50ca1d23119f8e1be3692841026cbe58839e781a06394e6304f3e51dd671d4",
+        "runtimeSha256": "4f50ca1d23119f8e1be3692841026cbe58839e781a06394e6304f3e51dd671d4"
+      },
+      {
+        "id": "licensing.cash-resumption.fixtures.v1",
+        "role": "validation",
+        "version": "v1",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "4121a86aa0c56de4443073315acaef2aa20ac2f0",
+        "tag": null,
+        "tagObject": null,
+        "root": "licensing/fixtures/cash-resumption/v1/cases.json",
+        "operations": [],
+        "pointers": [
+          "/body"
+        ],
+        "files": [
+          {
+            "path": "licensing/fixtures/cash-resumption/v1/cases.json",
+            "sha256": "dfc56a45b99a59a14798929ba412d3ebcc906e713035555d63078eca9a15ca02"
+          }
+        ],
+        "units": [
+          {
+            "path": "licensing/fixtures/cash-resumption/v1/cases.json",
+            "pointer": "/body",
+            "sha256": "51d0a5deb657322d5d569a5cc947e1923c1e9077871fd28faea698516b1ca532"
+          }
+        ],
+        "selectionSha256": "a3612eeb3bf0d4a6c090ca13b93aae8bba18d28cd75aad1c48ac82e6b72ac2a8",
+        "runtimeSha256": "a3612eeb3bf0d4a6c090ca13b93aae8bba18d28cd75aad1c48ac82e6b72ac2a8"
+      },
+      {
+        "id": "identity.pos-management.http-public.v1",
+        "role": "consumer",
+        "version": "1.0.0",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "0af257debf04eea53bd558c3ecb96e3de91e9776",
+        "tag": null,
+        "tagObject": null,
+        "root": "identity/http/public/v1/identity-pos-management-v1.yaml",
+        "operations": [
+          "listPosManagement",
+          "getPosManagementResult",
+          "createLogicalPos",
+          "reservePos",
+          "activatePos",
+          "releasePosReservation",
+          "revokePos",
+          "transferPos"
+        ],
+        "pointers": [
+          "/x-pos-management"
+        ],
+        "files": [
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "sha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "sha256": "ec15608fb5302f3f230ee0f7ad729d28ef4133b3037aa4f3503e4033be92ce07"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "sha256": "076911dcd7664aeb810b7a7f1ac15e403d34d8c818be2a1f65ee6be432d1ff20"
+          },
+          {
+            "path": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+            "sha256": "d6f89e6015591fabfd721fe9cc0f94030776bd636035329cf04be68b4901f722"
+          }
+        ],
+        "units": [
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "",
+            "sha256": "579114db9b319c285958c1655f605f8e96fb666234155c887edadde11f92653b"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "1091f451ad2cd705658e6477f777bbfe9976e969ee5727e08dfca6648b25d9aa"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/components/securitySchemes/session",
+            "sha256": "7d505c15d55458d7d6d62f0e5bcc7461e0d29b1a503ec92b16074a634c1ab484"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/jsonSchemaDialect",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/paths/~1identity~1pos-management/get",
+            "sha256": "8c22136a5246d8cc6eb0e5c3844d49f05fde72e71334c9611dcc7f6d48936c2f"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/paths/~1identity~1pos-management~1activations/post",
+            "sha256": "beb6e3b1feb980f46f230626365cadf4feb9e8829afad7c30e2c2ebc349208ed"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/paths/~1identity~1pos-management~1logical/post",
+            "sha256": "ad08fd8eef60ba94b1e11358cd13468ded55fef2bd0ca668cb08eec8bb502d5c"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/paths/~1identity~1pos-management~1operations~1{operation_id}/get",
+            "sha256": "11d7311604e6e910021643df37573a026a814e0edbc584db7064925d17c54627"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/paths/~1identity~1pos-management~1releases/post",
+            "sha256": "1359c5df4a34ad4ed014cefd789ee1c9a04ec0007b6d488ccccf4fa5c232d6ed"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/paths/~1identity~1pos-management~1reservations/post",
+            "sha256": "b1d9e6d7abea44b099783d48a234928d35ba628d88c5caea6d809887376cb25d"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/paths/~1identity~1pos-management~1revocations/post",
+            "sha256": "b304d0ddb148c6e60efacea1c25cc4afdfb4c5bfa62a099be6b3c02f225c75d4"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/paths/~1identity~1pos-management~1transfers/post",
+            "sha256": "a867b4247c760bc4cb8c50bf74ff900f7dc0eb436920f703927b7bb9a693312f"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/security",
+            "sha256": "002d2a139dc9243fa790a9aa6fc6d92197e20df3ad3305d0d9f689c8529b38be"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/servers",
+            "sha256": "e2c567feabf09b1581ab30160c9598d47a5e46e8578bda8b83fa1e9d4ba902a6"
+          },
+          {
+            "path": "identity/http/public/v1/identity-pos-management-v1.yaml",
+            "pointer": "/x-pos-management",
+            "sha256": "420744c719d6537d1e6c7eda76e8c3523b58f103c564f42e2996704057c7c5c7"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Absent",
+            "sha256": "c97b1a30b89e71ad1c3a599340f8c7d05f3366425490381496388f3a56a26480"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Activate",
+            "sha256": "4abb08f952fad68b3c6567bfb0ab8626dad33c9b212f39e80471a8e98b2b038f"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/ActivateResult",
+            "sha256": "5978774fee81441b5a14c135fcf7b93d75c8b0c7e69095e6e255df82175e201d"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Create",
+            "sha256": "ab323aa548ed8b4f6a356b5d87d7a0a2f820153d2075c6013e37ea6512817a5c"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Created",
+            "sha256": "6c082f74654d0fabce4f731f17323dc47d16e15e4a6aa3626ac181ee2653ac66"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Denied",
+            "sha256": "052e33ee6efc9df20884bcce3364e1f4ce62e18138a7b70ee84479a4a4f4f749"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Inventory",
+            "sha256": "a95898b1454939f0914679092871cb03d99619e77d1796b4bad1b38f59a6c406"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Pending",
+            "sha256": "cb7917bf2602928ab34e656e969c539dc1ba3d60d923b653940f1442fd3883b4"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Release",
+            "sha256": "4abb08f952fad68b3c6567bfb0ab8626dad33c9b212f39e80471a8e98b2b038f"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/ReleaseResult",
+            "sha256": "1e81bbfc43be7942f082157c8e25356784dc292e9ea2b4524321edca54062890"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Reserve",
+            "sha256": "b65c56b7ce09bc510c257c7a338eea6995c0bbbd706ce0251ce65955a2a7c583"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/ReserveResult",
+            "sha256": "a5bf706780706fa08bd443c5e1ffe0c1d9cfc037f98b9a261b4a394e0593983f"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Result",
+            "sha256": "3377136d54cf0dc6b4b0375b7e3fa00cf3c5406fc58c9b51e973109be5bc16d7"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Revoke",
+            "sha256": "4abb08f952fad68b3c6567bfb0ab8626dad33c9b212f39e80471a8e98b2b038f"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/RevokeResult",
+            "sha256": "fd3745554266cb691a5ad5f4ec052b9de6307ce86df3648d461b520618842efe"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Transfer",
+            "sha256": "ae30442275c0a5db7b66a904944ec2e896759353f0a95577055be0fdee151394"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/TransferResult",
+            "sha256": "e390ff42d1c264f7274f4289cd58c4083e6941608fe567b2254cfb64408460c5"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "5bc434227d9e345ef4e71349ab9753bd285af407273a5e033616c57b5a47a090"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+            "pointer": "",
+            "sha256": "ae6bd48503564a293508b9e019c1abe2146dd48d19ae9628017f26a7d5d3e7c9"
+          }
+        ],
+        "selectionSha256": "e3eb12141ea1b365c3cc7f92c557c68a65ea476781e2a995d67acd94d8329d3f",
+        "runtimeSha256": "de5dd87cb1a79fc1f516db58275d6af662e43bb6d03539acc32dfe079b548d01"
+      },
+      {
+        "id": "identity.pos-management.types.v1",
+        "role": "consumer",
+        "version": "v1",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "0af257debf04eea53bd558c3ecb96e3de91e9776",
+        "tag": null,
+        "tagObject": null,
+        "root": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+        "operations": [],
+        "pointers": [
+          ""
+        ],
+        "files": [
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "sha256": "076911dcd7664aeb810b7a7f1ac15e403d34d8c818be2a1f65ee6be432d1ff20"
+          }
+        ],
+        "units": [
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "",
+            "sha256": "b42208e34c618039e8a2777240f654430ebe0e700ed2dbec8a966e589684292c"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Absent",
+            "sha256": "c97b1a30b89e71ad1c3a599340f8c7d05f3366425490381496388f3a56a26480"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/ActivateResult",
+            "sha256": "5978774fee81441b5a14c135fcf7b93d75c8b0c7e69095e6e255df82175e201d"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Created",
+            "sha256": "6c082f74654d0fabce4f731f17323dc47d16e15e4a6aa3626ac181ee2653ac66"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Denied",
+            "sha256": "052e33ee6efc9df20884bcce3364e1f4ce62e18138a7b70ee84479a4a4f4f749"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/Pending",
+            "sha256": "cb7917bf2602928ab34e656e969c539dc1ba3d60d923b653940f1442fd3883b4"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/ReleaseResult",
+            "sha256": "1e81bbfc43be7942f082157c8e25356784dc292e9ea2b4524321edca54062890"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/ReserveResult",
+            "sha256": "a5bf706780706fa08bd443c5e1ffe0c1d9cfc037f98b9a261b4a394e0593983f"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/RevokeResult",
+            "sha256": "fd3745554266cb691a5ad5f4ec052b9de6307ce86df3648d461b520618842efe"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$defs/TransferResult",
+            "sha256": "e390ff42d1c264f7274f4289cd58c4083e6941608fe567b2254cfb64408460c5"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "5bc434227d9e345ef4e71349ab9753bd285af407273a5e033616c57b5a47a090"
+          },
+          {
+            "path": "identity/http/shared/v1/identity-pos-management-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "a9ddc47de917ca17ce670e1c012d5b1707a7f71652e61ecad969c687354d4be0",
+        "runtimeSha256": "a9ddc47de917ca17ce670e1c012d5b1707a7f71652e61ecad969c687354d4be0"
+      },
+      {
+        "id": "licensing.pos-management.policy.v1",
+        "role": "consumer",
+        "version": "v1",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "0af257debf04eea53bd558c3ecb96e3de91e9776",
+        "tag": null,
+        "tagObject": null,
+        "root": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+        "operations": [],
+        "pointers": [
+          "/lifecycle",
+          "/inventory",
+          "/recovery",
+          "/result",
+          "/latency",
+          "/absence",
+          "/errors"
+        ],
+        "files": [
+          {
+            "path": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+            "sha256": "d6f89e6015591fabfd721fe9cc0f94030776bd636035329cf04be68b4901f722"
+          }
+        ],
+        "units": [
+          {
+            "path": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+            "pointer": "/absence",
+            "sha256": "5e0821b1a8106491aa51160960f35dfa1c1663a66c498d15be925b5d2255106d"
+          },
+          {
+            "path": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+            "pointer": "/errors",
+            "sha256": "d89902289cd354476b39ce89e65ebb06e3a4a793ff9616d55a83a7372ed5660c"
+          },
+          {
+            "path": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+            "pointer": "/inventory",
+            "sha256": "b6f9835982e2c6c06b60395babb0db1596e431d4331b904ec8e35e47667b30b5"
+          },
+          {
+            "path": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+            "pointer": "/latency",
+            "sha256": "2a86d7934cf268f252a97541a90e1136566b958104e899052aa7abb8764ff83e"
+          },
+          {
+            "path": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+            "pointer": "/lifecycle",
+            "sha256": "dc53ee0dbdc3b010207a6da715a11d8d14ed7ffc7c9e3595016b9c1659ae6aa8"
+          },
+          {
+            "path": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+            "pointer": "/recovery",
+            "sha256": "83b44acfac10b9f7cc816cc3ec6d41d3109ca63056b295f743501c5ea2ae1570"
+          },
+          {
+            "path": "licensing/http/shared/v1/licensing-pos-management-policy-v1.json",
+            "pointer": "/result",
+            "sha256": "9d4f706ad7eecbad49142ee3f18a4344bcbb1facfc211212064472ce8619b3fe"
+          }
+        ],
+        "selectionSha256": "204854be28f36fd09d349ac2249d3182785fc32915c7febc07b02a2a6c80ef93",
+        "runtimeSha256": "204854be28f36fd09d349ac2249d3182785fc32915c7febc07b02a2a6c80ef93"
+      },
+      {
+        "id": "licensing.pos-management.fixtures.v1",
+        "role": "validation",
+        "version": "v1",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "0af257debf04eea53bd558c3ecb96e3de91e9776",
+        "tag": null,
+        "tagObject": null,
+        "root": "licensing/fixtures/pos-management/v1/cases.json",
+        "operations": [],
+        "pointers": [
+          "/Inventory",
+          "/Create",
+          "/Created",
+          "/Pending",
+          "/Denied",
+          "/Result",
+          "/Reserve",
+          "/ReserveResult",
+          "/Activate",
+          "/ActivateResult",
+          "/Release",
+          "/ReleaseResult",
+          "/Revoke",
+          "/RevokeResult",
+          "/Transfer",
+          "/TransferResult",
+          "/Absent"
+        ],
+        "files": [
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "sha256": "bbd6b3bd70e3606aae2e37eefe97ab3905e34b2cc6bd1db9290dd4a35fa9ee11"
+          }
+        ],
+        "units": [
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Absent",
+            "sha256": "9a8e6104441215d3cfbc6860ca727b20759a47a44ee8803d060f8970eec14bfa"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Activate",
+            "sha256": "19152733511a7937bf455d2cce23a53f87db240ba0065b8832f02c00aea5f344"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/ActivateResult",
+            "sha256": "99011125985618db32ebf642da10f6e56ef32bc89bfb6c75fe9571e6546ddebb"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Create",
+            "sha256": "aa28492bff8fdd6321809e8f909e883bea14d79a485319e8eb6d27672ebe63f0"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Created",
+            "sha256": "0f8f194eca67875eb94f41ea1420452be4bbff2beb50235a337c05c4ad4acdc6"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Denied",
+            "sha256": "3822f3c433dc90c86d33bf87b031a7e06a802048e00e09a941edd6e275b4e0c1"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Inventory",
+            "sha256": "e74afdd528d929476db36c5b31aba90d984f66a312adb2c46644cbf6cb142bbb"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Pending",
+            "sha256": "e93ece04e36be8b4f5501aead868c1010fec32dec2f07175aead32c6f129fd12"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Release",
+            "sha256": "19152733511a7937bf455d2cce23a53f87db240ba0065b8832f02c00aea5f344"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/ReleaseResult",
+            "sha256": "e8e3c947c93d57f031bf24af02d79e39deff51ed8746c215f89d43a6f8370d47"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Reserve",
+            "sha256": "e75046b604d87cd4f089be9213977bc1628f82c04d0599da9e294e2b2e8e66a2"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/ReserveResult",
+            "sha256": "c76d5d84e1613e2ed7440bec45d1c7301bd755187f4dad23b0332501cb7b8484"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Result",
+            "sha256": "ebd6c038ec7eb69fd3c7aae3befe739e9bd97a4e204db38b4969a63fd6824e69"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Revoke",
+            "sha256": "19152733511a7937bf455d2cce23a53f87db240ba0065b8832f02c00aea5f344"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/RevokeResult",
+            "sha256": "93a8220ebec7a7a6a36c0182afdeaae4eb93f72f0e0e780bf4bb2ab8b527255e"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/Transfer",
+            "sha256": "aadbd4ec618675ce2bc7fba3a6c09a8b36b95d36e24b20dfe2c84db0441ef050"
+          },
+          {
+            "path": "licensing/fixtures/pos-management/v1/cases.json",
+            "pointer": "/TransferResult",
+            "sha256": "6876c485e1ecec6da302a2d309df96cb8a30756aabd46519d52acc9c7223f2e4"
+          }
+        ],
+        "selectionSha256": "0902285aacf2a2a34dbdd3f1350b48616eaa53735ac5f0bc8c1d68f81928fe7f",
+        "runtimeSha256": "0902285aacf2a2a34dbdd3f1350b48616eaa53735ac5f0bc8c1d68f81928fe7f"
+      },
+      {
+        "id": "tax-compliance.profile.http-public.v1",
+        "role": "consumer",
+        "version": "1.0.0",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "ece81ab5cd1aba12e87a91adf5e806d24bbed4d8",
+        "tag": null,
+        "tagObject": null,
+        "root": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+        "operations": [
+          "getTaxProfile",
+          "listTaxProfileHistory",
+          "getTaxProfileRevision",
+          "createTaxProfile",
+          "scheduleTaxProfile",
+          "correctScheduledTaxProfile",
+          "getTaxProfileOperation"
+        ],
+        "pointers": [],
+        "files": [
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "sha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "sha256": "fe458043135ad610f18eca0f5d0d2a33fde50abf117b51bf24ad67a5e8241ef4"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "sha256": "0513693125fb2edfb537eec6d95c79f42d5bd4d662042b27338d5d6921c93bae"
+          }
+        ],
+        "units": [
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "",
+            "sha256": "579114db9b319c285958c1655f605f8e96fb666234155c887edadde11f92653b"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "1091f451ad2cd705658e6477f777bbfe9976e969ee5727e08dfca6648b25d9aa"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem400_0",
+            "sha256": "a23ff2d614eacaf5aba78d10a751264314fd572089c7df667e1a10953f797e30"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem400_9",
+            "sha256": "be89859596a81d5dd7e5edb4e770e8be5ac26173bf3df060ed0663d90f298a33"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem401_1",
+            "sha256": "8dae0134d176a3119241da9d2afb2799bfe6e0ae2467fb7a857b4295b2259c6b"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem403_11",
+            "sha256": "14f9e57d3d064d4eb0e1e723370431e86350ba72d2d7204e311378e7a8cf1818"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem403_18",
+            "sha256": "bb8f226a151237e324fccd014c95d9235a58a6c1dd54000a5f55b94205b53748"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem403_2",
+            "sha256": "7a22660122b918d71cd9dc8f26be4091d67277e540efaf00fc0727f27a1ba806"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem404_10",
+            "sha256": "5c07088981537eaf3c7480b40a282bd731ed70849b7ec5bd165c676028ed2db3"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem406_3",
+            "sha256": "514a7d46fc0a624dbc81ce282bdabbb086f297fabb466c5a9494a18c33c2b02b"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem409_12",
+            "sha256": "7cb2f28cc476928be35fa67fcf7afae818ca3a69a83c90b5e343bde0b1479cc3"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem409_17",
+            "sha256": "97ca95f96c6df9e1fb61e6e22be14786b65b881c346d64b242bca5f095ea1214"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem409_4",
+            "sha256": "1dd0e674efa6615c85c43767c579fd5fd09254b5ba759eac3194f53fe10261c0"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem410_13",
+            "sha256": "7abc7979c82eaef94b75c9958659175696c0b21fa09acb5193785d571c56ef4d"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem413_14",
+            "sha256": "fd4fe9639bfcedcb843531a2995a02ecc2e02b4e9bb74365036fd5bd92052366"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem415_15",
+            "sha256": "bf8d85d87f1415aa63821e19416030425f4e06855f6fef639a5de6c5a2f5282f"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem422_16",
+            "sha256": "57d883d0a8648f739f6f813c26c898c0a57fd723a7d7d9a426ac80f164cb7864"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem429_5",
+            "sha256": "5ff7dec87a7ab729e1cc4c80d3ec949d00d19b939d9254157f75783879dcb7f2"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem500_6",
+            "sha256": "c7a8dc5fe7dacec80377aae7744c8b0b8f03ecab30258ded02085ebaae75999b"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem503_7",
+            "sha256": "a53725e61845ceeb42810a64a91a0e898f4fe3116b7956ace7e48f29156a149b"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/responses/Problem504_8",
+            "sha256": "5f0dac3f795bf08ace1c4a47a6620e352f17ed861ebf0a2bfdf8dd5c475e4dfb"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/components/securitySchemes/session",
+            "sha256": "0c13269b9d45e08e78e77ac6f32a5d5ada7d165ab3a055ae40586827a061a7b2"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/openapi",
+            "sha256": "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/paths/~1tax-profiles/post",
+            "sha256": "770cbf6e26ee28a4159560de09118d88fac71335406958c16213cd39be509bc2"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/paths/~1tax-profiles~1corrections/post",
+            "sha256": "38366d43db2a0b84098b5c8783ebf28843d9bae775cad631780fd150eec2b2ee"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/paths/~1tax-profiles~1effective/get",
+            "sha256": "5731beadddf786eb40121998b6cd1cb9896e62a83b501de31712cc1baef0911b"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/paths/~1tax-profiles~1history/get",
+            "sha256": "9a928e5ec5b5b200975cb39a64b92d6e654cc81f67a36fd7e164fa899198836a"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/paths/~1tax-profiles~1operations~1result/get",
+            "sha256": "8bc4dd716f47f9090cc9afaca9a7ed7eea55a0c4bb9ca49a88634099c542d4b6"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/paths/~1tax-profiles~1revisions~1{revision_id}/get",
+            "sha256": "277dce15e31348e316657161b14052ea33864eee3d2b9e6b55c4a130669fa9cb"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/paths/~1tax-profiles~1schedules/post",
+            "sha256": "8194fe95aea69fc51c7819dd3be245961be2585ac40a79faf6ee6807b5395810"
+          },
+          {
+            "path": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+            "pointer": "/servers",
+            "sha256": "d3e8d461d81b336a157b1574ae2f643234c8a1dcbd38d864cac50a8ce7a90461"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Activity",
+            "sha256": "4e612eab474b3e6046f28f23b3e55d13d743e923b628779cb10c515b38ac237f"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Address",
+            "sha256": "3614338d500d9604b32750f297bc0a9e717ef56cbe390017b5e5008296fccd80"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Correct",
+            "sha256": "edb9d986dfe1f0f3ff1704cff2543c7bdf6c387e660341e4912de80ca4984116"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Create",
+            "sha256": "2289e4534950e8acfaeaf7eb3782329f752dd21877e840ccdc63cd2fec4956f2"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Declaration",
+            "sha256": "c8587839f1b560ee250db4f8ce8d8216f8c100c03ee99a88521ef3d67e46a5ab"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Effective",
+            "sha256": "35048f50f9ee49ddced63954071689632c7b1511818966ad5434d19af7d3c1e6"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Evidence",
+            "sha256": "bbe205f01ce1cadfb007f23fe316b073dc7b3f9c39bba5e468348b71227d0c22"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/History",
+            "sha256": "3da00702b4a92d432c4033adbee409d072b15e74a4d42b4e967250b2bc8e8a4f"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Jurisdiction",
+            "sha256": "8dce3d00a1b343728c5964117464e4fbe00f687bf1e780c45128d6baf420ae8c"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Outcome",
+            "sha256": "9d830906226b9939063f408131790c06647edd423428b22110653a51653239aa"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Receipt",
+            "sha256": "fc53a9a30edb1347bff74c264aef1c76ae381d2a3014399ab97bd05434776118"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Registration",
+            "sha256": "2f1739911c85774b3c5e1b3c69971be2e119fd4c285ad78717e467b5009c232a"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Revision",
+            "sha256": "3649fbb62b40b2440cd113734df1f8d05233ad90452ba702915fc46704fea7ac"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Schedule",
+            "sha256": "0e628b9c555df61b97b85596ebc4c27bf8cc574da58b0ab93d9c13cde8a35009"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Source",
+            "sha256": "efe0cf3f57dee7895bb1e1bf11bfb74923ed323018fb75b67c1358bc70cae270"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Verification",
+            "sha256": "189d509e54364075c7579ba41224f0fc2d957a5e7ee7d1163049295234f67d2a"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "50fc4171f0b38bf2b9a32e54f252ec643de42857b3b9813a757aa63f6abbee22"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "ed82150adc6ee641160d5c937df2c5022a1d691223d0f5a42eaddca2751ef215",
+        "runtimeSha256": "1531495db229a8ebce66b67a549c6280b5a573b788000840e4a179c2913cd108"
+      },
+      {
+        "id": "tax-compliance.profile.schema.v1",
+        "role": "consumer",
+        "version": "v1",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "ece81ab5cd1aba12e87a91adf5e806d24bbed4d8",
+        "tag": null,
+        "tagObject": null,
+        "root": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+        "operations": [],
+        "pointers": [
+          "/$defs/Id",
+          "/$defs/Date",
+          "/$defs/Cursor",
+          "/$defs/Create",
+          "/$defs/Schedule",
+          "/$defs/Correct",
+          "/$defs/Effective",
+          "/$defs/History",
+          "/$defs/Receipt",
+          "/$defs/Revision",
+          "/$defs/Outcome"
+        ],
+        "files": [
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "sha256": "0513693125fb2edfb537eec6d95c79f42d5bd4d662042b27338d5d6921c93bae"
+          }
+        ],
+        "units": [
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Activity",
+            "sha256": "4e612eab474b3e6046f28f23b3e55d13d743e923b628779cb10c515b38ac237f"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Address",
+            "sha256": "3614338d500d9604b32750f297bc0a9e717ef56cbe390017b5e5008296fccd80"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Correct",
+            "sha256": "edb9d986dfe1f0f3ff1704cff2543c7bdf6c387e660341e4912de80ca4984116"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Create",
+            "sha256": "2289e4534950e8acfaeaf7eb3782329f752dd21877e840ccdc63cd2fec4956f2"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Cursor",
+            "sha256": "c0018330a6442bfc7f653928d43d0a6bbf0331e497f2334aece151b7a9b2a64e"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Date",
+            "sha256": "5dfe7b68e9fbba1f2a12f725e17c4bf0f802fa459e6eb4418dcd2308ae17c5a6"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Declaration",
+            "sha256": "c8587839f1b560ee250db4f8ce8d8216f8c100c03ee99a88521ef3d67e46a5ab"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Effective",
+            "sha256": "35048f50f9ee49ddced63954071689632c7b1511818966ad5434d19af7d3c1e6"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Evidence",
+            "sha256": "bbe205f01ce1cadfb007f23fe316b073dc7b3f9c39bba5e468348b71227d0c22"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/History",
+            "sha256": "3da00702b4a92d432c4033adbee409d072b15e74a4d42b4e967250b2bc8e8a4f"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Id",
+            "sha256": "3caabfba2926248c45a04c07fe4940163b4f5f2915891e57bc0cea3a744238f2"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Jurisdiction",
+            "sha256": "8dce3d00a1b343728c5964117464e4fbe00f687bf1e780c45128d6baf420ae8c"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Outcome",
+            "sha256": "9d830906226b9939063f408131790c06647edd423428b22110653a51653239aa"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Receipt",
+            "sha256": "fc53a9a30edb1347bff74c264aef1c76ae381d2a3014399ab97bd05434776118"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Registration",
+            "sha256": "2f1739911c85774b3c5e1b3c69971be2e119fd4c285ad78717e467b5009c232a"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Revision",
+            "sha256": "3649fbb62b40b2440cd113734df1f8d05233ad90452ba702915fc46704fea7ac"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Schedule",
+            "sha256": "0e628b9c555df61b97b85596ebc4c27bf8cc574da58b0ab93d9c13cde8a35009"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Source",
+            "sha256": "efe0cf3f57dee7895bb1e1bf11bfb74923ed323018fb75b67c1358bc70cae270"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$defs/Verification",
+            "sha256": "189d509e54364075c7579ba41224f0fc2d957a5e7ee7d1163049295234f67d2a"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$id",
+            "sha256": "50fc4171f0b38bf2b9a32e54f252ec643de42857b3b9813a757aa63f6abbee22"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "eb6f80bea45acd37caf62925b342ee587df08a6f664b66f594756dce4a488eae",
+        "runtimeSha256": "eb6f80bea45acd37caf62925b342ee587df08a6f664b66f594756dce4a488eae"
+      },
+      {
+        "id": "tax-compliance.profile.policy.v1",
+        "role": "consumer",
+        "version": "v1",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "ece81ab5cd1aba12e87a91adf5e806d24bbed4d8",
+        "tag": null,
+        "tagObject": null,
+        "root": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+        "operations": [],
+        "pointers": [
+          "/operations/0",
+          "/operations/1",
+          "/operations/2",
+          "/operations/3",
+          "/operations/4",
+          "/operations/5",
+          "/operations/6",
+          "/security",
+          "/canonicalization",
+          "/timeline/owner",
+          "/timeline/authority",
+          "/timeline/validity",
+          "/timeline/resolution",
+          "/timeline/declaration",
+          "/timeline/history",
+          "/recovery",
+          "/compatibility",
+          "/privacy",
+          "/timeline/verification"
+        ],
+        "files": [
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "sha256": "85b66def4376d580ad03251ab347fce2e9ad73e30bfd4f704f560a6dd4f821a9"
+          }
+        ],
+        "units": [
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/canonicalization",
+            "sha256": "94f63d0cec70baa39bdcd3945d455fe066bdaed4fc82cd539326cb051d0c2739"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/compatibility",
+            "sha256": "404cb1e2420a001cd39a77faa0b3e49bb2e6b217a4dfa6665bcd864cfe6275ed"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/operations/0",
+            "sha256": "3c0af35c366d9b3e338e8d28f8aa6d3e965514e465c161f561457916affefd56"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/operations/1",
+            "sha256": "1a703683ae3403440210a293156e89434ff2b28428852dab721f7f13ad441454"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/operations/2",
+            "sha256": "bbe0e18aa8473b6818141af927fa4da09e75a566c54992984d1e974a1d8b815b"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/operations/3",
+            "sha256": "c48a8ad20f855840894c507563d860d08d3972c78c1c1e74b0167ab384549b64"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/operations/4",
+            "sha256": "77a8e9748872948c5d8b70acfd12448f014db042510a0672fe32f34426e12c29"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/operations/5",
+            "sha256": "0dac846447867d755e8bbdd319bf1244adae36c6ccec73bbf98cdfbdc3d67dd8"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/operations/6",
+            "sha256": "1daed460d666b0ff52fb5a5bbc72ac51ec920f134846e5de6fc1f9ff463cf8e4"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/privacy",
+            "sha256": "91ae377588fc2de2a86d68980695b715b0218f909a5671a2f017cac11fd81f65"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/recovery",
+            "sha256": "eb66419b959d7f659c8afa6e66b0f60755953ffafb90b6b5965997f8db40af25"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/security",
+            "sha256": "4c3ba3871d2d37773ac18a3b7ac18ebe37694379368bf2bfb44a1fbca6e8e78c"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/timeline/authority",
+            "sha256": "4f8def7a19e8ba69aa397104cbaef9bacd1341421e76b8262e30eb1ab90989cf"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/timeline/declaration",
+            "sha256": "754eca7fc40bfc7307e24b3bc5fe19de3dc100074bdbd9a38a295778d38be53f"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/timeline/history",
+            "sha256": "6103a6940ea12dee1943413d6cfc81e730c4967ec3f904a792add3c6c705fd7d"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/timeline/owner",
+            "sha256": "432da00be92eaa25fa711201d4089400333a4bbe2a3326b9dc24531233f4d80d"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/timeline/resolution",
+            "sha256": "54da6f2c4279b49d4e210248961ce4816e558c51850d89a706ef17d430a27227"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/timeline/validity",
+            "sha256": "69dba37ecd203458c0ec0ea185e9f34fa5ce80c3b38bba2d7179bb9defe1d467"
+          },
+          {
+            "path": "tax-compliance/http/shared/v1/tax-profile-policy-v1.json",
+            "pointer": "/timeline/verification",
+            "sha256": "41815619686ca02df18f4282c998bbe3982a6c43f0914769484c90453025881c"
+          }
+        ],
+        "selectionSha256": "809c6908f1d8599b4f64aff617e1df7b45a1848b0bb5425335ade5c7bbaad46e",
+        "runtimeSha256": "809c6908f1d8599b4f64aff617e1df7b45a1848b0bb5425335ade5c7bbaad46e"
+      },
+      {
+        "id": "tax-compliance.profile.policy.v2",
+        "role": "consumer",
+        "version": "v2",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "ca8bde7f87e675cef88199c9139340c4c6f0b71c",
+        "tag": null,
+        "tagObject": null,
+        "root": "tax-compliance/http/shared/v2/tax-profile-policy-v2.json",
+        "operations": [],
+        "pointers": [
+          "/scope",
+          "/writes"
+        ],
+        "files": [
+          {
+            "path": "tax-compliance/http/shared/v2/tax-profile-policy-v2.json",
+            "sha256": "6874dd54d7f9d34793955d0747d79f4540220b395d4f065338e53faf40350d23"
+          }
+        ],
+        "units": [
+          {
+            "path": "tax-compliance/http/shared/v2/tax-profile-policy-v2.json",
+            "pointer": "/scope",
+            "sha256": "0824c3c161e15425848e8aeb3c6f50de6399eaa0d1c5332450fdd4efc7d12f85"
+          },
+          {
+            "path": "tax-compliance/http/shared/v2/tax-profile-policy-v2.json",
+            "pointer": "/writes",
+            "sha256": "26acda9239f67f608b4cb4d64dd02802f404997500af251432a4cce99aa982f8"
+          }
+        ],
+        "selectionSha256": "d66b44d41f3ae38abdec9f8bdcb05f4c22797f9337b4f4e838d72b20ef844d9c",
+        "runtimeSha256": "d66b44d41f3ae38abdec9f8bdcb05f4c22797f9337b4f4e838d72b20ef844d9c"
+      },
+      {
+        "id": "common.problem-details.v3",
+        "role": "consumer",
+        "version": "v3",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "68d923e903b6341eedb980af3586890c0eab7d5e",
+        "tag": null,
+        "tagObject": null,
+        "root": "common/http/shared/v3/problem-details-v3.schema.json",
+        "operations": [],
+        "pointers": [
+          ""
+        ],
+        "files": [
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "sha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
+          }
+        ],
+        "units": [
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "",
+            "sha256": "579114db9b319c285958c1655f605f8e96fb666234155c887edadde11f92653b"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$id",
+            "sha256": "1091f451ad2cd705658e6477f777bbfe9976e969ee5727e08dfca6648b25d9aa"
+          },
+          {
+            "path": "common/http/shared/v3/problem-details-v3.schema.json",
+            "pointer": "/$schema",
+            "sha256": "d421ef34c3980655c5e6d2f56234eec5435061d7aaa499cf1728b94c35d10875"
+          }
+        ],
+        "selectionSha256": "65e63e696f9b31157309dcd5a0bfd940466cbebfefcc3813ffb648fd6f82e6a4",
+        "runtimeSha256": "65e63e696f9b31157309dcd5a0bfd940466cbebfefcc3813ffb648fd6f82e6a4"
+      },
+      {
+        "id": "common.error-catalog.v12",
+        "role": "consumer",
+        "version": "12",
+        "sourceRepository": "opencomerix/contracts",
+        "commit": "ece81ab5cd1aba12e87a91adf5e806d24bbed4d8",
+        "tag": null,
+        "tagObject": null,
+        "root": "common/errors/v12/error-catalog-v12.json",
+        "operations": [],
+        "pointers": [
+          "/errors/0",
+          "/errors/3",
+          "/errors/8",
+          "/errors/14",
+          "/errors/15",
+          "/errors/16",
+          "/errors/19",
+          "/errors/20",
+          "/errors/22",
+          "/errors/43",
+          "/errors/44",
+          "/errors/45",
+          "/errors/46",
+          "/errors/78",
+          "/errors/79",
+          "/errors/115",
+          "/errors/116",
+          "/errors/117",
+          "/errors/118",
+          "/errors/119",
+          "/errors/120",
+          "/errors/121",
+          "/errors/122",
+          "/errors/123",
+          "/errors/124",
+          "/errors/125",
+          "/errors/126",
+          "/errors/127",
+          "/errors/128",
+          "/errors/23"
+        ],
+        "files": [
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "sha256": "82ac511481f63197e74731631040c201b00c78a146da9831b80ffc3e0f075a29"
+          }
+        ],
+        "units": [
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/0",
+            "sha256": "cee6655a9989dd1ec2d5b6191d03944ea1b7500470ea282645e0591a1d18896e"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/115",
+            "sha256": "1483c3fdfdcc65613878a1ce3bdabe6731f4e17af742229ba1a5cd6f0ac70fa5"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/116",
+            "sha256": "87014643f4eb4fb0f4a30cf5ca5777b468b927e7ae155847f31298aaa5ab9e94"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/117",
+            "sha256": "3b40a967cdf71891e998f1bf4819b200ced77d50603c2522b9d73c2e00d8943b"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/118",
+            "sha256": "62e644ca401b36b308daab97327317f71e1bde9de1fd11d15cf0960237781fb1"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/119",
+            "sha256": "9db3292de1799e0eb2e0aadbbb37abf5e2dee4e7e3f3f2521c064ad3e8acbdfa"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/120",
+            "sha256": "4e00cd9782fe984789c35845ef354adf8f69afb9b4c264b38f187ff4566cd0a3"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/121",
+            "sha256": "6e5fbb5de81a4b4aa1cac7e233507bae270cb5ddad508e80496dde5f54b05a14"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/122",
+            "sha256": "48b56d042bab67e4c2580d41446c062f3182f5ef5698dec689cff61706e19615"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/123",
+            "sha256": "935aabd20f4c12473c9d88ca61d99a3d39c10ad3ebfa72a0b8e90b7533556f07"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/124",
+            "sha256": "0fce5c5f9bd1d720f3d58752148d9844044fbe563e51126df2aaa41ca62ab9d6"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/125",
+            "sha256": "d553f30eccbf99f7a8443f01def0c5ddc58d94b792447e2f397b5bd1d98e6ad4"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/126",
+            "sha256": "40a2561b7f5e19dbfefcef9191369758271b7c01140e460563745c00f7a01bc1"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/127",
+            "sha256": "2c926c7187447e512459618a5663d044c2b170ebc5b4837d655361a17d6fc6b4"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/128",
+            "sha256": "d6796a796b39a23a0b65dda1e3627ab4b3bf0e9e26dbe9c75148626cc118c165"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/14",
+            "sha256": "73f24e7ed22c1dac37033241de1dcf77ee36e15b886e40ce2ba2bbe93ffb2f6a"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/15",
+            "sha256": "2878aec66579c1d540907acd6cb10881005ff5a14119cd76f6b028e5d393b831"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/16",
+            "sha256": "8c56058a9e393643b6736d4d1101081bf98ba0a3e4f002615b5643571d033697"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/19",
+            "sha256": "2948369d39889f3798ec4862419c8437265241ae99131ce825e7adfb8ae24d9d"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/20",
+            "sha256": "ce8784cbc947941ea786672f87de94d11b1d3d0f3ca1476d9b0fbfdecef43458"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/22",
+            "sha256": "b1fa9196a4c99a46cbcb34bf3fa66ef13f4ebccadd78521f1605f21a95d5726e"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/23",
+            "sha256": "608ad5a234e0a3219869f62b111ca053bada577a5a0f84ecf596c02c08dcf9fd"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/3",
+            "sha256": "8c7f92572198d7c03ec72f19366fac343ac7bd39bd5fd48bde9b5a316169f704"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/43",
+            "sha256": "a920de4e6bce8fd857681e167959f4d29a1031187de3369397b92cdcd7057668"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/44",
+            "sha256": "21fe10825eba3623a5b14e626d9d728c53a3a060fb63e5303fa5bd9e750d2d98"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/45",
+            "sha256": "fa013eb6fba3efee0b2215e78368c3f84127180b03bcf0f79d2c3aaf29ea58df"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/46",
+            "sha256": "c50eba937eb893ca26b03075d45fc70b0fecfeb921ebb3147caa21b5887d3f1a"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/78",
+            "sha256": "086c5d64fb86f4e4b5f88d5ce4cb2cfd4b1a70010a7c1790e223920618621939"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/79",
+            "sha256": "17b2b59b1689a2f5ef6b671316396bb8a789878991f8d3d2cf06ce183582787e"
+          },
+          {
+            "path": "common/errors/v12/error-catalog-v12.json",
+            "pointer": "/errors/8",
+            "sha256": "8d5792e8079411e20a6ce28aea051d439055b74fe12a8e796712c5366cddb25d"
+          }
+        ],
+        "selectionSha256": "3d1cbef40889b8caf1f2bd66af9bd2dfddfed2b958c984585db4c425dafe2ae2",
+        "runtimeSha256": "3d1cbef40889b8caf1f2bd66af9bd2dfddfed2b958c984585db4c425dafe2ae2"
       }
     ],
     "assets": [
@@ -9557,6 +11419,56 @@
         "sourceSha256": "9fc0a5ab80820c60705fd3677f55a328aea3a494693f936704592c5ab4f2985c",
         "semanticSha256": null,
         "localSha256": "9fc0a5ab80820c60705fd3677f55a328aea3a494693f936704592c5ab4f2985c"
+      },
+      {
+        "contractId": "finance.cash-resumption.http-public.v1",
+        "sourcePath": "finance/http/public/v1/finance-cash-resumption-v1.yaml",
+        "destination": "public/contracts/preparation/finance/http/public/v1/finance-cash-resumption-v1.yaml",
+        "representation": "exact",
+        "purpose": "validation",
+        "sourceSha256": "5f90fdce4e63a564929ff014b884d3f443368c5feab1b1045b1b9ac0e6e2ba5d",
+        "semanticSha256": null,
+        "localSha256": "5f90fdce4e63a564929ff014b884d3f443368c5feab1b1045b1b9ac0e6e2ba5d"
+      },
+      {
+        "contractId": "finance.cash-resumption.types.v1",
+        "sourcePath": "finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+        "destination": "public/contracts/preparation/finance/http/shared/v1/finance-cash-resumption-v1.schema.json",
+        "representation": "exact",
+        "purpose": "validation",
+        "sourceSha256": "18f0742ca4feff597ce16481cd2cd4532d3f83fe35f1e1587f736764473a5e32",
+        "semanticSha256": null,
+        "localSha256": "18f0742ca4feff597ce16481cd2cd4532d3f83fe35f1e1587f736764473a5e32"
+      },
+      {
+        "contractId": "tax-compliance.profile.http-public.v1",
+        "sourcePath": "tax-compliance/http/public/v1/tax-profile-v1.yaml",
+        "destination": "public/contracts/tax-profile/tax-compliance/http/public/v1/tax-profile-v1.yaml",
+        "representation": "exact",
+        "purpose": "validation",
+        "sourceSha256": "fe458043135ad610f18eca0f5d0d2a33fde50abf117b51bf24ad67a5e8241ef4",
+        "semanticSha256": null,
+        "localSha256": "fe458043135ad610f18eca0f5d0d2a33fde50abf117b51bf24ad67a5e8241ef4"
+      },
+      {
+        "contractId": "tax-compliance.profile.schema.v1",
+        "sourcePath": "tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+        "destination": "public/contracts/tax-profile/tax-compliance/http/shared/v1/tax-profile-v1.schema.json",
+        "representation": "exact",
+        "purpose": "validation",
+        "sourceSha256": "0513693125fb2edfb537eec6d95c79f42d5bd4d662042b27338d5d6921c93bae",
+        "semanticSha256": null,
+        "localSha256": "0513693125fb2edfb537eec6d95c79f42d5bd4d662042b27338d5d6921c93bae"
+      },
+      {
+        "contractId": "common.problem-details.v3",
+        "sourcePath": "common/http/shared/v3/problem-details-v3.schema.json",
+        "destination": "public/contracts/tax-profile/common/http/shared/v3/problem-details-v3.schema.json",
+        "representation": "exact",
+        "purpose": "validation",
+        "sourceSha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b",
+        "semanticSha256": null,
+        "localSha256": "483fbb6a968903cc038fd5f46322daa5a4dc053c7add50772cca98e737da8d3b"
       }
     ]
   }

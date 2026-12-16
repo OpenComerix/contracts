@@ -8,6 +8,7 @@ import {resolveSelection,worktreeReader} from '../../tools/architecture/graph.mj
 import {verifyJointDelivery} from '../../tools/architecture/joint-delivery.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
 import {admittedReadmeSha256,beforeTaxAuthorityV2} from '../../tools/architecture/tax-profile-history.mjs';
+import {beforeTaxConsumers} from '../../tools/architecture/tax-profile-consumers.mjs';
 import {files,envelope} from './profile-v1.mjs';
 
 export const sourceCommit = 'ece81ab5cd1aba12e87a91adf5e806d24bbed4d8';
@@ -140,6 +141,7 @@ export function verifyAdmission(finalRevision=null) {
     root,sourceCommit,finalRevision,admittedIds:ids,semanticPaths:semanticPaths(source),
     registrySha256:sha256(metadata.get(registryPath)),
     readCurrent:candidate,
+    projectConsumer:beforeTaxConsumers,
     projectMetadata:(path,bytes)=>checkMetadata(metadata,path,beforeTaxAuthorityV2(path,bytes)),
   });
 }

@@ -7,6 +7,7 @@ import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {resolveSelection,worktreeReader} from '../../tools/architecture/graph.mjs';
 import {verifyJointDelivery} from '../../tools/architecture/joint-delivery.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
+import {beforeTaxConsumers,checkTaxConsumers,taxConsumerBase} from '../../tools/architecture/tax-profile-consumers.mjs';
 import {files} from './profile-v1.mjs';
 
 export const sourceCommit = 'ca8bde7f87e675cef88199c9139340c4c6f0b71c';
@@ -116,11 +117,14 @@ export function verifyAdmission(finalRevision=null){
   const metadata = expectedMetadata(source);
   verifyLineage(finalRevision,metadata);
   const candidate = finalRevision===null ? worktreeReader(root) : undefined;
-  checkCommunication(candidate ?? gitReader(root,finalRevision));
+  const raw = candidate ?? gitReader(root,finalRevision);
+  checkCommunication(raw);
+  if(finalRevision!==null && finalRevision!==taxConsumerBase)checkTaxConsumers(raw);
   return verifyJointDelivery({
     root,sourceCommit,finalRevision,admittedIds:ids,semanticPaths:semanticPaths(source),
     registrySha256:sha256(metadata.get(registry)),readCurrent:candidate,
-    projectMetadata:(path,bytes)=>checkMetadata(metadata,path,bytes),
+    projectConsumer:beforeTaxConsumers,
+    projectMetadata:(path,bytes)=>checkMetadata(metadata,path,beforeTaxConsumers(path,bytes)),
   });
 }
 
