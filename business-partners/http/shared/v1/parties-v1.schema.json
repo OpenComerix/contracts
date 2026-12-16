@@ -1,0 +1,2422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/business-partners/http/shared/v1/parties-v1.schema.json",
+  "title": "Maestro de terceros y captura privada",
+  "$defs": {
+    "Document": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "country",
+            "number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "DNI"
+            },
+            "country": {
+              "const": "AR"
+            },
+            "number": {
+              "type": "string",
+              "pattern": "^[0-9]{7,8}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "country",
+            "number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "CUIT"
+            },
+            "country": {
+              "const": "AR"
+            },
+            "number": {
+              "type": "string",
+              "pattern": "^[0-9]{11}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "country",
+            "number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "CUIL"
+            },
+            "country": {
+              "const": "AR"
+            },
+            "number": {
+              "type": "string",
+              "pattern": "^[0-9]{11}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "country",
+            "number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "CDI"
+            },
+            "country": {
+              "const": "AR"
+            },
+            "number": {
+              "type": "string",
+              "pattern": "^[0-9]{11}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "country",
+            "number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "PASSPORT"
+            },
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "not": {
+                "const": "AR"
+              }
+            },
+            "number": {
+              "type": "string",
+              "pattern": "^[A-Z0-9-]{1,30}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "country",
+            "number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "FOREIGN_ID"
+            },
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "not": {
+                "const": "AR"
+              }
+            },
+            "number": {
+              "type": "string",
+              "pattern": "^[A-Z0-9-]{1,30}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "country",
+            "number"
+          ],
+          "properties": {
+            "kind": {
+              "const": "FOREIGN_CARD"
+            },
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "not": {
+                "const": "AR"
+              }
+            },
+            "number": {
+              "type": "string",
+              "pattern": "^[A-Z0-9-]{1,30}$"
+            }
+          }
+        }
+      ]
+    },
+    "Address": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country",
+        "province_code",
+        "locality",
+        "postal_code",
+        "street"
+      ],
+      "properties": {
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "province_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "locality": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "postal_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "street": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        }
+      }
+    },
+    "Evidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "source",
+            "source_ref",
+            "recorded_at"
+          ],
+          "properties": {
+            "state": {
+              "const": "declared"
+            },
+            "source": {
+              "const": "owner_declaration"
+            },
+            "source_ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "source",
+            "source_ref",
+            "recorded_at",
+            "valid_from",
+            "valid_to"
+          ],
+          "properties": {
+            "state": {
+              "const": "verified"
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "official_record",
+                "professional_review"
+              ]
+            },
+            "source_ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "valid_from": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "valid_to": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "party_id",
+        "version"
+      ],
+      "properties": {
+        "party_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "Reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "party_id",
+        "version",
+        "role"
+      ],
+      "properties": {
+        "party_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "role": {
+          "const": "CUSTOMER"
+        }
+      }
+    },
+    "SaleContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "pos_id",
+        "sale_id",
+        "operation_id",
+        "total_ars",
+        "profile_id",
+        "profile_version",
+        "rule_version",
+        "deduction",
+        "other_identification_required"
+      ],
+      "properties": {
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "pos_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "total_ars": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "profile_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "rule_version": {
+          "const": "AR-F2-01-v1"
+        },
+        "deduction": {
+          "type": "boolean"
+        },
+        "other_identification_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "party_type",
+        "vat_condition",
+        "document"
+      ],
+      "properties": {
+        "party_type": {
+          "type": "string",
+          "enum": [
+            "NATURAL_PERSON",
+            "LEGAL_ENTITY",
+            "FOREIGN_ENTITY"
+          ]
+        },
+        "vat_condition": {
+          "type": "string",
+          "enum": [
+            "CF",
+            "RI",
+            "MT",
+            "EX"
+          ]
+        },
+        "document": {
+          "$ref": "#/$defs/Document"
+        },
+        "legal_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+        },
+        "commercial_address": {
+          "$ref": "#/$defs/Address"
+        }
+      },
+      "if": {
+        "properties": {
+          "vat_condition": {
+            "type": "string",
+            "enum": [
+              "RI",
+              "MT",
+              "EX"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "legal_name",
+          "commercial_address"
+        ],
+        "properties": {
+          "legal_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+          },
+          "commercial_address": {
+            "$ref": "#/$defs/Address"
+          },
+          "document": {
+            "properties": {
+              "kind": {
+                "const": "CUIT"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Contact": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value",
+            "purpose",
+            "preferred",
+            "valid_from",
+            "valid_to"
+          ],
+          "properties": {
+            "kind": {
+              "const": "email"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$",
+              "format": "email"
+            },
+            "purpose": {
+              "type": "string",
+              "enum": [
+                "commercial",
+                "delivery",
+                "billing"
+              ]
+            },
+            "preferred": {
+              "type": "boolean"
+            },
+            "valid_from": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "valid_to": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value",
+            "purpose",
+            "preferred",
+            "valid_from",
+            "valid_to"
+          ],
+          "properties": {
+            "kind": {
+              "const": "phone"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^\\+[1-9][0-9]{5,14}$"
+            },
+            "purpose": {
+              "type": "string",
+              "enum": [
+                "commercial",
+                "delivery",
+                "billing"
+              ]
+            },
+            "preferred": {
+              "type": "boolean"
+            },
+            "valid_from": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "valid_to": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "AdditionalAddress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "address",
+        "valid_from",
+        "valid_to"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "fiscal",
+            "delivery",
+            "billing",
+            "commercial"
+          ]
+        },
+        "address": {
+          "$ref": "#/$defs/Address"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declaration",
+        "preferred_name",
+        "other_documents",
+        "additional_addresses"
+      ],
+      "properties": {
+        "declaration": {
+          "$ref": "#/$defs/Declaration"
+        },
+        "preferred_name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "other_documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "document",
+              "valid_from",
+              "valid_to"
+            ],
+            "properties": {
+              "document": {
+                "$ref": "#/$defs/Document"
+              },
+              "valid_from": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "valid_to": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "additional_addresses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdditionalAddress"
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion",
+        "limit",
+        "cursor"
+      ],
+      "properties": {
+        "criterion": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "document"
+              ],
+              "properties": {
+                "document": {
+                  "$ref": "#/$defs/Document"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 80,
+                  "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "review"
+              ],
+              "properties": {
+                "review": {
+                  "$ref": "#/$defs/Declaration"
+                }
+              }
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{16,2048}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Hit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "party_id",
+        "version",
+        "role",
+        "masked_label"
+      ],
+      "properties": {
+        "party_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "role": {
+          "const": "CUSTOMER"
+        },
+        "masked_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "pattern": "^[A-ZÁÉÍÓÚÜÑ]{0,3}…[0-9A-Z-]{0,4}$"
+        }
+      }
+    },
+    "SearchPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "page",
+        "snapshot_version",
+        "review_id"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hit"
+          },
+          "minItems": 0,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "page": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "limit",
+                "has_more",
+                "next_cursor"
+              ],
+              "properties": {
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "has_more": {
+                  "const": true
+                },
+                "next_cursor": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._-]{16,2048}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "limit",
+                "has_more",
+                "next_cursor"
+              ],
+              "properties": {
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "has_more": {
+                  "const": false
+                },
+                "next_cursor": {
+                  "type": "null"
+                }
+              }
+            }
+          ]
+        },
+        "snapshot_version": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "review_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference",
+        "sale"
+      ],
+      "properties": {
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sale": {
+          "$ref": "#/$defs/SaleContext"
+        }
+      }
+    },
+    "Preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference",
+        "sale",
+        "requirement",
+        "selection_sha256"
+      ],
+      "properties": {
+        "reference": {
+          "$ref": "#/$defs/Reference"
+        },
+        "sale": {
+          "$ref": "#/$defs/SaleContext"
+        },
+        "requirement": {
+          "type": "string",
+          "enum": [
+            "anonymous_allowed",
+            "identification_required",
+            "cuit_required",
+            "review_required",
+            "blocked"
+          ]
+        },
+        "selection_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "Create": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "customer",
+        "review"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "customer": {
+          "$ref": "#/$defs/Declaration"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "review_id",
+                "decision",
+                "reason_code"
+              ],
+              "properties": {
+                "review_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "decision": {
+                  "const": "distinct_person"
+                },
+                "reason_code": {
+                  "const": "reviewed_similarity"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "DetailRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "party_id"
+      ],
+      "properties": {
+        "party_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "Detail": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "party_id",
+            "version",
+            "role",
+            "recorded_at",
+            "revision_id",
+            "state",
+            "identity",
+            "contacts",
+            "provenance",
+            "document_validity",
+            "other_document_evidence"
+          ],
+          "properties": {
+            "party_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "role": {
+              "const": "CUSTOMER"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "INACTIVE",
+                "BLOCKED"
+              ]
+            },
+            "identity": {
+              "$ref": "#/$defs/Identity"
+            },
+            "contacts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "contact",
+                  "provenance"
+                ],
+                "properties": {
+                  "contact": {
+                    "$ref": "#/$defs/Contact"
+                  },
+                  "provenance": {
+                    "$ref": "#/$defs/Evidence"
+                  }
+                }
+              },
+              "minItems": 0,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "provenance": {
+              "$ref": "#/$defs/Evidence"
+            },
+            "document_validity": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "valid_from",
+                "valid_to"
+              ],
+              "properties": {
+                "valid_from": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "valid_to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "other_document_evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "document",
+                  "provenance"
+                ],
+                "properties": {
+                  "document": {
+                    "$ref": "#/$defs/Document"
+                  },
+                  "provenance": {
+                    "$ref": "#/$defs/Evidence"
+                  }
+                }
+              },
+              "minItems": 0,
+              "maxItems": 16,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "party_id",
+            "version",
+            "role",
+            "recorded_at",
+            "revision_id",
+            "state",
+            "survivor",
+            "merge_operation_id"
+          ],
+          "properties": {
+            "party_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "role": {
+              "const": "CUSTOMER"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "state": {
+              "const": "MERGED"
+            },
+            "survivor": {
+              "$ref": "#/$defs/Target"
+            },
+            "merge_operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "party_id",
+            "version",
+            "role",
+            "recorded_at",
+            "revision_id",
+            "state",
+            "party_type"
+          ],
+          "properties": {
+            "party_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "role": {
+              "const": "CUSTOMER"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "state": {
+              "const": "ACTIVE"
+            },
+            "party_type": {
+              "const": "ANONYMOUS_FINAL_CONSUMER"
+            }
+          }
+        }
+      ]
+    },
+    "Edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "party_id",
+        "expected_version",
+        "identity",
+        "reason_code",
+        "review"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "party_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "identity": {
+          "$ref": "#/$defs/Identity"
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "correction",
+            "identity_change"
+          ]
+        },
+        "review": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "review_id",
+                "decision",
+                "reason_code"
+              ],
+              "properties": {
+                "review_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "decision": {
+                  "const": "distinct_person"
+                },
+                "reason_code": {
+                  "const": "reviewed_similarity"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Contacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "party_id",
+        "expected_version",
+        "contacts"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "party_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Contact"
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      }
+    },
+    "StateChange": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation_id",
+            "party_id",
+            "expected_version",
+            "state",
+            "reason_code",
+            "scope",
+            "valid_until"
+          ],
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "party_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "expected_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "state": {
+              "const": "BLOCKED"
+            },
+            "reason_code": {
+              "type": "string",
+              "enum": [
+                "identity_dispute",
+                "operational_restriction"
+              ]
+            },
+            "scope": {
+              "const": "new_operations"
+            },
+            "valid_until": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation_id",
+            "party_id",
+            "expected_version",
+            "state",
+            "reason_code"
+          ],
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "party_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "expected_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "state": {
+              "const": "INACTIVE"
+            },
+            "reason_code": {
+              "const": "archive"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation_id",
+            "party_id",
+            "expected_version",
+            "state",
+            "reason_code"
+          ],
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "party_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "expected_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "state": {
+              "const": "ACTIVE"
+            },
+            "reason_code": {
+              "type": "string",
+              "enum": [
+                "reactivate",
+                "restriction_lifted"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Candidates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declaration",
+        "exclude"
+      ],
+      "properties": {
+        "declaration": {
+          "$ref": "#/$defs/Declaration"
+        },
+        "exclude": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Target"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Matches": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "review_id",
+        "items",
+        "truncated"
+      ],
+      "properties": {
+        "review_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "candidate",
+              "match"
+            ],
+            "properties": {
+              "candidate": {
+                "$ref": "#/$defs/Hit"
+              },
+              "match": {
+                "type": "string",
+                "enum": [
+                  "strong",
+                  "weak"
+                ]
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Merge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "duplicate",
+        "survivor",
+        "reason_code",
+        "identity_source",
+        "contacts_source",
+        "role"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "duplicate": {
+          "$ref": "#/$defs/Target"
+        },
+        "survivor": {
+          "$ref": "#/$defs/Target"
+        },
+        "reason_code": {
+          "const": "confirmed_duplicate"
+        },
+        "identity_source": {
+          "type": "string",
+          "enum": [
+            "duplicate",
+            "survivor"
+          ]
+        },
+        "contacts_source": {
+          "type": "string",
+          "enum": [
+            "duplicate",
+            "survivor"
+          ]
+        },
+        "role": {
+          "const": "CUSTOMER"
+        }
+      }
+    },
+    "Compensate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "merge_operation_id",
+        "duplicate",
+        "survivor",
+        "reason_code"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "merge_operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "duplicate": {
+          "$ref": "#/$defs/Target"
+        },
+        "survivor": {
+          "$ref": "#/$defs/Target"
+        },
+        "reason_code": {
+          "const": "incorrect_merge"
+        }
+      }
+    },
+    "Provision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "party_type"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "party_type": {
+          "const": "ANONYMOUS_FINAL_CONSUMER"
+        }
+      }
+    },
+    "Receipt": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "party_id",
+            "version",
+            "role",
+            "recorded_at",
+            "revision_id",
+            "operation_id",
+            "action",
+            "related"
+          ],
+          "properties": {
+            "party_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "role": {
+              "const": "CUSTOMER"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "mergeParties",
+                "compensatePartyMerge"
+              ]
+            },
+            "related": {
+              "$ref": "#/$defs/Target"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "party_id",
+            "version",
+            "role",
+            "recorded_at",
+            "revision_id",
+            "operation_id",
+            "action",
+            "related"
+          ],
+          "properties": {
+            "party_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "role": {
+              "const": "CUSTOMER"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "createCustomer",
+                "updateParty",
+                "updatePartyContacts",
+                "changePartyState",
+                "provisionFinalConsumer"
+              ]
+            },
+            "related": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "CreationResult": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "receipt"
+          ],
+          "properties": {
+            "state": {
+              "const": "committed"
+            },
+            "receipt": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Receipt"
+                },
+                {
+                  "properties": {
+                    "action": {
+                      "const": "createCustomer"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "operation_id"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "expired"
+              ]
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "operation_id",
+            "code"
+          ],
+          "properties": {
+            "state": {
+              "const": "rejected"
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "code": {
+              "type": "string",
+              "enum": [
+                "party_invalid_identity",
+                "party_duplicate_conflict",
+                "party_review_required"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Outcome": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "receipt"
+          ],
+          "properties": {
+            "state": {
+              "const": "committed"
+            },
+            "receipt": {
+              "$ref": "#/$defs/Receipt"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "operation_id"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "expired"
+              ]
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "operation_id",
+            "code"
+          ],
+          "properties": {
+            "state": {
+              "const": "rejected"
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "code": {
+              "type": "string",
+              "enum": [
+                "party_invalid_identity",
+                "party_duplicate_conflict",
+                "party_review_required",
+                "party_version_conflict",
+                "party_state_conflict",
+                "party_merge_conflict"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "HistoryRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "after_sequence",
+        "limit",
+        "cursor"
+      ],
+      "properties": {
+        "after_sequence": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{16,2048}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "HistoryItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "event_id",
+        "operation_id",
+        "revision_id",
+        "party_id",
+        "version",
+        "change",
+        "recorded_at",
+        "correlation_id",
+        "serialized_sha256"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "event_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "party_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "change": {
+          "type": "string",
+          "enum": [
+            "created",
+            "updated",
+            "contacts_changed",
+            "state_changed",
+            "merged",
+            "survivor_updated",
+            "merge_compensated",
+            "survivor_restored",
+            "provisioned"
+          ]
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "serialized_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "HistoryPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "high_watermark",
+        "coverage",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "high_watermark": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "coverage": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HistoryItem"
+          },
+          "minItems": 0,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "page": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "limit",
+                "has_more",
+                "next_cursor"
+              ],
+              "properties": {
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "has_more": {
+                  "const": true
+                },
+                "next_cursor": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._-]{16,2048}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "limit",
+                "has_more",
+                "next_cursor"
+              ],
+              "properties": {
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "has_more": {
+                  "const": false
+                },
+                "next_cursor": {
+                  "type": "null"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "CaptureRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sale",
+        "reference",
+        "purpose"
+      ],
+      "properties": {
+        "sale": {
+          "$ref": "#/$defs/SaleContext"
+        },
+        "reference": {
+          "$ref": "#/$defs/Reference"
+        },
+        "purpose": {
+          "const": "recipient_preparation"
+        }
+      }
+    },
+    "CaptureResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "sale",
+        "reference",
+        "purpose",
+        "captured_at",
+        "request_sha256",
+        "attempt_id",
+        "recipient",
+        "sales_v3"
+      ],
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale": {
+          "$ref": "#/$defs/SaleContext"
+        },
+        "reference": {
+          "$ref": "#/$defs/Reference"
+        },
+        "purpose": {
+          "const": "recipient_preparation"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "recipient": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "revision_id",
+                "vat_condition",
+                "case",
+                "party_type",
+                "reason"
+              ],
+              "properties": {
+                "source": {
+                  "const": "business-partners"
+                },
+                "revision_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "vat_condition": {
+                  "const": "CF"
+                },
+                "case": {
+                  "const": "CF0"
+                },
+                "party_type": {
+                  "const": "ANONYMOUS_FINAL_CONSUMER"
+                },
+                "reason": {
+                  "const": "identification_not_required"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "revision_id",
+                "vat_condition",
+                "party_type",
+                "reason",
+                "case",
+                "document",
+                "provenance"
+              ],
+              "properties": {
+                "source": {
+                  "const": "business-partners"
+                },
+                "revision_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "vat_condition": {
+                  "const": "CF"
+                },
+                "party_type": {
+                  "type": "string",
+                  "enum": [
+                    "NATURAL_PERSON",
+                    "FOREIGN_ENTITY"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "threshold",
+                    "voluntary",
+                    "additional_requirement"
+                  ]
+                },
+                "case": {
+                  "const": "CFI"
+                },
+                "document": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/Document"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "DNI",
+                            "CUIL",
+                            "CDI",
+                            "FOREIGN_ID",
+                            "FOREIGN_CARD",
+                            "PASSPORT"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "provenance": {
+                  "$ref": "#/$defs/Evidence"
+                },
+                "legal_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+                },
+                "commercial_address": {
+                  "$ref": "#/$defs/Address"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "revision_id",
+                "vat_condition",
+                "party_type",
+                "reason",
+                "case",
+                "document",
+                "provenance"
+              ],
+              "properties": {
+                "source": {
+                  "const": "business-partners"
+                },
+                "revision_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "vat_condition": {
+                  "const": "CF"
+                },
+                "party_type": {
+                  "type": "string",
+                  "enum": [
+                    "NATURAL_PERSON",
+                    "FOREIGN_ENTITY"
+                  ]
+                },
+                "reason": {
+                  "const": "deduction"
+                },
+                "case": {
+                  "const": "CFG"
+                },
+                "document": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/Document"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "const": "CUIT"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "provenance": {
+                  "$ref": "#/$defs/Evidence"
+                },
+                "legal_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+                },
+                "commercial_address": {
+                  "$ref": "#/$defs/Address"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "revision_id",
+                "vat_condition",
+                "case",
+                "party_type",
+                "reason",
+                "document",
+                "legal_name",
+                "commercial_address",
+                "provenance"
+              ],
+              "properties": {
+                "source": {
+                  "const": "business-partners"
+                },
+                "revision_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "vat_condition": {
+                  "type": "string",
+                  "enum": [
+                    "RI",
+                    "MT",
+                    "EX"
+                  ]
+                },
+                "case": {
+                  "const": "TAXPAYER"
+                },
+                "party_type": {
+                  "type": "string",
+                  "enum": [
+                    "NATURAL_PERSON",
+                    "LEGAL_ENTITY",
+                    "FOREIGN_ENTITY"
+                  ]
+                },
+                "reason": {
+                  "const": "tax_status"
+                },
+                "document": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/Document"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "const": "CUIT"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "legal_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+                },
+                "commercial_address": {
+                  "$ref": "#/$defs/Address"
+                },
+                "provenance": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/Evidence"
+                    },
+                    {
+                      "properties": {
+                        "state": {
+                          "const": "verified"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "sales_v3": {
+          "const": "blocked"
+        }
+      }
+    }
+  }
+}

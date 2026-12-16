@@ -1,3 +1,4 @@
+import {partiesScope} from './parties-history.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
@@ -187,6 +188,8 @@ export function beforeTaxProfile(path,bytes,options) {
 }
 
 export function taxProfileScope(allowed,bytes,read,options) {
+  const parties = partiesScope(bytes,read,options);
+  ({registry:bytes,read} = parties);
   const consumers = taxConsumerScope(bytes,read,options);
   ({registry:bytes,read} = consumers);
   const earlier = beforeTaxProfile(registry,bytes,options);
@@ -208,6 +211,7 @@ export function taxProfileScope(allowed,bytes,read,options) {
     if (!live.has(path)) live.set(path,read(path));
     assert.equal(digest(live.get(path),options),expected,'TAX_PROFILE_SOURCE_DRIFT:'+path);
   }
+  for (const path of parties.paths) allowed.add(path);
   for (const path of consumers.paths) allowed.add(path);
   for (const path of live.keys()) allowed.add(path);
   return {registry:earlier,read:path=>pins.has(path)?prior(path):live.has(path)?

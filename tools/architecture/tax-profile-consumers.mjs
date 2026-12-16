@@ -1,3 +1,4 @@
+import {beforeParties} from './parties-history.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {sha256} from './consumer-gate.mjs';
@@ -29,6 +30,7 @@ function matches(path,bytes,options) {
 
 // Pure projection for earlier admissions. The new owner has no prior snapshot.
 export function beforeTaxConsumers(path,bytes,options) {
+  bytes = beforeParties(path,bytes,options);
   return path!==addition && approved.has(path) && matches(path,bytes,options) ? prior(path) : bytes;
 }
 
@@ -44,7 +46,7 @@ function checkSnapshots(read,options) {
 }
 
 export function checkTaxConsumers(read,options) {
-  assert(matches(registry,read(registry),options),'TAX_CONSUMER_DRIFT:'+registry);
+  assert(matches(registry,beforeParties(registry,read(registry),options),options),'TAX_CONSUMER_DRIFT:'+registry);
   checkSnapshots(read,options);
 }
 

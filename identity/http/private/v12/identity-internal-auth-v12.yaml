@@ -1,0 +1,394 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenComerix Internal Identity Authentication API",
+    "version": "12.0.0",
+    "description": "Sucesor aditivo de v11. Cuatro perfiles privados y exclusivos para terceros. Sin activación de Sales.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://identity-tenancy.internal.example",
+      "description": "Host interno ilustrativo, sustituido por el hostname privado del ambiente."
+    }
+  ],
+  "security": [],
+  "x-workload-token-reuse-policy": {
+    "$ref": "../../shared/v6/identity-workload-token-reuse-policy-v6.json"
+  },
+  "tags": [
+    {
+      "name": "InternalWorkloadAuth",
+      "description": "Intercambio privado de credenciales de workload y claves publicas de verificacion."
+    }
+  ],
+  "paths": {
+    "/internal/identity/oauth/token": {
+      "post": {
+        "tags": [
+          "InternalWorkloadAuth"
+        ],
+        "operationId": "issueInternalServiceToken",
+        "summary": "Emite un JWT de servicio para un workload autenticado",
+        "description": "Autentica el workload con HTTP Basic y procesa exclusivamente grant_type=client_credentials. La audiencia la deriva identity-tenancy de una allowlist del cliente; el request no puede seleccionar una audiencia. Para notifications, la unica audiencia inicial es identity-tenancy.delivery-material. El access token se firma ES256, vence como maximo a los 300 segundos y no incluye refresh_token. Exige TLS fuera del desarrollo y pruebas locales aislados. Respuestas y errores usan Cache-Control no-store y Pragma no-cache. Errores siguen JSON OAuth 2.0; nunca revelan credenciales, existencia de clientes o detalles internos. En v7, la unica excepcion adicional es el perfil fijo gateway-bff.catalog-sale-offer-delegation. Identity asigna su audiencia y firma la version opaca de la credencial Basic que autentico; la reutilizacion se limita a createCatalogSaleOfferDelegation para getCatalogSaleOffer. Una replica sin generacion efectiva confirmada no emite para ese perfil. En v8 se agregan los perfiles de caja con propósito y versión de credencial firmados. Requieren una generación efectiva confirmada para emitir y recibir. El cliente no elige audiencia ni operación. In v9 the sole additional client identity-tenancy.pos-check receives only audience licensing.pos-check and purpose checkPosAssignment. Apply the same current generation, withdrawal and fail-closed issuance rules as the v8 cash profiles. The client cannot choose purpose, version or audience. Use the existing issuer and full credential checks even for in-process issuance. Never pass a human token to Licensing. In v10 add only the two fixed POS management profiles. No reuse for check, renewal, sales or other APIs. Issue only under the current confirmed generation and preserve all earlier profiles. En v11 Identity deriva exactamente un propósito y una audiencia por credencial de Tax. Emisión fresca para cada invocación. No se admite reutilización, elección de audiencia ni delegación humana implícita. En v12 se agregan solo las cuatro combinaciones de cliente, llamante, audiencia y propósito de terceros. Emisión fresca en cada llamada con generación confirmada, sin reutilización ni autoridad humana implícita.",
+        "security": [
+          {
+            "workloadBasic": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientCredentialsRequest"
+              },
+              "examples": {
+                "valid_client_credentials": {
+                  "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-request-client-credentials.json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JWT de servicio emitido; no se emite refresh token.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                },
+                "examples": {
+                  "synthetic_service_token": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-response-success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request OAuth mal formado o grant no soportado; no se revela detalle interno.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "invalid_request": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-invalid-request.json"
+                  },
+                  "unsupported_grant_type": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-unsupported-grant-type.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial HTTP Basic invalida; respuesta indistinguible para cliente inexistente o no autorizado.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Desafio HTTP Basic del endpoint de token.",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Basic realm=\"identity-token\""
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "invalid_client": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-invalid-client.json"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno generico del servidor OAuth, sin detalles ni secretos.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "server_error": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-server-error.json"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio temporalmente no disponible; no incluye detalle operativo.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "temporarily_unavailable": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-temporarily-unavailable.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-catalog-sale-offer-workload": {
+          "clientId": "gateway-bff.catalog-sale-offer-delegation",
+          "caller": "gateway-bff",
+          "audience": "identity-tenancy.catalog-sale-offer-delegation",
+          "policy": {
+            "$ref": "../../shared/v1/identity-catalog-sale-offer-delegation-policy-v1.json"
+          },
+          "claims": {
+            "$ref": "../../shared/v1/identity-catalog-sale-offer-delegation-v1.schema.json#/$defs/WorkloadClaims"
+          },
+          "operationId": "createCatalogSaleOfferDelegation",
+          "intent": "getCatalogSaleOffer"
+        },
+        "x-cash-workloads": {
+          "policy": {
+            "$ref": "../../shared/v1/identity-cash-workloads-policy-v1.json"
+          },
+          "claims": {
+            "$ref": "../../shared/v1/identity-cash-workloads-v1.schema.json"
+          }
+        },
+        "x-pos-check-workload": {
+          "clientId": "identity-tenancy.pos-check",
+          "caller": "identity-tenancy",
+          "audience": "licensing.pos-check",
+          "operationId": "checkPosAssignment",
+          "claims": {
+            "$ref": "../../shared/v1/identity-pos-check-v1.schema.json#/$defs/workload"
+          }
+        },
+        "x-pos-management-workloads": [
+          {
+            "clientId": "gateway-bff.pos-management",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.pos-management",
+            "operationId": "forwardPosManagement",
+            "claims": {
+              "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-v1.schema.json#/$defs/GatewayWorkload"
+            }
+          },
+          {
+            "clientId": "identity-tenancy.pos-management",
+            "caller": "identity-tenancy",
+            "audience": "licensing.pos-management",
+            "operationId": "managePosAssignment",
+            "claims": {
+              "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-v1.schema.json#/$defs/ManagementWorkload"
+            }
+          }
+        ],
+        "x-pos-management-security": "ES256 service JWTs only, max 300 seconds. No client selection of scope, audience or purpose. Reuse only inside the same private process, environment, profile, issuer and active credential generation under all v9 x-pos-check-workload security and generation cutover constraints with the fixed v10 caller, audience and purpose substituted. No proof reuse. Separate keys from eligibility, proof and handover. Stop issuance, use and dispatch on any uncertain or retired generation.",
+        "x-tax-profile-workloads": [
+          {
+            "clientId": "gateway-bff.tax-delegation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.tax-delegation",
+            "operationId": "createTaxProfileDelegation",
+            "claims": {
+              "$ref": "../../shared/v1/identity-tax-profile-authority-v1.schema.json#/$defs/GatewayDelegation"
+            }
+          },
+          {
+            "clientId": "gateway-bff.tax-profile",
+            "caller": "gateway-bff",
+            "audience": "tax-compliance.user-api",
+            "operationId": "forwardTaxProfile",
+            "claims": {
+              "$ref": "../../shared/v1/identity-tax-profile-authority-v1.schema.json#/$defs/GatewayTax"
+            }
+          },
+          {
+            "clientId": "tax-compliance.tax-authority",
+            "caller": "tax-compliance",
+            "audience": "identity-tenancy.tax-authority",
+            "operationId": "checkTaxProfileAuthorization",
+            "claims": {
+              "$ref": "../../shared/v1/identity-tax-profile-authority-v1.schema.json#/$defs/TaxAuthority"
+            }
+          },
+          {
+            "clientId": "gateway-bff.tax-capture",
+            "caller": "gateway-bff",
+            "audience": "tax-compliance.profile-capture",
+            "operationId": "captureTaxProfile",
+            "claims": {
+              "$ref": "../../shared/v1/identity-tax-profile-authority-v1.schema.json#/$defs/CaptureWorkload"
+            }
+          }
+        ],
+        "x-tax-profile-security": {
+          "reuse": false,
+          "algorithm": "ES256",
+          "max_seconds": 300,
+          "generation": "Reject unknown, rotated or retired credentials at issuance and dispatch. Verify the confirmed generation at the receiver before use.",
+          "capture": "Private authorized integration only. No browser route, production assignment or Sales activation."
+        },
+        "x-parties-workloads": [
+          {
+            "clientId": "gateway-bff.parties-delegation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.parties-delegation",
+            "operationId": "createPartyDelegation",
+            "claims": {
+              "$ref": "../../shared/v1/identity-parties-authority-v1.schema.json#/$defs/GatewayDelegation"
+            }
+          },
+          {
+            "clientId": "gateway-bff.parties",
+            "caller": "gateway-bff",
+            "audience": "business-partners.user-api",
+            "operationId": "forwardPartyOperation",
+            "claims": {
+              "$ref": "../../shared/v1/identity-parties-authority-v1.schema.json#/$defs/GatewayParties"
+            }
+          },
+          {
+            "clientId": "business-partners.parties-authority",
+            "caller": "business-partners",
+            "audience": "identity-tenancy.parties-authority",
+            "operationId": "checkPartyAuthorization",
+            "claims": {
+              "$ref": "../../shared/v1/identity-parties-authority-v1.schema.json#/$defs/PartyAuthority"
+            }
+          },
+          {
+            "clientId": "sales-pos.party-capture",
+            "caller": "sales-pos",
+            "audience": "business-partners.recipient-capture",
+            "operationId": "captureSaleRecipient",
+            "claims": {
+              "$ref": "../../shared/v1/identity-parties-authority-v1.schema.json#/$defs/SalesCapture"
+            }
+          }
+        ],
+        "x-parties-security": {
+          "reuse": false,
+          "algorithm": "ES256",
+          "max_seconds": 300,
+          "generation": "Rechazar generaciones desconocidas, retiradas o rotadas al emitir, despachar y recibir. Cada perfil usa un secreto distinto.",
+          "capture": "Solo integración privada de preparación, sin ventas productivas ni credenciales en navegador."
+        }
+      }
+    },
+    "/internal/identity/jwks.json": {
+      "get": {
+        "tags": [
+          "InternalWorkloadAuth"
+        ],
+        "operationId": "getInternalIdentityJwks",
+        "summary": "Obtiene claves publicas para verificar JWT internos",
+        "description": "Devuelve un JWKS publico limitado a claves EC P-256 para ES256. Incluye la clave actual y solo durante la ventana aprobada de rotacion la clave publica anterior; la clave anterior deja de publicarse al vencer su limite de aceptacion, que no supera 300 segundos. Nunca contiene material privado. No requiere bearer token unicamente dentro de la red privada, para evitar una dependencia circular al verificar el token. No es una ruta publica ni del gateway. Cache-Control limita el cache a 30 segundos como maximo. El consumidor valida tambien issuer, audience, type, expiry y caller; una firma valida no concede permisos de dominio.",
+        "security": [],
+        "responses": {
+          "200": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/200"
+          },
+          "400": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/400"
+          },
+          "500": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/500"
+          },
+          "503": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workloadBasic": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/securitySchemes/workloadBasic"
+      }
+    },
+    "headers": {
+      "NoStore": {
+        "description": "Impide cache HTTP o persistencia. El uso de RAM se limita a las excepciones expresas de v6 y al unico perfil y operacion de Catálogo admitidos en v7. En v8 se agrega la reutilización en memoria privada para los perfiles exclusivos de caja. In v9 only the new workload token may additionally be reused in bounded private RAM within the same issuer, instance, purpose, credential generation and audience. Never reuse the per-request proof or decision. Apply identity/http/shared/v1/identity-cash-workloads-policy-v1.json reuse and generation_cutover rules in full, substituting only the fixed POS check profile and purpose for cash_operation. One private entry and one acquisition per profile, independent deadlines and cancellation, discard late completions. Verify on each use. Use the earlier of verified exp and monotonic expires_in counted from before acquisition, require remaining budget and strictly more than 2000 ms to reuse. Invalidate on clock rollback, shutdown, configuration change, failed verification, matching invalid workload or expiry. No automatic retry or eviction on user denial.",
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      },
+      "NoCache": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/headers/NoCache"
+      }
+    },
+    "schemas": {
+      "ClientCredentialsRequest": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/ClientCredentialsRequest"
+      },
+      "TokenResponse": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/TokenResponse"
+      },
+      "OAuthError": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/OAuthError"
+      },
+      "JsonWebKeySet": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/JsonWebKeySet"
+      },
+      "VerificationJsonWebKey": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/VerificationJsonWebKey"
+      },
+      "Problem": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/Problem"
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false
+}

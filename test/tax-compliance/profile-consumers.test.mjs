@@ -1,3 +1,4 @@
+import {beforeParties} from '../../tools/architecture/parties-history.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
@@ -13,7 +14,7 @@ const registry = 'registry/contracts.json';
 const index = 'registry/consumers/index.json';
 const addition = 'registry/consumers/tax-compliance.json';
 const encode = value => Buffer.from(JSON.stringify(value,null,2)+'\n');
-const read = path => readFileSync(path);
+const read = path => beforeParties(path,readFileSync(path),{local:true});
 // Published commit and additions to the previous selections, assets and bindings.
 const exportsByOwner = new Map([
   ['tax-compliance',['2a84fd13383fa182f9ee326e31203cbd389a01f4',17,11,0]],

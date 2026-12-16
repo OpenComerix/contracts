@@ -1,0 +1,657 @@
+{
+  "version": 1,
+  "owner": "business-partners",
+  "production_enabled": false,
+  "runtime_demonstrated": false,
+  "operations": [
+    {
+      "operation": "searchCustomers",
+      "path": "/api/v1/business-partners/search",
+      "method": "POST",
+      "input": "Search",
+      "output": "SearchPage",
+      "summary": "Busca clientes activos por criterio acotado y devuelve referencias enmascaradas",
+      "permission": "parties.search",
+      "step_up": false,
+      "mutation": false,
+      "public": true,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "selectCustomer",
+      "path": "/api/v1/business-partners/selection",
+      "method": "POST",
+      "input": "Selection",
+      "output": "Preview",
+      "summary": "Revalida la selección propuesta para el carrito sin divulgar identidad completa",
+      "permission": "parties.search",
+      "step_up": false,
+      "mutation": false,
+      "public": true,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "createCustomer",
+      "path": "/api/v1/business-partners/customers",
+      "method": "POST",
+      "input": "Create",
+      "output": "Receipt",
+      "summary": "Registra un cliente con su identificación mínima",
+      "permission": "parties.create",
+      "step_up": false,
+      "mutation": true,
+      "public": true,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "getCustomerCreation",
+      "path": "/api/v1/business-partners/customers/result",
+      "method": "GET",
+      "input": null,
+      "output": "CreationResult",
+      "summary": "Recupera el resultado de un alta mínima del mismo actor",
+      "permission": "parties.create",
+      "step_up": false,
+      "mutation": false,
+      "public": true,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "getParty",
+      "path": "/api/v1/internal/business-partners/detail",
+      "method": "POST",
+      "input": "DetailRequest",
+      "output": "Detail",
+      "summary": "Consulta el detalle o la redirección de un tercero",
+      "permission": "parties.read",
+      "step_up": false,
+      "mutation": false,
+      "public": false,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "updateParty",
+      "path": "/api/v1/internal/business-partners/revisions",
+      "method": "POST",
+      "input": "Edit",
+      "output": "Receipt",
+      "summary": "Reemplaza los atributos de identidad declarados sin cambiar roles ni estado",
+      "permission": "parties.edit",
+      "step_up": true,
+      "mutation": true,
+      "public": false,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "updatePartyContacts",
+      "path": "/api/v1/internal/business-partners/contacts",
+      "method": "POST",
+      "input": "Contacts",
+      "output": "Receipt",
+      "summary": "Actualiza solo los contactos de la contraparte",
+      "permission": "parties.edit",
+      "step_up": false,
+      "mutation": true,
+      "public": false,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "changePartyState",
+      "path": "/api/v1/internal/business-partners/states",
+      "method": "POST",
+      "input": "StateChange",
+      "output": "Receipt",
+      "summary": "Cambia el estado comercial con motivo y versión",
+      "permission": "parties.status",
+      "step_up": true,
+      "mutation": true,
+      "public": false,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "findPartyCandidates",
+      "path": "/api/v1/internal/business-partners/candidates",
+      "method": "POST",
+      "input": "Candidates",
+      "output": "Matches",
+      "summary": "Devuelve coincidencias de la organización sin fusionar ni cambiar registros",
+      "permission": "parties.search",
+      "step_up": false,
+      "mutation": false,
+      "public": false,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "mergeParties",
+      "path": "/api/v1/internal/business-partners/merges",
+      "method": "POST",
+      "input": "Merge",
+      "output": "Receipt",
+      "summary": "Fusiona dos terceros con resolución explícita de conflictos",
+      "permission": "parties.merge",
+      "step_up": true,
+      "mutation": true,
+      "public": false,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "compensatePartyMerge",
+      "path": "/api/v1/internal/business-partners/compensations",
+      "method": "POST",
+      "input": "Compensate",
+      "output": "Receipt",
+      "summary": "Compensa una fusión sin borrar el hecho previo",
+      "permission": "parties.compensate",
+      "step_up": true,
+      "mutation": true,
+      "public": false,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "provisionFinalConsumer",
+      "path": "/api/v1/internal/business-partners/system-consumers",
+      "method": "POST",
+      "input": "Provision",
+      "output": "Receipt",
+      "summary": "Provisiona una sola contraparte de sistema en la organización",
+      "permission": "parties.create",
+      "step_up": false,
+      "mutation": true,
+      "public": false,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "readPartyHistory",
+      "path": "/api/v1/internal/business-partners/history",
+      "method": "POST",
+      "input": "HistoryRequest",
+      "output": "HistoryPage",
+      "summary": "Reconstruye la secuencia de cambios a partir de la historia retenida",
+      "permission": "parties.read",
+      "step_up": false,
+      "mutation": false,
+      "public": false,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "getPartyOperation",
+      "path": "/api/v1/internal/business-partners/operations/result",
+      "method": "GET",
+      "input": null,
+      "output": "Outcome",
+      "summary": "Recupera una operación con el permiso y la reautenticación del origen",
+      "permission": "origin",
+      "step_up": "origin",
+      "mutation": false,
+      "public": false,
+      "workload": "gateway-bff.parties"
+    },
+    {
+      "operation": "captureSaleRecipient",
+      "path": "/api/v1/internal/business-partners/captures",
+      "method": "POST",
+      "input": "CaptureRequest",
+      "output": "CaptureResult",
+      "summary": "Entrega al consumidor privado de integración una captura mínima de preparación",
+      "permission": "parties.capture",
+      "step_up": false,
+      "mutation": false,
+      "public": false,
+      "workload": "sales-pos.party-capture"
+    }
+  ],
+  "security": {
+    "authority": "Solo Propietario inicial de la organización activa. Cuenta y correo verificados, membresía, sesión y credencial vigentes, dispositivo probado y aprobado, MFA y permiso explícito en el alcance exacto. Verificar al delegar y volver a verificar al confirmar, sin inferir permisos de roles enviados, plan, headers, preferencia o cursor. Las consultas de detalle, alias e historia exigen parties.read. La selección devuelve solo referencias y requisitos. Alta y provisión requieren parties.create. Un cliente no adquiere cuenta. Sin cupos comerciales.",
+    "ingress": "Gateway descarta credenciales y headers internos del cliente, autentica sesión, comprueba Origin exacto y CSRF ligado a la cookie en todos los POST públicos y deriva una única señal v1 desde el origen confiable. Solo entrega cookie a Identity. Identificadores de correlación y traza no autorizan. Entregar exclusivamente problemas declarados. Traducir fallos técnicos de perfiles o delegación privada a platform_dependency_unavailable. Sin caché HTTP, almacenamiento del navegador ni reinicio automático de acciones inciertas.",
+    "binding": "Gateway solicita una delegación humana nueva por intento. Identity recibe solo la huella, señal y referencias cerradas. Para selección y captura comprueba sucursal y POS activos, relación mutua, permisos y alcance de ese operador y dispositivo en la organización. sale reproduce exactamente branch_id, pos_id, sale_id y operation_id del contexto de venta. El resto exige scope organizacional y sale null. No compartir la cookie con Sales ni Terceros. La delegación de captura solo se entrega al adaptador privado de preparación de Sales. El adaptador de Sales solo puede trasladar la delegación ES256 intacta y la señal y cotejar en memoria el contexto autorizado y la intención exacta del intento de captura. Presenta su propio JWT exclusivo. No puede persistir, registrar, reutilizar ni usar las referencias delegadas para autorizar otra acción. En A el llamante se limita a una integración aislada. Sin ruta pública de captura ni cambio del POST de venta, Tax o ID-04.",
+    "confirm": "Terceros exige JWT de servicio v12 nuevo, señal y delegado. Verificar audiencia, propósito, caller y generación exactos. Recalcular huella y SHA-256 hexadecimal de la señal ASCII. Verificar JWT y todas las coincidencias de solicitud, autorización, delegado y decisión. Identity revalida sujeto y versiones, consume jti, liga intento y audita atómicamente. Una sola confirmación por delegación. Sin red dentro de locks. Terceros limita desde antes de adquirir credenciales para la consulta por tiempo monotónico, checked_at más valid_for_ms, plazos y vencimientos verificados. Revalidar después de esperas, al confirmar y antes de revelar incluso en recuperación. Si falta autoridad, vencer o cancelar, abortar. La revocación posterior a la comprobación puede competir con el commit.",
+    "tokens": "ES256 P-256, issuer configurado y kid conocido. typ JWT de servicio y party-delegation+jwt delegado. iat y exp en segundos UTC. No reutilizar credenciales técnicas, delegaciones ni decisiones. Rechazar generación retirada, reloj incierto o firma inválida. TLS fuera de desarrollo y pruebas aisladas. Exigir un header de cada tipo, sin listas, campos desconocidos ni sustituciones.",
+    "step_up": "Contraseña y MFA explícitos en la sesión actual para identidad sensible, estado, fusión y compensación, también en replay y recuperación de esas acciones. Hasta 15 minutos desde verificación de contraseña con reloj de PostgreSQL, siempre limitado por la sesión. Login no es reautenticación. Búsqueda, selección, alta mínima y contactos no la renuevan. getPartyOperation hereda permiso y step-up de original_action. getCustomerCreation solo recupera createCustomer. Nunca revelar datos del tercero mediante un recibo.",
+    "budgets": {
+      "technical_seconds": 300,
+      "delegation_seconds": 30,
+      "decision_ms": 2000,
+      "step_up_seconds": 900,
+      "automatic_retries": 0,
+      "reuse": false
+    }
+  },
+  "canonicalization": {
+    "version": "parties-request-v1",
+    "keys": [
+      "canonicalization_version",
+      "organization_id",
+      "operation",
+      "method",
+      "path",
+      "query",
+      "body",
+      "idempotency_key",
+      "original_request_sha256"
+    ],
+    "algorithm": "SHA-256 hexadecimal minúscula de UTF-8 JCS RFC 8785. Comparar en tiempo constante. Validar en Gateway y Terceros. organization_id obligatorio en query y en el objeto canónico como aserción contra la sesión activa. operation, método y ruta de la tabla. query tipada, decodificada una vez, sin defaults ni extras. Body íntegro validado o null. idempotency_key igual a operation_id y a Idempotency-Key en escritura o X-OC-Operation-Id en recuperación. original_request_sha256 solo en recuperación según X-OC-Original-Request-SHA256. Ambos campos null en otro caso. Sin credenciales, señal, intento, traza ni headers libres. Rechazar UTF-8 inválido, no NFC, claves repetidas, controles, espacios exteriores, rutas ambiguas, compresión y números fuera de enteros seguros. Máximo 1 MiB."
+  },
+  "master": {
+    "identity": "UUIDv7 independiente por organización. Solo rol CUSTOMER en este corte. No duplicar identidad para roles posteriores. Versiones enteras crecientes. Conservar nombres originales y normalizar aparte para búsqueda. Documento normalizado por tipo y país, CUIT y CUIL con dígito verificador. Solo países y reglas acreditados, bloquear incertidumbre. Proteger unicidad fuerte dentro de la organización y vigencia cuando corresponda. Vigencias civiles [desde, hasta), fin abierto null. El documento principal rige desde alta o cambio acreditado hasta sustitución, sin inventar vigencia anterior. Nuevos datos declarados. Verificación ligada a sujeto, versión y evidencia vigente por campo. No heredar verificación tras correcciones ni aceptar evidencia del cliente. Contactos por finalidad sin marketing.",
+    "selection": "Search solo activos identificados. Priorizar documento exacto, luego texto normalizado, desempatar por party_id. Máximo 20 sin total, etiqueta con iniciales y hasta cuatro caracteres del documento. Sin texto, documentos ni contactos en URL. Cursor opaco autenticado hasta 30 minutos ligado a organización, actor, sesión, criterio, orden, cota de commit, última clave y límite. Revalidar por página, congelar corte, fallar ante cambio incompatible. Selección sin referencia solo para CF0 ya provisionado. Revalidar versión, rol y elegibilidad, devolver la referencia exacta y selection_sha256 igual a la huella de la selección. Cambiar importe total, emisor o versión de perfil, regla, sucursal, POS o receptor obliga a revisar la selección. Sin escritura por lectura.",
+    "duplicates": "Alta y edición comparan documento, contactos verificados y combinación de nombre y domicilio dentro del tenant. Colisión inequívoca bloquea. Ante señales débiles responder party_review_required sin fusionar. Consultar searchCustomers por review o findPartyCandidates, confirmar expresamente con review_id opaco ligado a actor, tenant, declaración, conjunto de candidatos y versiones durante el plazo del cursor. Recalcular al escribir. Ante cambios o truncamiento requerir otra revisión. Auditar reglas, señales mínimas y decisión.",
+    "lifecycle": "Provisión explícita única por organización, serializada e idempotente aun ante distintas claves. Si ya existe devolver la misma referencia sin revisión ni aviso nuevo. Nunca editar, bloquear, inactivar o fusionar la contraparte de sistema. INACTIVE y BLOCKED no habilitan operaciones nuevas. Guardar motivo, vigencia y alcance del bloqueo. Exigir reactivación explícita. MERGED solo redirige al superviviente en detalle, nunca seguirlo silenciosamente al capturar. Sin purga por inactividad.",
+    "merge": "Dos IDs distintos del tenant, versiones actuales, activos y del mismo rol, sin ciclos. Resolver identidad y contactos explícitamente. Revalidar conflictos, guardar ambos estados anteriores y la relación. Registrar una revisión y un aviso por tercero en orden de ID. Compensar únicamente el par y operación originales sin cambios intermedios incompatibles, revalidando invariantes. Nuevas revisiones, no borrar pruebas ni reutilizar IDs. Sin sumar saldos ni alterar documentos históricos. Ante incompatibilidad suspender fusiones y mantener alias e historia."
+  },
+  "recipient": {
+    "matrix": "AR-F2-01-v1, ARS sobre total completo, nunca pagos. Aplicar únicamente con regla vigente acreditada de la organización y perfil autorizado, sin inferir autoridad de los campos. Ante regla ausente, condición incierta, identificación adicional sin respaldo o requisitos incompatibles devolver party_recipient_review y conservar carrito. Informar condición IVA también para CF0. Las referencias ajenas y ausentes comparten party_not_found. Ante versión cambiada, estado inválido o alias rechazar. No completar desde datos ficticios ni sustituir por anónimo.",
+    "CF0": "Solo contraparte de sistema CF con motivo identification_not_required, sin deducción ni exigencia adicional y total menor a 10000000.00.",
+    "CFI": "CF sin deducción, identificación voluntaria bajo el umbral o exigida desde 10000000.00. DNI, CUIL o CDI. Para extranjeros documento o cédula de origen o pasaporte. No autorizar CUIT solo como CFI obligatorio. No exigir nombre o domicilio opcionales.",
+    "CFG": "CF con deducción exige CUIT aun en 1.00. Bloquear desde 10000000.00 hasta resolver ambos requisitos. Nombre y domicilio opcionales.",
+    "TAXPAYER": "RI, MT o EX con CUIT, denominación legal, domicilio comercial y condición vigente verificada. Exigir evidencia aplicable a todo el conjunto.",
+    "capture": "Terceros revalida contexto y solo entrega identidad, procedencia y domicilio pertinentes, nunca contactos. Vincular y cotejar organización, intento, finalidad, huella, operación, solicitud completa, referencia y versión, también en recuperaciones con autoridad nueva. El consumidor conserva la recepción y su snapshot original, incluida request_sha256, durante la finalidad autorizada según privacy.uses. Excluir toda credencial y delegación. Repetir lectura con otra versión no recupera el original. Ante cambio rechazar y revisar. Sin traducción a resolved de Sales v3 ni emisión. Mantener pending_profile y bloquear cualquier representación con pérdida o relleno."
+  },
+  "recovery": {
+    "idempotency": "Reserva única por organización y operation_id UUIDv7. Guardar actor de origen (cuenta y membresía), acción, huella y respuesta mínima. Exigir autoridad vigente antes de consultar. Crear o recuperar únicamente por el mismo actor y tenant. Comparar acción y huella antes de versión. Otro contenido con la misma clave devuelve 409, concurrente pendiente devuelve 409 reintentable. Conservar resultados deterministas y recibos siete días. Conservar marcador duradero del hecho, sin duplicarlo al vencer. Al guardar un éxito o rechazo determinista de stored_rejections tras reservar, enviar Idempotency-Replayed false. Para el replay exacto de ese resultado conservar estado HTTP y recibo o problema mínimo y enviar Idempotency-Replayed true. Omitir el header en consultas, rechazos previos a la reserva, claves reutilizadas con otra huella, operaciones en curso, resultados vencidos y errores técnicos. Esos fallos no se guardan como resultado de la operación.",
+    "lookup": "Tras incertidumbre GET autorizado con acción, identificador y huella originales. Revalidar permiso de origen y acceso al resultado al revelar. Ausente o ajeno, acción o huella discordantes devuelven el mismo 404. Pendiente o ausencia no acreditan rollback. Respuesta expirada exige conciliación por historia. No reenviar automáticamente ni renovar claves. Lecturas y captura requieren nueva autorización, sin alta por defecto.",
+    "delivery": "Cambio, versión, recibo, auditoría y outbox en la misma transacción local. Guardar historia inmutable independiente del outbox con secuencia por organización serializada hasta commit, datos originales del aviso y su SHA-256 sobre UTF-8 JCS. Un aviso por revisión. causation_id igual a operation_id. En reentrega mantener identidad y datos. Inbox atómico con efecto local, deduplicar por organización y event_id, verificar hash y versión, aislar conflictos, desorden, huecos y versiones desconocidas sin avanzar checkpoint. Reintentos técnicos acotados con espera y cuarentena al agotar.",
+    "history": "readPartyHistory exige lectura sensible por página. Orden secuencia ascendente exclusiva de after_sequence, cota superior confirmada en la primera lectura y cursor ligado con las reglas de selección. Repetir after_sequence original al paginar. Hasta 100 filas por página. Reconstruir el aviso desde su fila retenida (party_id como aggregate_id, version como aggregate_version y recorded_at como occurred_at), verificar digest y secuencia contigua antes de avanzar. Ante huecos indicar partial, sin acreditar reconstrucción. Si la fuente es incierta devolver 503. Nunca reconstruir capturas fiscales desde el maestro actual.",
+    "stored_rejections": [
+      "party_version_conflict",
+      "party_state_conflict",
+      "party_invalid_identity",
+      "party_duplicate_conflict",
+      "party_review_required",
+      "party_merge_conflict"
+    ]
+  },
+  "compatibility": "Productores y solicitudes cerrados. Solo extensiones menores declaradas y sin efecto semántico en lectores compatibles. Ninguna en v1 inicial. Desplegar lectores antes de productores. Ante incompatibilidad detener escrituras afectadas, conservar historia, operaciones, alias y reanudación.",
+  "privacy": {
+    "fields": {
+      "party": {
+        "action": "party",
+        "additional_addresses": "party",
+        "address": "party",
+        "after_sequence": "party",
+        "attempt_id": "party",
+        "branch_id": "party",
+        "candidate": "party",
+        "captured_at": "party",
+        "case": "party",
+        "change": "party",
+        "code": "party",
+        "commercial_address": "party",
+        "contact": "party",
+        "contacts": "party",
+        "contacts_source": "party",
+        "correlation_id": "party",
+        "country": "party",
+        "coverage": "party",
+        "criterion": "transient",
+        "cursor": "transient",
+        "customer": "party",
+        "decision": "party",
+        "declaration": "party",
+        "deduction": "party",
+        "document": "party",
+        "document_validity": "party",
+        "duplicate": "party",
+        "event_id": "party",
+        "exclude": "party",
+        "expected_version": "party",
+        "has_more": "party",
+        "high_watermark": "party",
+        "identity": "party",
+        "identity_source": "party",
+        "items": "party",
+        "kind": "party",
+        "legal_name": "party",
+        "limit": "party",
+        "locality": "party",
+        "masked_label": "transient",
+        "match": "party",
+        "merge_operation_id": "party",
+        "next_cursor": "transient",
+        "number": "party",
+        "operation_id": "party",
+        "organization_id": "party",
+        "other_document_evidence": "party",
+        "other_documents": "party",
+        "other_identification_required": "party",
+        "page": "party",
+        "party_id": "party",
+        "party_type": "party",
+        "pos_id": "party",
+        "postal_code": "party",
+        "preferred": "party",
+        "preferred_name": "party",
+        "profile_id": "party",
+        "profile_version": "party",
+        "provenance": "party",
+        "province_code": "party",
+        "purpose": "party",
+        "reason": "party",
+        "reason_code": "party",
+        "receipt": "party",
+        "recipient": "party",
+        "recorded_at": "party",
+        "reference": "party",
+        "related": "party",
+        "request_sha256": "capture",
+        "requirement": "party",
+        "review": "party",
+        "review_id": "transient",
+        "revision_id": "party",
+        "role": "party",
+        "rule_version": "party",
+        "sale": "party",
+        "sale_id": "party",
+        "sales_v3": "party",
+        "scope": "party",
+        "selection_sha256": "transient",
+        "sequence": "party",
+        "serialized_sha256": "party",
+        "snapshot_version": "party",
+        "source": "party",
+        "source_ref": "party",
+        "state": "party",
+        "street": "party",
+        "survivor": "party",
+        "text": "transient",
+        "total_ars": "party",
+        "truncated": "party",
+        "valid_from": "party",
+        "valid_to": "party",
+        "valid_until": "party",
+        "value": "party",
+        "vat_condition": "party",
+        "version": "party"
+      },
+      "identity": {
+        "account": "identity",
+        "account_ref": "identity",
+        "approval": "identity",
+        "attempt_id": "identity",
+        "aud": "identity",
+        "authorization": "identity",
+        "authorized": "identity",
+        "branch_id": "identity",
+        "caller": "identity",
+        "canonicalization_version": "identity",
+        "checked_at": "identity",
+        "client_signal": "credential",
+        "credential": "identity",
+        "decision_ref": "identity",
+        "delegation_id": "identity",
+        "delegation_jwt": "credential",
+        "device": "identity",
+        "device_ref": "identity",
+        "exp": "identity",
+        "expires_at": "identity",
+        "iat": "identity",
+        "iss": "identity",
+        "issued_at": "identity",
+        "jti": "credential",
+        "membership": "identity",
+        "membership_ref": "identity",
+        "mfa": "identity",
+        "operation": "identity",
+        "operation_id": "identity",
+        "organization": "identity",
+        "organization_id": "identity",
+        "original_action": "identity",
+        "permission": "identity",
+        "pos_id": "identity",
+        "purpose": "identity",
+        "recipient": "identity",
+        "request_sha256": "identity",
+        "sale": "identity",
+        "sale_id": "identity",
+        "scope": "identity",
+        "session": "identity",
+        "session_ref": "identity",
+        "signal_sha256": "credential",
+        "step_up_at": "identity",
+        "step_up_expires_at": "identity",
+        "type": "identity",
+        "valid_for_ms": "identity",
+        "versions": "identity",
+        "workload_credential_version": "credential"
+      },
+      "notice": {
+        "aggregate_id": "notice",
+        "aggregate_type": "notice",
+        "aggregate_version": "notice",
+        "branch_id": "notice",
+        "causation_id": "notice",
+        "change": "notice",
+        "correlation_id": "notice",
+        "event_id": "notice",
+        "event_type": "notice",
+        "occurred_at": "notice",
+        "organization_id": "notice",
+        "payload": "notice",
+        "pos_id": "notice",
+        "producer": "notice",
+        "revision_id": "notice",
+        "schema_version": "notice",
+        "sequence": "notice"
+      },
+      "problem": {
+        "code": "problem",
+        "correlation_id": "problem",
+        "detail": "problem",
+        "errors": "problem",
+        "instance": "problem",
+        "message": "problem",
+        "path": "problem",
+        "retryable": "problem",
+        "status": "problem",
+        "title": "problem",
+        "trace_id": "problem",
+        "type": "problem"
+      }
+    },
+    "classes": {
+      "party": {
+        "owner": "business-partners",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "FISCAL",
+            "COMMERCIAL"
+          ]
+        },
+        "x-data-purpose": "Gestión comercial y preparación fiscal mínima según operación y base contractual.",
+        "consumers": [
+          "business-partners",
+          "gateway-bff y PWA solo proyección pública",
+          "sales-pos solo captura autorizada"
+        ],
+        "x-retention-profile": "PERSONAL_PURPOSE",
+        "x-log-policy": "Sin valores ni payload. Solo códigos acotados y correlación técnica autorizada."
+      },
+      "identity": {
+        "owner": "identity-tenancy",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "AUTHENTICATION",
+            "AUDIT"
+          ]
+        },
+        "x-data-purpose": "Validar el intento en memoria y descartar al terminar. Incluye las referencias de cuenta, membresía, sesión y dispositivo en la delegación firmada.",
+        "consumers": [
+          "identity-tenancy",
+          "business-partners",
+          "gateway-bff",
+          "sales-pos solo traslado y cotejo autorizado de la delegación de captura en memoria"
+        ],
+        "x-retention-profile": "EPHEMERAL",
+        "x-log-policy": "Sin valores ni payload. Solo códigos acotados y correlación técnica autorizada."
+      },
+      "credential": {
+        "owner": "identity-tenancy",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "SECRET",
+            "AUTHENTICATION"
+          ]
+        },
+        "x-data-purpose": "Emisión, traslado y verificación por participantes autorizados según su perfil y operación, en memoria durante un solo intento.",
+        "consumers": [
+          "identity-tenancy",
+          "business-partners",
+          "gateway-bff",
+          "sales-pos solo traslado y cotejo autorizado de la delegación de captura en memoria"
+        ],
+        "x-retention-profile": "EPHEMERAL",
+        "x-log-policy": "Sin valores ni payload. Solo códigos acotados y correlación técnica autorizada."
+      },
+      "transient": {
+        "owner": "business-partners",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Vincular intención, navegación y operación.",
+        "consumers": [
+          "solo participantes de la operación"
+        ],
+        "x-retention-profile": "EPHEMERAL",
+        "x-log-policy": "Sin valores ni payload. Solo códigos acotados y correlación técnica autorizada."
+      },
+      "problem": {
+        "owner": "platform-contracts",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Diagnóstico restringido sin valores.",
+        "consumers": [
+          "llamante autorizado"
+        ],
+        "x-retention-profile": "EPHEMERAL",
+        "x-log-policy": "Sin valores ni payload. Solo códigos acotados y correlación técnica autorizada."
+      },
+      "notice": {
+        "owner": "business-partners",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "AUDIT",
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Orden, causalidad y deduplicación.",
+        "consumers": [
+          "laboratorio de integración aislado"
+        ],
+        "x-retention-profile": "TECHNICAL_SHORT",
+        "x-log-policy": "Sin valores ni payload. Solo códigos acotados y correlación técnica autorizada."
+      },
+      "capture": {
+        "owner": "business-partners",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "FISCAL",
+            "COMMERCIAL"
+          ]
+        },
+        "x-data-purpose": "Preservar en el consumidor la captura original con la huella de la solicitud hasta agotar la finalidad o base válida.",
+        "consumers": [
+          "business-partners",
+          "sales-pos solo preparación privada autorizada"
+        ],
+        "x-retention-profile": "PERSONAL_PURPOSE",
+        "x-log-policy": "Sin valores ni payload. Solo códigos acotados y correlación técnica autorizada."
+      },
+      "fiscal_evidence": {
+        "owner": "propietario del documento fiscal",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "FISCAL"
+          ]
+        },
+        "x-data-purpose": "Conservar solo el respaldo mínimo incorporado efectivamente al documento fiscal según ADR-016 y holds. Sin emisión en este corte.",
+        "consumers": [
+          "propietario autorizado del documento"
+        ],
+        "x-retention-profile": "LEGAL_FISCAL_AR",
+        "x-log-policy": "Sin valores ni payload. Solo códigos acotados y correlación técnica autorizada."
+      },
+      "idempotency": {
+        "owner": "business-partners",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Comparar intención y recuperar el resultado mínimo de la escritura durante siete días.",
+        "consumers": [
+          "business-partners"
+        ],
+        "x-retention-profile": "RELIABILITY",
+        "x-log-policy": "Sin valores ni payload. Solo códigos acotados y correlación técnica autorizada."
+      },
+      "security_evidence": {
+        "owner": "identity-tenancy",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "AUTHENTICATION",
+            "AUDIT"
+          ]
+        },
+        "x-data-purpose": "Conservar solo metadatos redactados de control, nunca el delegado, sus claims completos, señal ni credenciales.",
+        "consumers": [
+          "identity-tenancy",
+          "business-partners"
+        ],
+        "x-retention-profile": "SECURITY_OPERATIONAL",
+        "x-log-policy": "Sin valores ni payload. Solo códigos acotados y correlación técnica autorizada."
+      }
+    },
+    "handling": "Cifrado en tránsito y reposo, acceso mínimo y auditado. Aplicar privacy.uses según finalidad antes de la clasificación general por campo. Cookie, autorización, CSRF, delegado, referencias de la delegación y señal solo en RAM durante la invocación. El consumidor de captura no guarda la delegación ni sus referencias como parte del snapshot. No guardar datos personales, cuerpos, parámetros, huellas o credenciales en telemetría ni errores. Cursor hasta 30 minutos, respuestas de idempotencia y huella restringida según RELIABILITY. Historia y referencias mientras exista finalidad y obligación. Preservar el mínimo LEGAL_FISCAL_AR al incorporarse a documentos. Sin terceros ni exportación indiscriminada. Rectificación por nueva revisión y disposición autorizada bajo ADR-016 con holds. No borrar historia con el outbox.",
+    "uses": {
+      "CaptureResult.request_sha256": "capture",
+      "CaptureResult": "capture",
+      "fiscal_document.supporting_snapshot": "fiscal_evidence",
+      "idempotency.request_sha256": "idempotency",
+      "idempotency.result": "idempotency",
+      "authority.request_sha256": "identity",
+      "authority.redacted_audit": "security_evidence",
+      "sales_delegation": {
+        "consumer": "sales-pos",
+        "operation": "captureSaleRecipient",
+        "transport": [
+          "delegation_jwt",
+          "client_signal"
+        ],
+        "claims": [
+          "account_ref",
+          "membership_ref",
+          "session_ref",
+          "device_ref"
+        ],
+        "actions": [
+          "forward_intact",
+          "compare_authorized_context"
+        ],
+        "retention": "EPHEMERAL",
+        "storage": "memory_only",
+        "persist": false,
+        "log": false,
+        "reuse": false
+      }
+    }
+  }
+}

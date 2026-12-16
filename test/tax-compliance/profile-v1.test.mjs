@@ -1,3 +1,4 @@
+import {partiesPaths} from '../../tools/architecture/parties-history.mjs';
 import assert from 'node:assert/strict';
 import {generateKeyPairSync,sign,verify} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -58,7 +59,7 @@ test('only exact metadata projects and the source scope rejects drift on a fresh
     visits.add(file);
     return readFileSync(file);
   },local);
-  assert.deepEqual(allowed,new Set([...taxConsumerPaths,registryFile,'common/index.json','identity/index.json',
+  assert.deepEqual(allowed,new Set([...partiesPaths,...taxConsumerPaths,registryFile,'common/index.json','identity/index.json',
     'tax-compliance/index.json','tax-compliance/README.md','.github/workflows/ci.yml',...Object.values(files),...authorityRoots]));
   assert.deepEqual(allowed,visits);
   for(const path of [registryFile,'common/index.json','identity/index.json','.github/workflows/ci.yml']){

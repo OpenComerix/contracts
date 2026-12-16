@@ -118,7 +118,7 @@ export function verifyAdmission(finalRevision=null){
   verifyLineage(finalRevision,metadata);
   const candidate = finalRevision===null ? worktreeReader(root) : undefined;
   const raw = candidate ?? gitReader(root,finalRevision);
-  checkCommunication(raw);
+  checkCommunication(path=>beforeTaxConsumers(path,raw(path)));
   if(finalRevision!==null && finalRevision!==taxConsumerBase)checkTaxConsumers(raw);
   return verifyJointDelivery({
     root,sourceCommit,finalRevision,admittedIds:ids,semanticPaths:semanticPaths(source),
