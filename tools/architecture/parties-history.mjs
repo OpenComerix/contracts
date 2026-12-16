@@ -85,30 +85,63 @@ const source = new Map([
     "d5bdf4e68bce82003af663f2ca183782ed50bf7b5330be47945fdd9139e4a033"
   ]
 ]);
+const admitted = new Map([
+  [
+    "registry/contracts.json",
+    "ef070b3aa52968eb2a3d28726e5f88944f078557c861551909a8ab0383728e90"
+  ],
+  [
+    "identity/index.json",
+    "50df0eef63d17613372c759309fbd0076f4ad8dc08654eed9975eb01750b4ba3"
+  ],
+  [
+    "common/index.json",
+    "ef15ac79b07cf3dd227b2d6e83f558a87575bd5dcff70c42ab667a016edde819"
+  ],
+  [
+    ".github/workflows/ci.yml",
+    "a4938927ec632e87f738043fc298b72ae6697ac882ad2cb5119339d034ced982"
+  ],
+  [
+    "business-partners/index.json",
+    "171e2b75aa267881f08e46fd4fa88a9b011b3bf2a382884604811f69da91e27b"
+  ],
+  [
+    "business-partners/README.md",
+    "280e9b7bfe02164c92a0b92194d8c25fc6094720e82df3857b03d824ebe74fbc"
+  ]
+]);
 export const partiesPaths = Object.freeze([...source.keys()]);
 
-function matches(path,bytes,options) {
+function matches(path,bytes,options,pins=source) {
   if(!Buffer.isBuffer(bytes)) return false;
   const raw = options?.local && process.platform==='win32' && bytes.includes('\r\n')
     ? Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1') : bytes;
-  return sha256(raw)===source.get(path);
+  return sha256(raw)===(pins.get(path)??source.get(path));
 }
 
 // Earlier validations have no representation for new roots or their domain index.
 export function beforeParties(path,bytes,options) {
-  return metadata.has(path) && matches(path,bytes,options) ? prior(path) : bytes;
+  return metadata.has(path) && (matches(path,bytes,options)||matches(path,bytes,options,admitted))
+    ? prior(path) : bytes;
 }
 
 export function partiesScope(bytes,read,options) {
-  if(!matches(registry,bytes,options)) return {registry:bytes,read,paths:[]};
+  const pins = matches(registry,bytes,options)?source:admitted;
+  if(pins===admitted && !matches(registry,bytes,options,admitted)) return {registry:bytes,read,paths:[]};
   const live = new Map([[registry,bytes]]);
   for(const path of partiesPaths) {
     if(path===registry) continue;
     const input = read(path);
-    assert(matches(path,input,options),'TAX_PROFILE_SOURCE_DRIFT:PARTIES:'+path);
+    assert(matches(path,input,options,pins),'TAX_PROFILE_SOURCE_DRIFT:PARTIES:'+path);
     live.set(path,input);
   }
   // Expose the preceding cut only once the complete delta is verified.
   return {registry:prior(registry),paths:partiesPaths,read:path=>
     metadata.has(path) ? prior(path) : live.has(path) ? live.get(path) : read(path)};
+}
+
+export function checkPartyCommunication(read) {
+  for(const path of ['business-partners/README.md','.github/workflows/ci.yml'])
+    assert(matches(path,read(path),undefined,admitted),'PARTIES_COMMUNICATION:'+path);
 }

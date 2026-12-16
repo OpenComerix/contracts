@@ -8,6 +8,9 @@ import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {domainIndex} from '../../tools/architecture/registry.mjs';
 import {beforeParties,partiesScope,partiesBase,partiesPaths} from '../../tools/architecture/parties-history.mjs';
 
+import {sourceCommit} from '../../scripts/business-partners/admission-v1.mjs';
+
+const sourceA = createGitReader()(process.cwd(),sourceCommit);
 const base = createGitReader()(process.cwd(),partiesBase);
 const registryFile = 'registry/contracts.json';
 const workflow = '.github/workflows/ci.yml';
@@ -15,12 +18,12 @@ const local = {local:true};
 const roots = Object.values(files);
 
 test('exact intentions, indexes and transitive graphs preserve all prior admissions',()=>{
-  const registry = read(registryFile), prior = JSON.parse(base(registryFile));
+  const registry = JSON.parse(sourceA(registryFile)), prior = JSON.parse(base(registryFile));
   const rows = registry.planned.filter(row=>row.materializeIn==='F2-02A');
   assert.deepEqual(rows.map(row=>row.path),roots);
   assert.deepEqual(registry,{...prior,planned:[...prior.planned,...rows]});
   for(const domain of ['identity','business-partners','common'])
-    assert.deepEqual(read(domain+'/index.json'),domainIndex(registry,domain));
+    assert.deepEqual(JSON.parse(sourceA(domain+'/index.json')),domainIndex(registry,domain));
   const parent = prior.contracts.find(r=>r.id==='identity.internal-auth.v11');
   const mapping = {uri:read(envelope).$id,path:envelope};
   const worktree = worktreeReader(process.cwd());
@@ -142,10 +145,24 @@ const commands = [
   'node scripts/business-partners/prepare-v1.mjs .ci-artifacts/parties-ci',
   '.ci-artifacts/parties-ci/',
   'sh scripts/business-partners/validate-v1.sh .ci-artifacts/parties-ci',
+  'node scripts/business-partners/admission-v1.mjs --revision "$GITHUB_SHA"',
 ];
 function checkPipeline(jobs) {
   const source = jobs.validate_identity_catalog_contracts, schema = jobs.validate_identity_catalog_schema;
   assert(schema.needs.includes('validate_identity_catalog_contracts'));
+  for(const job of [source,schema]) {
+    assert.equal(job.if,"needs.validation_scope.outputs.mode == 'full'");
+    assert.equal(job.steps.find(s=>s.name==='Checkout exact source').with['fetch-depth'],0);
+    assert(!JSON.stringify(job).includes('continue-on-error'));
+  }
+  assert.equal(source.steps.find(s=>s.uses?.startsWith('actions/upload-artifact@')).with.name,
+    'validate_identity_catalog_contracts');
+  assert.equal(schema.steps.find(s=>s.uses?.startsWith('actions/download-artifact@')).with.name,
+    'validate_identity_catalog_contracts');
+  const admissions = Object.entries(jobs).flatMap(([name,job])=>job.steps.flatMap(step=>
+    (step.run??'').split('\n').filter(line=>line.includes('business-partners/admission-v1.mjs'))
+      .map(line=>[name,step.name,line])));
+  assert.deepEqual(admissions,[['validate_identity_catalog_contracts','Run original validation commands',commands.at(-1)]]);
   for(const [i,command] of commands.entries()) {
     const lines = (i===4?schema:source).steps.flatMap(s=>(s.run??'').split('\n'));
     const matches = lines.filter(line=>i===3 ? line.startsWith('for path in ') && line.split(' ').includes(command)
@@ -157,7 +174,16 @@ test('the same CI artifact carries every party suite to the isolated schema job'
   const {jobs} = parse(readFileSync(workflow,'utf8'));
   checkPipeline(jobs);
   for(const cmd of commands) {
-    const broken = JSON.parse(JSON.stringify(jobs).replace(cmd,'omitted'));
+    const broken = structuredClone(jobs);
+    for(const job of Object.values(broken))for(const step of job.steps)
+      if(step.run)step.run = step.run.replace(cmd,'omitted');
+    assert.throws(()=>checkPipeline(broken),assert.AssertionError);
+  }
+  const command = commands.at(-1);
+  for(const invalid of [command.replace('$GITHUB_SHA','HEAD'),command+'\n'+command]) {
+    const broken = structuredClone(jobs);
+    const step = broken.validate_identity_catalog_contracts.steps.find(s=>s.run?.includes(command));
+    step.run = step.run.replace(command,()=>invalid);
     assert.throws(()=>checkPipeline(broken),assert.AssertionError);
   }
   const script = readFileSync('scripts/business-partners/validate-v1.sh','utf8');

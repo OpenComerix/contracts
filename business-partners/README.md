@@ -1,6 +1,6 @@
 # Terceros y preparación del receptor
 
-Fuente propuesta en F2-02A. Las raíces de [index.json](index.json) requieren admisión y CI completa antes del consumo. Cada capacidad tiene activación propia. La captura se limita a una integración privada de preparación. La venta, la emisión y las suscripciones productivas siguen pendientes.
+F2-02A admite las fuentes de [index.json](index.json), Identity y Common desde f300eae4c80eb8df92efb3f5a2e9fa270bdae0dc. El [verificador conjunto](../scripts/business-partners/admission-v1.mjs) comprueba las trece raíces y sus dependencias. El consumo requiere la CI completa de la revisión final. Cada capacidad tiene activación propia. La captura se limita a una integración privada de preparación. La venta, la emisión y las suscripciones productivas siguen pendientes.
 
 - [HTTP público](http/public/v1/parties-v1.yaml) limita la PWA a búsqueda, selección, alta mínima y recuperación del alta. [HTTP privado](http/private/v1/parties-v1.yaml) separa consultas, escrituras, provisión, historial y captura.
 - [Esquemas](http/shared/v1/parties-v1.schema.json) y [política](http/shared/v1/parties-policy-v1.json) definen identidad, estados, versiones, clasificación, autoridad, huellas, idempotencia y reanudación. La matriz conserva CFI y CFG mínimos y bloquea la traducción con pérdida a Sales v3.
