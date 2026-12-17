@@ -19,7 +19,8 @@ import {finalizationStreamDeliveryCases} from '../../scripts/sales/finalization-
 
 const prior = createGitReader()(process.cwd(),base);
 const live = worktreeReader(process.cwd());
-const json = path => JSON.parse(live(path));
+const sourceA = createGitReader()(process.cwd(),'5fc642acc40d10ce4284065e4f66337776c7a71b');
+const json = path => JSON.parse(sourceA(path));
 const workflow = '.github/workflows/ci.yml';
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const ordered = value => Array.isArray(value) ? value.map(ordered) :

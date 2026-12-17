@@ -54,25 +54,41 @@ const pins = new Map(Object.entries({
   "sales/events/v4/generated/sales.sale.completed.v4.d.ts": "e55ceb7370c13942e9ccbc6557a1c687e2ad774ebb0979a4b01d54413880a5ff"
 }));
 export const resolvedPaths = Object.freeze([...pins.keys()]);
-function matches(path,bytes,options) {
+const admitted = new Map(Object.entries({
+  "registry/contracts.json": "fd65a7c1022a3e0c9f52cef1bdefd8fb4cce6ead4140a2c80e42af78ec401ee8",
+  "sales/index.json": "b691cc9f229a2cc82dc9b33d837edf6ddc46c8d9c02ca704b0d7b507a7c78389",
+  "identity/index.json": "5203866d1d33150af44eb043acf1e1e4d03bfe98560935cd5746204e4c6d838a",
+  "catalog/index.json": "7664c4313cca8cadafbd8b99242d7f125a1c3b6c81a9aa3b44beefe817ef285c",
+  "tax-compliance/index.json": "0297a2f059a72b87941859747fd0366c68a2dd13aafa58ccb5e8abc81c29da6f",
+  "business-partners/index.json": "1a24d1d425d412f7bcb046d2e36c2f029d130576b7ee1d14f55ec5ac6594efff",
+  "sales/README.md": "a0f0df5a7dfc6c802f9c255b85afca34d108ec76eb0e1c94fedef727519936dd",
+  ".github/workflows/ci.yml": "6a7eec00c23b1dc83d6d187813beb22b47f1637235a27d03826386a6b576c914"
+}));
+function matches(path,bytes,options,revision=pins) {
   if(!Buffer.isBuffer(bytes) || !pins.has(path)) return false;
   const raw = options?.local && process.platform==='win32' && bytes.includes('\r\n')
     ? Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1') : bytes;
-  return sha256(raw)===pins.get(path);
+  return sha256(raw)===(revision.get(path)??pins.get(path));
+}
+
+export function checkResolvedCommunication(read) {
+  for(const path of ['sales/README.md','.github/workflows/ci.yml'])
+    assert(matches(path,read(path),undefined,admitted),'RESOLVED_COMMUNICATION:'+path);
 }
 
 // Pure projection for legacy checks. Never infer a successful union from one file.
 export function beforeResolved(path,bytes,options) {
-  return changed.has(path) && matches(path,bytes,options) ? previous(path) : bytes;
+  return changed.has(path) && (matches(path,bytes,options)||matches(path,bytes,options,admitted)) ? previous(path) : bytes;
 }
 
 export function resolvedScope(bytes,read,options) {
-  if(!matches(registry,bytes,options)) return {registry:bytes,read,paths:[]};
+  const revision=matches(registry,bytes,options)?pins:admitted;
+  if(revision===admitted && !matches(registry,bytes,options,admitted))return {registry:bytes,read,paths:[]};
   const live = new Map([[registry,bytes]]);
   for(const path of pins.keys()) {
     if(path===registry) continue;
     const current = read(path);
-    assert(matches(path,current,options),'TAX_PROFILE_SOURCE_DRIFT:RESOLVED:'+path);
+    assert(matches(path,current,options,revision),'TAX_PROFILE_SOURCE_DRIFT:RESOLVED:'+path);
     live.set(path,current);
   }
   return {registry:previous(registry),paths:[...pins.keys()],

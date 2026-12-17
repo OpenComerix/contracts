@@ -238,7 +238,9 @@ Siete raíces desde la fuente A `58da655b33cbb0d83b10ba5be6dd5fe4917f1031`. La C
 
 [Política y límites](http/shared/v6/sales-resolved-policy-v6.json) · [Vectores](fixtures/resolved-sale/v1/cases.json) · [Hecho sintético](fixtures/resolved-sale/v1/completed.json) · [Pruebas](../test/sales/resolved-sale-v1.test.mjs)
 
-Fuente candidata. Mantener en ejecución `pending_profile`, `sales_v3: blocked` y las rutas anteriores. Los lectores compatibles y la admisión con CI completa deben preceder al productor. Ante incompatibilidad suspender altas nuevas y recuperar en la versión aceptada. No hay CAE, activación, actualización de consumidores ni aprobación de límites comerciales, mecanismo de aprobación o distribución del motor TypeScript.
+La [admisión conjunta](../scripts/sales/resolved-admission-v1.mjs) incorpora las 25 raíces de la fuente `5fc642acc40d10ce4284065e4f66337776c7a71b`. Las [pruebas de admisión](../test/sales/resolved-admission-v1.test.mjs) verifican el alcance, la procedencia y el workflow. El estado `active` del registro requiere CI completa del SHA final de la entrega para habilitar el consumo. No hay CI independiente de la fuente.
+
+Mantener en ejecución `pending_profile`, `sales_v3: blocked` y las rutas anteriores. Los lectores compatibles y la admisión con CI completa deben preceder al productor. Ante incompatibilidad suspender altas nuevas y recuperar en la versión aceptada. No hay CAE, activación, actualización de consumidores ni aprobación de límites comerciales, mecanismo de aprobación o distribución del motor TypeScript.
 
 ### Mapa por operación
 
