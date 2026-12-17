@@ -57,6 +57,17 @@ test('admission uses one read per current file and binds every source and index'
   assert.equal(proof.admittedIds.length,8);
   assert.equal(proof.sourceCommit,sourceCommit);
   assert.equal(proof.publication,'unverified');
+  for(const file of ['catalog/index.json','sales/index.json']){
+    assert(seen.has(file),file);
+    // Even a JSON-equivalent mutation must prevent projecting a later index.
+    const altered=Buffer.concat([current(file),Buffer.from(' ')]);
+    assert.throws(()=>verifyAdmission({readCurrent:path=>path===file?altered:current(path)}),/JOINT_INDEX/);
+    const missing=new Error('Missing index: '+file);
+    assert.throws(()=>verifyAdmission({readCurrent:path=>{
+      if(path===file)throw missing;
+      return current(path);
+    }}),error=>error===missing);
+  }
   assert.throws(()=>verifyAdmission({finalRevision:'HEAD'}),/MANAGEMENT_REVISION/);
   assert.throws(()=>verifyAdmission({finalRevision:sourceCommit,readCurrent:current}),/JOINT_MIXED_READERS/);
   for(const p of [

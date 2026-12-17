@@ -169,7 +169,8 @@ export function verifyAdmission({directory=root,finalRevision=null,readCurrent}=
     registrySha256:sha256(metadata.get(registryPath)),readCurrent:finalRevision===null?readCurrent??local:undefined,
     projectConsumer:beforeTaxConsumers,
     projectMetadata(path,bytes){
-      if(metadata.has(path)||path==='common/index.json')bytes=beforeTaxProfile(path,bytes);
+      // Joint delivery checks every index, including domains changed only by a later admission.
+      bytes=beforeTaxProfile(path,bytes);
       if(metadata.has(path))assert(bytes.equals(metadata.get(path)),'MANAGEMENT_METADATA:'+path);
       return bytes;
     }});

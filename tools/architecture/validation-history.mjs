@@ -457,7 +457,7 @@ const toolingPaths = Object.freeze([
   'scripts/licensing/prepare-cash-resumption-v1.mjs',
   'test/licensing/cash-resumption-v1.test.mjs',
 ]);
-const toolingReferenceSha256 = '00ceb552a8b58063a5bca86977f35796e6bb5f814241c05adba1607106a6e38f';
+const toolingReferenceSha256 = '47a0e6303ba08aa650c459dd80b3aefefc254fac57bd967aebaa52f5d3ebcdfb';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';
