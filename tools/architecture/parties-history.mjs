@@ -1,3 +1,4 @@
+import {beforeResolved} from './resolved-sale-history.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
@@ -122,6 +123,7 @@ function matches(path,bytes,options,pins=source) {
 
 // Earlier validations have no representation for new roots or their domain index.
 export function beforeParties(path,bytes,options) {
+  bytes = beforeResolved(path,bytes,options);
   return metadata.has(path) && (matches(path,bytes,options)||matches(path,bytes,options,admitted))
     ? prior(path) : bytes;
 }

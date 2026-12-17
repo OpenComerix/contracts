@@ -1,0 +1,479 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Sales private recovery v7",
+    "version": "7.0.0",
+    "description": "Recover only under live operation-specific authority. Never route GET to finalization. No trusted data from public headers. Keep previous routes and authorization. New readers precede any new producer.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative TLS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Sales",
+      "description": "Owner-specific contractual operations."
+    }
+  ],
+  "paths": {
+    "/sales/finalizations/{operation_id}": {
+      "get": {
+        "tags": [
+          "Sales"
+        ],
+        "operationId": "getSaleFinalization",
+        "summary": "getSaleFinalization",
+        "description": "Current human authority before read, commit or exact replay; unknown/duplicate JSON/query rejected, no compressed body, <=1MiB. Immutable accepted snapshot; 202 is not completed. Resume cannot edit the intent and first resolves unknown results; completed query 404 before final commit.  Require current sales.read and exact tenant, branch and POS scope. For every supported family project only the closed commercial shape. Never include captured identity, tax breakdown or authorization. This GET cannot create, replay, resume or publish a sale.",
+        "parameters": [
+          {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/parameters/0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original owner result, exact replay preserves body/status/Location.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v6/sales-recovery-v6.schema.json#/$defs/Operation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/400"
+          },
+          "401": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/401"
+          },
+          "403": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/403"
+          },
+          "404": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/404"
+          },
+          "406": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/406"
+          },
+          "409": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/409"
+          },
+          "413": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/413"
+          },
+          "415": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/415"
+          },
+          "422": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/422"
+          },
+          "429": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/429"
+          },
+          "500": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/500"
+          },
+          "503": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/503"
+          },
+          "504": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}/get/responses/504"
+          }
+        },
+        "x-permission": "sales.read",
+        "x-canonicalization": "sales-request-v1",
+        "x-caller": "gateway-bff",
+        "x-audience": "sales-pos.user-api"
+      }
+    },
+    "/sales/{sale_id}": {
+      "get": {
+        "tags": [
+          "Sales"
+        ],
+        "operationId": "getCompletedSale",
+        "summary": "getCompletedSale",
+        "description": "Current human authority before read, commit or exact replay; unknown/duplicate JSON/query rejected, no compressed body, <=1MiB. Immutable accepted snapshot; 202 is not completed. Resume cannot edit the intent and first resolves unknown results; completed query 404 before final commit.  Require current sales.read and exact tenant, branch and POS scope. For every supported family project only the closed commercial shape. Never include captured identity, tax breakdown or authorization. This GET cannot create, replay, resume or publish a sale.",
+        "parameters": [
+          {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/parameters/0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original owner result, exact replay preserves body/status/Location.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v6/sales-recovery-v6.schema.json#/$defs/Sale"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/400"
+          },
+          "401": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/401"
+          },
+          "403": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/403"
+          },
+          "404": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/404"
+          },
+          "406": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/406"
+          },
+          "409": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/409"
+          },
+          "413": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/413"
+          },
+          "415": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/415"
+          },
+          "422": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/422"
+          },
+          "429": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/429"
+          },
+          "500": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/500"
+          },
+          "503": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/503"
+          },
+          "504": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1{sale_id}/get/responses/504"
+          }
+        },
+        "x-permission": "sales.read",
+        "x-canonicalization": "sales-request-v1",
+        "x-caller": "gateway-bff",
+        "x-audience": "sales-pos.user-api"
+      }
+    },
+    "/sales/finalizations/{operation_id}/resume": {
+      "post": {
+        "tags": [
+          "Sales"
+        ],
+        "operationId": "resumeSaleFinalization",
+        "summary": "resumeSaleFinalization",
+        "description": "Current human authority before read, commit or exact replay; unknown/duplicate JSON/query rejected, no compressed body, <=1MiB. Immutable accepted snapshot; 202 is not completed. Resume cannot edit the intent and first resolves unknown results; completed query 404 before final commit. Specific permission, reason and step-up <=15min, renewed authority each page. Require current sales.process.resume with recent step-up. Preserve the original intention and all identifiers, commands, snapshots and versions.",
+        "parameters": [
+          {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/parameters/0"
+          },
+          {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/parameters/1"
+          }
+        ],
+        "responses": {
+          "202": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/202"
+          },
+          "400": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/400"
+          },
+          "401": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/401"
+          },
+          "403": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/403"
+          },
+          "404": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/404"
+          },
+          "406": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/406"
+          },
+          "409": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/409"
+          },
+          "413": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/413"
+          },
+          "415": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/415"
+          },
+          "422": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/422"
+          },
+          "429": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/429"
+          },
+          "500": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/500"
+          },
+          "503": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/503"
+          },
+          "504": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1finalizations~1{operation_id}~1resume/post/responses/504"
+          }
+        },
+        "x-permission": "sales.process.resume",
+        "x-canonicalization": "sales-request-v1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v3/sales-types-v3.schema.json#/$defs/Resume"
+              }
+            }
+          }
+        },
+        "x-caller": "gateway-bff",
+        "x-audience": "sales-pos.user-api"
+      }
+    },
+    "/sales/history-read-sessions": {
+      "post": {
+        "tags": [
+          "Sales"
+        ],
+        "operationId": "createSalesHistoryReadSession",
+        "summary": "createSalesHistoryReadSession",
+        "description": "Current human authority before read, commit or exact replay; unknown/duplicate JSON/query rejected, no compressed body, <=1MiB. Immutable accepted snapshot; 202 is not completed. Resume cannot edit the intent and first resolves unknown results; completed query 404 before final commit. Specific permission, reason and step-up <=15min, renewed authority each page. Require sales.history.read and fresh step-up on every page, including replay. Return original UTF-8 JSON only to authorized restricted recovery. Verify family, snapshot, checksum, sequence, cursor, completeness and byte budget before advancing. Never republish or initiate an effect.",
+        "parameters": [
+          {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/parameters/0"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Original owner result, exact replay preserves body/status/Location.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Location": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^/api/v1/sales/history-read-sessions/[0-9a-f-]{36}/facts$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v6/sales-recovery-v6.schema.json#/$defs/HistorySession"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/400"
+          },
+          "401": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/401"
+          },
+          "403": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/403"
+          },
+          "404": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/404"
+          },
+          "406": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/406"
+          },
+          "409": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/409"
+          },
+          "413": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/413"
+          },
+          "415": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/415"
+          },
+          "422": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/422"
+          },
+          "429": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/429"
+          },
+          "500": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/500"
+          },
+          "503": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/503"
+          },
+          "504": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions/post/responses/504"
+          }
+        },
+        "x-permission": "sales.history.read",
+        "x-canonicalization": "sales-request-v1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v6/sales-recovery-v6.schema.json#/$defs/HistoryRequest"
+              }
+            }
+          }
+        },
+        "x-caller": "gateway-bff",
+        "x-audience": "sales-pos.user-api"
+      }
+    },
+    "/sales/history-read-sessions/{read_session_id}/facts": {
+      "get": {
+        "tags": [
+          "Sales"
+        ],
+        "operationId": "readSalesHistoryFacts",
+        "summary": "readSalesHistoryFacts",
+        "description": "Current human authority before read, commit or exact replay; unknown/duplicate JSON/query rejected, no compressed body, <=1MiB. Immutable accepted snapshot; 202 is not completed. Resume cannot edit the intent and first resolves unknown results; completed query 404 before final commit. Specific permission, reason and step-up <=15min, renewed authority each page. Require sales.history.read and fresh step-up on every page, including replay. Return original UTF-8 JSON only to authorized restricted recovery. Verify family, snapshot, checksum, sequence, cursor, completeness and byte budget before advancing. Never republish or initiate an effect.",
+        "parameters": [
+          {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/parameters/0"
+          },
+          {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/parameters/1"
+          },
+          {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/parameters/2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original owner result, exact replay preserves body/status/Location.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Normative response header.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v6/sales-recovery-v6.schema.json#/$defs/HistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/400"
+          },
+          "401": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/401"
+          },
+          "403": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/403"
+          },
+          "404": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/404"
+          },
+          "406": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/406"
+          },
+          "409": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/409"
+          },
+          "413": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/413"
+          },
+          "415": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/415"
+          },
+          "422": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/422"
+          },
+          "429": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/429"
+          },
+          "500": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/500"
+          },
+          "503": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/503"
+          },
+          "504": {
+            "$ref": "../v3/pos-sales-internal-v3.yaml#/paths/~1sales~1history-read-sessions~1{read_session_id}~1facts/get/responses/504"
+          }
+        },
+        "x-permission": "sales.history.read",
+        "x-canonicalization": "sales-request-v1",
+        "x-caller": "gateway-bff",
+        "x-audience": "sales-pos.user-api"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Fixed caller/audience, <=300s, issuer/kid/type/time verified; no authority from signature alone."
+      },
+      "delegation": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-OpenComerix-Delegation",
+        "description": "Identity-issued ES256 delegate <=60s, caller gateway-bff/audience sales-pos.user-api; exact public request and client signal bound, no browser or persistence."
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-error-catalog": "../../../../common/errors/v13/error-catalog-v13.json",
+  "security": [
+    {
+      "workload": [],
+      "delegation": []
+    }
+  ],
+  "x-policy-file": "../../shared/v6/sales-resolved-policy-v6.json"
+}

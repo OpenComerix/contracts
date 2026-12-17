@@ -1,0 +1,1016 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v6/identity-resolved-sales-v6.schema.json",
+  "title": "Sales authority and purpose-bound private capture v6",
+  "$defs": {
+    "IssuerCaptureToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "sales-pos"
+        },
+        "aud": {
+          "const": "tax-compliance.sale-issuer"
+        },
+        "purpose": {
+          "const": "captureResolvedSaleIssuer"
+        }
+      }
+    },
+    "IssuerCheckToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "tax-compliance"
+        },
+        "aud": {
+          "const": "identity-tenancy.sale-issuer"
+        },
+        "purpose": {
+          "const": "checkSaleIssuerCapture"
+        }
+      }
+    },
+    "IssuerProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "attempt_id",
+        "delegation_id",
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "operation_id",
+        "sale_id",
+        "request_hash",
+        "owner_sha256"
+      ],
+      "properties": {
+        "purpose": {
+          "const": "captureResolvedSaleIssuer"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "pos_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "owner_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "IssuerDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorized",
+        "proof",
+        "decision_ref",
+        "checked_at",
+        "valid_for_ms"
+      ],
+      "properties": {
+        "authorized": {
+          "const": true
+        },
+        "proof": {
+          "$ref": "#/$defs/IssuerProof"
+        },
+        "decision_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        }
+      }
+    },
+    "RecipientCaptureToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "sales-pos"
+        },
+        "aud": {
+          "const": "business-partners.sale-recipient"
+        },
+        "purpose": {
+          "const": "captureResolvedSaleRecipient"
+        }
+      }
+    },
+    "RecipientCheckToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "business-partners"
+        },
+        "aud": {
+          "const": "identity-tenancy.sale-recipient"
+        },
+        "purpose": {
+          "const": "checkSaleRecipientCapture"
+        }
+      }
+    },
+    "RecipientProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "attempt_id",
+        "delegation_id",
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "operation_id",
+        "sale_id",
+        "request_hash",
+        "owner_sha256"
+      ],
+      "properties": {
+        "purpose": {
+          "const": "captureResolvedSaleRecipient"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "pos_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "owner_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "RecipientDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorized",
+        "proof",
+        "decision_ref",
+        "checked_at",
+        "valid_for_ms"
+      ],
+      "properties": {
+        "authorized": {
+          "const": true
+        },
+        "proof": {
+          "$ref": "#/$defs/RecipientProof"
+        },
+        "decision_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        }
+      }
+    },
+    "ResolvedCanonical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization_version",
+        "operation_id",
+        "method",
+        "path",
+        "query",
+        "body",
+        "idempotency_key"
+      ],
+      "properties": {
+        "canonicalization_version": {
+          "const": "sales-request-v1"
+        },
+        "operation_id": {
+          "const": "finalizeOnlineSale"
+        },
+        "method": {
+          "const": "POST"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/api/v1/sales/finalizations$"
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "intent",
+            "body_sha256",
+            "operation_id",
+            "sale_id",
+            "context",
+            "expected_branch_time_zone_version",
+            "lines",
+            "discounts_sha256",
+            "approvals",
+            "has_discount"
+          ],
+          "properties": {
+            "intent": {
+              "const": "confirm"
+            },
+            "body_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "sale_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "context": {
+              "$ref": "../../../../sales/http/shared/v3/sales-types-v3.schema.json#/$defs/RequestContext"
+            },
+            "expected_branch_time_zone_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line_id",
+                  "quantity",
+                  "physical_presence_confirmed"
+                ],
+                "properties": {
+                  "line_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                  },
+                  "quantity": {
+                    "$ref": "../../../../sales/http/shared/v3/sales-types-v3.schema.json#/$defs/Quantity"
+                  },
+                  "physical_presence_confirmed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "discounts_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "approvals": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 101,
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "uniqueItems": true
+            },
+            "has_discount": {
+              "type": "boolean"
+            }
+          }
+        },
+        "idempotency_key": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "HistoryCanonical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization_version",
+        "operation_id",
+        "method",
+        "path",
+        "query",
+        "body",
+        "idempotency_key"
+      ],
+      "properties": {
+        "canonicalization_version": {
+          "const": "sales-request-v1",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "operation_id": {
+          "const": "createSalesHistoryReadSession",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "method": {
+          "const": "POST",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/api/v1/sales/history-read-sessions$",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {},
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        },
+        "body": {
+          "allOf": [
+            {
+              "$ref": "../../../../sales/http/shared/v6/sales-recovery-v6.schema.json#/$defs/HistoryRequest"
+            },
+            {
+              "properties": {
+                "families": {
+                  "not": {
+                    "items": {
+                      "enum": [
+                        "sales.sale.completed.v2",
+                        "sales.sale.completed.v3"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "idempotency_key": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "x-data-classification": {
+            "sensitivity": "RESTRICTED",
+            "categories": [
+              "COMMERCIAL",
+              "FISCAL",
+              "OPERATIONAL"
+            ]
+          },
+          "x-data-purpose": "immutable operation and future authorized reconstruction",
+          "x-log-policy": "no payload or field values, bounded codes only",
+          "x-retention-profile": "commercial"
+        }
+      }
+    },
+    "DelegationRequest": {
+      "oneOf": [
+        {
+          "$ref": "../v3/identity-sales-authority-v3.schema.json#/$defs/DelegationRequest"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "client_signal"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/HistoryCanonical"
+            },
+            "client_signal": {
+              "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+            }
+          }
+        }
+      ]
+    },
+    "AuthorizationRequest": {
+      "oneOf": [
+        {
+          "$ref": "../v3/identity-sales-authority-v3.schema.json#/$defs/AuthorizationRequest"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "client_signal",
+            "delegation_jwt"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/HistoryCanonical"
+            },
+            "client_signal": {
+              "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+            },
+            "delegation_jwt": {
+              "$ref": "../v5/identity-sales-continuation-authority-v5.schema.json#/$defs/CommitRequest/properties/delegation_jwt"
+            }
+          }
+        }
+      ]
+    },
+    "ResolvedEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "attempt_id",
+        "issuer_sha256",
+        "recipient_sha256",
+        "gateway_session_envelope"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/ResolvedCanonical"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recipient_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "gateway_session_envelope": {
+          "$ref": "../v4/identity-sales-entry-authority-v4.schema.json#/$defs/GatewaySessionEnvelope"
+        }
+      }
+    },
+    "EntryRequest": {
+      "oneOf": [
+        {
+          "$ref": "../v4/identity-sales-entry-authority-v4.schema.json#/$defs/EntryRequest"
+        },
+        {
+          "$ref": "#/$defs/ResolvedEntry"
+        }
+      ]
+    },
+    "Commit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "attempt_id",
+        "issuer_sha256",
+        "recipient_sha256",
+        "delegation_jwt",
+        "issuer_decision_ref",
+        "recipient_decision_ref",
+        "allocation_sha256"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/ResolvedCanonical"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recipient_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "delegation_jwt": {
+          "$ref": "../v5/identity-sales-continuation-authority-v5.schema.json#/$defs/CommitRequest/properties/delegation_jwt"
+        },
+        "issuer_decision_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "recipient_decision_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "allocation_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorization",
+        "branch_time_zone",
+        "attempt_id",
+        "issuer_decision_ref",
+        "recipient_decision_ref",
+        "discount_authority"
+      ],
+      "properties": {
+        "authorization": {
+          "allOf": [
+            {
+              "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/Authorization"
+            },
+            {
+              "properties": {
+                "permission": {
+                  "const": "sales.finalize"
+                },
+                "operation_id": {
+                  "const": "finalizeOnlineSale"
+                }
+              }
+            }
+          ]
+        },
+        "branch_time_zone": {
+          "$ref": "../v1/identity-branch-time-zone-v1.schema.json#/$defs/Snapshot"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer_decision_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "recipient_decision_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "discount_authority": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "granted",
+                "authorization_ref",
+                "allocation_sha256",
+                "maximum_ars",
+                "approvals"
+              ],
+              "properties": {
+                "granted": {
+                  "const": true
+                },
+                "authorization_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "allocation_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "maximum_ars": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+                },
+                "approvals": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 101,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "TemporalRequest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AuthorizationRequest"
+        },
+        {
+          "$ref": "#/$defs/Commit"
+        }
+      ]
+    },
+    "TemporalResponse": {
+      "oneOf": [
+        {
+          "$ref": "../v1/identity-sales-temporal-authority-v1.schema.json#/$defs/Result"
+        },
+        {
+          "$ref": "#/$defs/Result"
+        }
+      ]
+    },
+    "RequestFrame": {
+      "oneOf": [
+        {
+          "$ref": "../v5/identity-sales-continuation-authority-v5.schema.json#/$defs/RequestFrame"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "client_signal",
+            "attempt_id",
+            "issuer_sha256",
+            "recipient_sha256",
+            "delegation_jwt",
+            "issuer_decision_ref",
+            "recipient_decision_ref",
+            "allocation_sha256",
+            "kind"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/ResolvedCanonical"
+            },
+            "client_signal": {
+              "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+            },
+            "attempt_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "issuer_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "recipient_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "delegation_jwt": {
+              "$ref": "../v5/identity-sales-continuation-authority-v5.schema.json#/$defs/CommitRequest/properties/delegation_jwt"
+            },
+            "issuer_decision_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "recipient_decision_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "allocation_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "kind": {
+              "const": "commit"
+            }
+          }
+        }
+      ]
+    },
+    "ResponseFrame": {
+      "oneOf": [
+        {
+          "$ref": "../v5/identity-sales-continuation-authority-v5.schema.json#/$defs/ResponseFrame"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "authorization"
+          ],
+          "properties": {
+            "kind": {
+              "const": "commit"
+            },
+            "authorization": {
+              "$ref": "#/$defs/Result"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

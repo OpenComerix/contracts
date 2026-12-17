@@ -1,0 +1,448 @@
+{
+  "policy_version": 6,
+  "owner": "sales-pos",
+  "production_enabled": false,
+  "runtime_demonstrated": false,
+  "predecessors": "Unchanged bytes and authority for pre-existing requests, receipts, effects and retained versions. This policy adds only an explicitly confirmed cash sale with complete resolved captures. No migration, production activation or mixed unprepared readers.",
+  "operations": [
+    {
+      "operation_id": "finalizeOnlineSale",
+      "method": "POST",
+      "path": "/api/v1/sales/finalizations",
+      "input": "PublicRequest",
+      "output": "Accepted or opted-in sequence",
+      "status": 202,
+      "permission": "sales.finalize",
+      "step_up": false
+    },
+    {
+      "operation_id": "getSaleFinalization",
+      "method": "GET",
+      "path": "/api/v1/sales/finalizations/{operation_id}",
+      "input": null,
+      "output": "Operation",
+      "status": 200,
+      "permission": "sales.read",
+      "step_up": false
+    },
+    {
+      "operation_id": "getCompletedSale",
+      "method": "GET",
+      "path": "/api/v1/sales/{sale_id}",
+      "input": null,
+      "output": "Sale",
+      "status": 200,
+      "permission": "sales.read",
+      "step_up": false
+    },
+    {
+      "operation_id": "resumeSaleFinalization",
+      "method": "POST",
+      "path": "/api/v1/sales/finalizations/{operation_id}/resume",
+      "input": "Resume",
+      "output": "Accepted",
+      "status": 202,
+      "permission": "sales.process.resume",
+      "step_up": true
+    },
+    {
+      "operation_id": "createSalesHistoryReadSession",
+      "method": "POST",
+      "path": "/api/v1/sales/history-read-sessions",
+      "input": "HistoryRequest",
+      "output": "HistorySession",
+      "status": 201,
+      "permission": "sales.history.read",
+      "step_up": true
+    },
+    {
+      "operation_id": "readSalesHistoryFacts",
+      "method": "GET",
+      "path": "/api/v1/sales/history-read-sessions/{read_session_id}/facts",
+      "input": null,
+      "output": "HistoryPage",
+      "status": 200,
+      "permission": "sales.history.read",
+      "step_up": true
+    }
+  ],
+  "limits": {
+    "body_bytes": 1048576,
+    "message_bytes": 131072,
+    "page_bytes": 1048576,
+    "gateway_ms": 10000,
+    "private_ms": 3000,
+    "authority_call_ms": 1000,
+    "owner_ms": 5000,
+    "lock_ms": 1000,
+    "decision_ms": 2000,
+    "private_control_payload_bytes": 1024,
+    "continuation_frame_bytes": 131072,
+    "exchange_ms": 8000
+  },
+  "sizes": "Strict UTF-8 bytes. Count complete original uncompressed body including whitespace before parsing. Reject duplicates and invalid encodings. Count complete history page with escaped original_json, metadata and cursor. Count entire event including envelope. Before acceptance prove a worst-case serialization with all effects, maximum movement and reconciliation references, maximum future numbering fields and encoding overhead. Reject excess or uncertainty before any effect, never trim data. Recheck final bytes before outbox and history.",
+  "preview": "Local PWA only. No HTTP submission, reservation, idempotency record, side effect or grant. Use only current authorized observations. Display exact review and differences. All digests are lowercase SHA-256 over RFC 8785 canonical UTF-8 unless explicitly raw. proposal_sha256 covers the complete Proposal. review_sha256 covers the complete Review with lines in proposal order. Conditions are v3 offer references for each eligible presentation. Without an observed condition, forbid any manual reduction involving that line. Only an explicit user decision on this exact review sends confirm. Sales reconstructs the review and matches both digests and every price, classification, rule, profile, selection, amount, time zone and version. Recalculate the total before requesting the recipient. A changed observation or definitive conflict requires a new review, selection and operation/key. Never change the key before resolving a prior unknown outcome.",
+  "differences": "For a confirmed request only, when safely recalculable, return the new total and every changed unit price as typed Problem Details errors. Decimal message only, paths in original input order. Otherwise omit values, require a new preview. No restricted data in problems. No implicit acceptance or retry.",
+  "errors": {
+    "malformed": "sales_online_invalid_request",
+    "body": "platform_payload_too_large",
+    "denied": "identity_access_denied",
+    "price_or_classification": "sales_catalog_version_conflict",
+    "reused_key": "sales_idempotency_key_reused",
+    "duplicate_operation": "sales_operation_conflict",
+    "stale_reference": "sales_version_conflict",
+    "changed_conditions": "sales_state_conflict",
+    "totals": "sales_totals_mismatch",
+    "quantity": "sales_quantity_invalid",
+    "nonpositive": "sales_total_not_positive",
+    "profile_recipient_or_rule": "sales_fiscal_context_invalid",
+    "size": "sales_snapshot_too_large",
+    "coverage": "sales_history_coverage_changed",
+    "unavailable": "platform_dependency_unavailable"
+  },
+  "canonical": "Gateway and Sales independently derive ResolvedCanonical for confirm. Keep sales-request-v1, public route, operation and key. Project body identifiers, exact context and observed zone version, line ids, quantities and physical confirmations in order. body_sha256 binds the complete Confirmation. discounts_sha256 binds proposal.discounts. has_discount means at least one requested reduction. Include each distinct non-null approval reference once in line proposal order then document. The envelope, decision, delegate, preparation and capture proofs bind the SHA-256 of ResolvedCanonical. Bind signal separately by raw SHA-256. Do not send documents, party references, names, fiscal profiles or review bodies to Identity. Never treat a hash, workstation, header or local role as authority.",
+  "entry": "For ID-04 finalizeOnlineSale only, Sales obtains a fresh Identity decision before looking up or returning an accepted replay. For a new intention, an authenticated read-only preparation callback can use only the remaining entry decision budget for the exact attempt in its Sales instance. Authenticate the workload caller and fixed audience before preparation lookup. Bind the exact caller, audience, organization, operation, preparation, human request hash, owner request fingerprint, operator, membership, session, device, permission and branch/POS scope. The entry decision and original delegate stay in private Sales request RAM. Deny without disclosing existence when a binding differs, the preparation is missing or canceled, the instance is lost, or any budget or credential expires. The entry deadline is monotonic from before the Identity call and at most 2000 ms. The effective limit is the earliest of the entry budget and applicable credential and preparation expiries. Network and waits consume the same budget. Sales and the owner recheck after waits and before replying; a callback or read result cannot extend that deadline. A revocation during this window can allow a bound read to complete. Sales obtains a second fresh Identity decision before persisting a new intention. The final decision must bind the original human request and the same operator, membership, session, device, tenant and authorized scope. Check its budget and the source result budgets after waits and before commit. If Identity observes a revocation or the final decision is missing, denied or stale, the attempt creates no intention or stock or cash commands. Identity calls occur outside SQL locks. Enable ID-04 only for the compatible Sales, Catalog, Inventory and Finance cohort. The published predecessor contract continues to govern its current consumers. Semantic uniqueness tenant+operation+sale+payment survives HTTP replay seven days; exact accepted response/Location preserved. Resume preserves intention/steps/commands, expected_version, reason and recent step-up; no editing/cancel/free payment status.",
+  "id04": [
+    "catalog-pricing",
+    "inventory",
+    "finance"
+  ],
+  "captures": "After original-body validation Sales generates a fresh attempt_id. Compute each owner_sha256 from that owner's exact Input and bind both at protected entry. Identity binds those hashes and the attempt to the delegation id, original canonical hash, client signal, organization, branch, POS, cash shift, operator, device, session, membership and authority versions. Keep only restricted binding metadata for the delegation lifetime. Never persist a bearer, delegate or proof. Authenticate before replay. Deduplicate before owner calls. A replay returns the original receipt without recapture. For new confirmations only use separate fresh v13 profiles for each private call. Require issuer observations and recipient selection for the same proposed final total, tenant, profile, version and revision. Each owner recomputes its exact Input digest and checks proof identifiers against its own input. It sends only Proof to its own Identity purpose. Identity rechecks all bindings, workload, delegation, permissions, account and scope before decision, even during ID-04. Each purpose once per attempt. Require the owner-specific current authority for that sale. Revalidate after waits and cap by actual credential and authority expiries. A denial or mismatch discloses nothing.",
+  "commit": "Identity v6 checks the same entry, two separate live owner decisions and fingerprints at commit, outside SQL locks, using temporal JSON or the first continuation pair. Check each monotonic budget from before that call, including waits, network and checks. Capped at 2000 ms and any earlier expiry. The owner deadline also counts from before Sales dispatches. Check again immediately before commit. Never renew a budget from a response. If a check observes revocation, refusal or expiry before acceptance, create no intention, number, event or commands. ADR-063 section 3.1: a revocation after the last observation can race the local commit within its remaining budget. No distributed atomicity. For reveal enforce the separate published v5 challenge, clean endings, exchange cap and current sales.read, even if sales.finalize was withdrawn. Recovery always needs current authority. No automatic GET or POST.",
+  "discount": "Use one versioned default ARS tax-inclusive price per presentation. No overrides. A manual request requires an eligible current rule, configured maximum, positive floor, listed reason and independent current actor grant. Check document and line limits after allocation. Bind any required approval to actor, attempt, request, tenant, branch, POS, shift, version, scope and amount. No borrowed, stale, repeated or unrequested approval. Require discount_authority iff has_discount. allocation_sha256 binds ordered {pricing_bundle_version,lines,document_rule,document_discount} from the immutable snapshot. Verify against the authorized actor maximum and matching approval list. Store actor, reason, references and proof of authorization in restricted atomic audit, never credentials. Business limits and approval mechanism await explicit decisions.",
+  "arithmetic": "Positive decimal strings only for quantities, prices and discounts. No floats or excess scale. Quantity 12+3, conversion 12+6, price 12+2, base quantity exact scale up to 9. ARS final amounts 2 places, percentages up to 6. Apply line manual amount or percentage first and document reduction to the eligible post-line subtotal second. Close each reduction once HALF_UP to cents. Allocate by exact proportional weight, floor to cents, then descending exact remainder with ascending line_id ties. Record weight, theoretical amount HALF_UP at 34 places, assignment and signed assignment minus represented theory. No redistribution around floors or zero totals. Tax uses the resulting line commercial_total, not change or received cash.",
+  "fiscal": {
+    "status": "synthetic_only_no_production_engine",
+    "intermediate_fraction_digits": 34,
+    "rounding": "HALF_UP only at declared boundaries",
+    "included_base": "For this synthetic parallel-percentage policy: raw base = commercial line commercial_total after allocation / (1 + sum supported included taxable rates / 100), represented HALF_UP at 34 fractional digits. No tax is recalculated from a base closed to cents.",
+    "theoretical_amount": "raw captured base * captured rate / 100, represented HALF_UP at 34 fractional digits; zero for explicit exempt/not_taxable.",
+    "group_tax": "Sum raw component calculations within jurisdiction/tax/treatment/concept/category/rate/rule/currency group, then HALF_UP once to 2 decimals.",
+    "tax_allocation": "Floor each exact theoretical component at 2 decimals, distribute group closing cents by descending exact fractional remainder; stable line_id breaks ties. No display/arrival-order tie-break.",
+    "allocated_base": "For each line, commercial_total after allocation minus all assigned included tax amounts; all components in this supported parallel-base policy retain that net. Nonnegative required. Totals sum the primary VAT treatment allocated bases once, never double-count another jurisdiction.",
+    "residues": "allocated_residue = assigned tax amount - represented theoretical_amount; base_residue = allocated_base - represented raw base. Signed decimal strings up to 34 fraction digits, negative zero forbidden. Groups preserve sums of raw/allocated bases and their explicit residue.",
+    "rules": "Only SYNTHETIC_VAT@1 and SYNTHETIC_OTHER@1 are supported in this oracle. Validate component/group/recipient/decision references; real profiles/rules require their own accepted cut.",
+    "evidence": "Connected snapshots include 0.01–0.05, two 0.03 lines, three equal cent lines with allocation tie, and multiple jurisdictions. Fiscal vectors do not authorize production emission."
+  },
+  "validity": "Use first trusted Sales receipt in UTC and the matching configured branch IANA zone and version, validated by Identity at commitment. Require a supported named zone and exact name, integer version and its canonical decimal string in Tax. Anchor the business day to that instant. Preserve civil ranges and project each boundary independently at local midnight to UTC [from,to), null open end. No fixed offset, 24-hour addition, ambiguous or missing boundary. Reject unsupported history, invalid evidence, gaps or overlaps. Preserve all source revisions, registrations, activities and jurisdiction validity without truncation. Fiscal request date and commercial address remain independent. No inferred establishment start or commercial domicile.",
+  "recipient": "Use only the selected current CUSTOMER revision. Recheck the AR-F2-01-v1 matrix against the final ARS total, effective profile and applicable requirements. CF0 requires explicit provision, below 10000000.00 with no deduction or other requirement. CFI for supported identification including voluntary DNI below and required identification from equality. CFG only for deduction with valid CUIT below threshold. Block conflicting requirements, unsupported evidence or documents. Preserve optional legal name and commercial address independently as supplied. No placeholders, anonymous fallback, substituted CUIT or silent omission. Match the selectCustomer digest over parties-request-v1 and the exact selection input. Below threshold a voluntary DNI uses anonymous_allowed, not identification_required. Other identification requirements remain blocked by the current owner.",
+  "sequence": "durable intention -> stock succeeded (including authorized difference) -> cash succeeded -> completed; no number before completion. Unknown/404 is not rejection.",
+  "retries": "Same immutable command; maximum five logical attempts with exponential backoff 1s+jitter capped 30s, Retry-After, attention after exhausted or 15min. Transport redelivery never resets budget; no auto refund or stock compensation on unknown/success.",
+  "history": "ADR-063 section 4: retained original UTF-8 JSON and checksum, per-org sequence serialized until commit, sessions <=30min and current human authority/step-up each page. Cursor HMAC exclusive key binds account/tenant/session/filters/limit/H/last/version/disposition generation; 50 default/100 max, page <=1MiB, fact <=128KiB. Changed generation returns 409; gaps mean partial, unknown source 503; reading never republishes or executes. Verify the checksum of the bounded bytes before decoding UTF-8. Check both tenant identifiers, envelope, payload, family, schema, policies, supported rules and critical enums even on a fresh event id. Advance only after a verified complete page. Use the authorized range and its coverage, not adjacency of a filtered family.",
+  "recovery": "Separate closed sales.read projection for all versions. No access to the retained fact through it. Restricted history only, live scope and step-up <=900s on every page. Verify checksum on original bytes before decoding. No checkpoint advance, effects or publication for gaps, foreign tenant, unsupported data or mismatched duplicates. A filtered family is not a gap. Preserve original ids, bytes, versions and order independently of masters and outbox. For a successful payment project the cash movement even before completion. For compensation link original_operation_id to this operation and retain its distinct operation, status and confirmed counter-movements. On success reconcile the original movement set including a possible empty set. A rejection after payment failure requires proven stock compensation. Inconsistent effects, duplicate or foreign links and unverified coverage cannot be projected as resolved.",
+  "compatibility": "Leave v1 untouched. Replay v2 and v3 revision 1 snapshot 1 sales-f1-ars-1 exactly. New confirmed resolved sales publish only sales.sale.completed.v4 revision 1 snapshot 2 sales-resolved-ars-1. Strict producer. Reader accepts only declared optional extensions.source_note, ignored for decisions. Unknown critical data or version goes to quarantine. A single local atomic transaction binds each domain transition, audit, idempotency and outbox, with retained original history and unique number at successful completion. Preserve emission obligation separately without sending. Never convert past sales into invoices.",
+  "pricing_bundle": "Catalog computes pricing_bundle_version as lowercase SHA-256 over RFC 8785 {lines,conditions,document} from the exact private Capture in proposal order. Sales independently rebuilds those three fields from the frozen catalogs and line/document rules, compares the version at acceptance and retains it with the allocation. An identifier is not a grant. No lookup of mutable masters during replay.",
+  "field_inventory": {
+    "issuer": {
+      "definitions": {
+        "tax.Snapshot": [
+          "capture",
+          "valid_from_utc",
+          "valid_to_utc"
+        ]
+      },
+      "via": [
+        "Sale.fiscal_context.issuer",
+        "ReaderSale.fiscal_context.issuer",
+        "Tax.Response.snapshot"
+      ],
+      "classification": "RESTRICTED PERSONAL FISCAL",
+      "purpose": "Immutable issuer identity, effective jurisdiction and registration evidence",
+      "access": "Tax and Sales. Authorized restricted history only after acceptance",
+      "retention": "fiscal"
+    },
+    "recipient": {
+      "definitions": {
+        "party.Snapshot": [
+          "captured_at",
+          "recipient",
+          "reference",
+          "sale"
+        ]
+      },
+      "via": [
+        "Sale.fiscal_context.recipient",
+        "ReaderSale.fiscal_context.recipient",
+        "Parties.Response.snapshot"
+      ],
+      "classification": "RESTRICTED PERSONAL FISCAL",
+      "purpose": "Reproduce the exact recipient classification, declaration and optional evidence",
+      "access": "Parties and Sales. Authorized restricted history only after acceptance",
+      "retention": "fiscal"
+    },
+    "review": {
+      "definitions": {
+        "intent.Proposal": [
+          "calculation_policy_version",
+          "context",
+          "discounts",
+          "expected_branch_time_zone_version",
+          "issuer_revision_id",
+          "lines",
+          "observed_total",
+          "occurred_at",
+          "operating_date",
+          "operation_id",
+          "payment",
+          "requested_document_profile",
+          "requested_fiscal_date",
+          "sale_id",
+          "selection"
+        ],
+        "intent.Preview": [
+          "intent",
+          "proposal",
+          "review",
+          "review_sha256"
+        ],
+        "intent.Review": [
+          "calculation_policy_version",
+          "commercial_total",
+          "currency",
+          "discount",
+          "gross",
+          "lines",
+          "operation_id",
+          "organization_id",
+          "proposal_sha256",
+          "review_required",
+          "sale_id",
+          "tax_included"
+        ],
+        "intent.Confirmation": [
+          "confirmed",
+          "intent",
+          "proposal",
+          "review_sha256"
+        ],
+        "intent.Discount": [
+          "approval_ref",
+          "reason_code",
+          "value"
+        ]
+      },
+      "via": [
+        "Proposal.selection",
+        "Proposal.discounts",
+        "Preview.review",
+        "Confirmation.proposal"
+      ],
+      "classification": "RESTRICTED PERSONAL COMMERCIAL",
+      "purpose": "Review observations and bind explicit confirmation including selection and approval references",
+      "access": "Current operator, Gateway and Sales. Local preview only, Identity receives only the canonical projection",
+      "retention": "attempt"
+    },
+    "rules": {
+      "definitions": {
+        "cat.Capture": [
+          "capture_id",
+          "captured_at",
+          "conditions",
+          "consistent_group",
+          "document",
+          "lines",
+          "operation_id",
+          "organization_id",
+          "preparation_id",
+          "pricing_bundle_version",
+          "request_hash"
+        ],
+        "cat.LineConditions": [
+          "document_eligible",
+          "line_id",
+          "manual"
+        ],
+        "cat.DiscountRule": [
+          "approval_required",
+          "eligible",
+          "floor_ars",
+          "maximum_ars",
+          "reason_codes",
+          "rule_id",
+          "valid_from",
+          "valid_to",
+          "version"
+        ],
+        "fact.Manual": [
+          "amount",
+          "approved",
+          "base",
+          "reason_code",
+          "residue",
+          "theoretical",
+          "value"
+        ],
+        "fact.Allocation": [
+          "assigned",
+          "residue",
+          "theoretical",
+          "weight"
+        ]
+      },
+      "via": [
+        "Capture.conditions",
+        "Capture.document",
+        "Sale.lines[].discount_rule",
+        "Sale.lines[].line_discount",
+        "Sale.lines[].document_allocation",
+        "Sale.document_rule",
+        "Sale.document_discount",
+        "Sale.pricing_bundle_version"
+      ],
+      "classification": "RESTRICTED COMMERCIAL FISCAL",
+      "purpose": "Reproduce authorized price bundle, reductions and allocation without querying current masters",
+      "access": "Catalog and Sales. Accepted original in restricted history, never the sales.read view",
+      "retention": "commercial"
+    },
+    "observation": {
+      "definitions": {
+        "offer.RuleObservation": [
+          "approval_required",
+          "rule_id",
+          "version"
+        ],
+        "offer.ObservedConditions": [
+          "document",
+          "document_eligible",
+          "manual"
+        ]
+      },
+      "via": [
+        "Offer.conditions",
+        "Review.lines[].conditions"
+      ],
+      "classification": "RESTRICTED COMMERCIAL",
+      "purpose": "Observe only rule and version, applicability and approval requirement",
+      "access": "Catalog, Gateway, current authorized operator and Sales",
+      "retention": "attempt"
+    },
+    "evidence": {
+      "definitions": {
+        "identity.Result": [
+          "attempt_id",
+          "authorization",
+          "branch_time_zone",
+          "discount_authority",
+          "issuer_decision_ref",
+          "recipient_decision_ref"
+        ],
+        "identity.IssuerDecision": [
+          "authorized",
+          "checked_at",
+          "decision_ref",
+          "proof",
+          "valid_for_ms"
+        ],
+        "identity.RecipientDecision": [
+          "authorized",
+          "checked_at",
+          "decision_ref",
+          "proof",
+          "valid_for_ms"
+        ]
+      },
+      "via": [
+        "Result.authorization",
+        "Result.discount_authority",
+        "Response.decision"
+      ],
+      "classification": "RESTRICTED PERSONAL AUDIT",
+      "purpose": "Audit the actor, decision, amount, approval and allocation under the same authority",
+      "access": "Identity, respective private owner and Sales, minimal atomic audit only",
+      "retention": "restricted_authority"
+    },
+    "ephemeral": {
+      "definitions": {
+        "identity.ResolvedEntry": [
+          "attempt_id",
+          "client_signal",
+          "gateway_session_envelope",
+          "issuer_sha256",
+          "recipient_sha256",
+          "request"
+        ],
+        "identity.Commit": [
+          "allocation_sha256",
+          "attempt_id",
+          "client_signal",
+          "delegation_jwt",
+          "issuer_decision_ref",
+          "issuer_sha256",
+          "recipient_decision_ref",
+          "recipient_sha256",
+          "request"
+        ],
+        "identity.IssuerProof": [
+          "attempt_id",
+          "branch_id",
+          "delegation_id",
+          "operation_id",
+          "organization_id",
+          "owner_sha256",
+          "pos_id",
+          "purpose",
+          "request_hash",
+          "sale_id"
+        ],
+        "identity.RecipientProof": [
+          "attempt_id",
+          "branch_id",
+          "delegation_id",
+          "operation_id",
+          "organization_id",
+          "owner_sha256",
+          "pos_id",
+          "purpose",
+          "request_hash",
+          "sale_id"
+        ],
+        "tax.Input": [
+          "profile_id",
+          "profile_version",
+          "query",
+          "revision_id",
+          "time_zone"
+        ],
+        "tax.Request": [
+          "input",
+          "proof"
+        ],
+        "party.Input": [
+          "business_date",
+          "issuer_revision_id",
+          "selection"
+        ],
+        "party.Request": [
+          "input",
+          "proof"
+        ]
+      },
+      "via": [
+        "ResolvedEntry.request",
+        "Commit.request",
+        "Request.proof",
+        "Request.input"
+      ],
+      "classification": "RESTRICTED SECURITY PERSONAL",
+      "purpose": "Verify the same attempt, scope and exact owner input before any effect",
+      "access": "Sales and Identity. Each private owner receives only its own request",
+      "retention": "attempt"
+    },
+    "digests": {
+      "review.proposal_sha256": "attempt",
+      "confirmation.review_sha256": "attempt",
+      "selection.selection_sha256": "attempt",
+      "canonical.body.body_sha256": "restricted_authority",
+      "canonical.body.discounts_sha256": "restricted_authority",
+      "authorization.request_hash": "ephemeral_authority",
+      "entry.issuer_sha256": "attempt",
+      "entry.recipient_sha256": "attempt",
+      "proof.owner_sha256": "attempt",
+      "proof.request_hash": "attempt",
+      "commit.allocation_sha256": "restricted_authority",
+      "capture.pricing_bundle_version": "commercial",
+      "history.serialized_sha256": "history",
+      "binding.signal_sha256": "attempt"
+    }
+  }
+}

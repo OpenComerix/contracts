@@ -6,19 +6,60 @@ import {
   admissionRow, admittedRegistry, admissionMetadata, validateAdmission, admissionReadView,
   admissionHistoricalFile, admissionHistoricalRegistry, admissionFiles,
 } from '../../scripts/identity/inventory-authority-v1-1-admission.mjs';
+import { consumerSource as readFixture } from '../../scripts/identity/inventory-authority-consumer-v1.mjs';
 import { root, validateSuccessorPackage } from '../../scripts/identity/inventory-authority-v1-1.mjs';
 
 const registryPath = 'registry/contracts.json';
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
+
+// consumerSource is the complete admission at the immutable parent of
+// the consumer change. Its gitReader never returns a shared buffer.
+function compareAdmissionInput(file) {
+  const actual = admissionRead(file);
+  const normalize = bytes => bytes.toString('latin1').replaceAll('\r\n', '\n');
+  assert(normalize(actual) === normalize(readFixture(file)), 'Admission fixture drift: ' + file);
+  return actual;
+}
+
+const closurePaths = new Set([admissionPath, ...admissionRow().uriMappings.map(mapping=>mapping.path)]);
+function rejectInput(file) {
+  const code = admissionMetadata().has(file) ? 'IA11A_EXACT_METADATA:'
+    : closurePaths.has(file) ? 'IA11A_CLOSURE_BYTES:'
+    : file === 'identity/http/private/v1/identity-inventory-authority-v1.yaml' ? 'IA11A_PRESERVED:' : 'IA11A_UNCHANGED:';
+  const exact = error=>error.message.split('\n')[0] === code + file;
+  let visits = 0;
+  const changed = name => {
+    const bytes = readFixture(name);
+    if (name !== file) return bytes;
+    visits++;
+    return Buffer.concat([bytes, Buffer.from('\nUnapproved')]);
+  };
+  assert.throws(() => validateAdmission(changed), exact);
+  assert.equal(visits,1,file);
+  assert.throws(() => admissionReadView(changed)(registryPath), exact);
+  assert.equal(visits,2,file);
+  const missing = new Error('Synthetic missing admission input');
+  assert.throws(() => validateAdmission(name => {
+    if (name === file) throw missing;
+    return readFixture(name);
+  }), error=>error === missing);
+}
+
 const mutateRegistry = change => {
-  const registry = JSON.parse(admissionRead(registryPath));
+  const registry = JSON.parse(readFixture(registryPath));
   change(registry);
-  return file => file === registryPath ? encode(registry) : admissionRead(file);
+  return file => file === registryPath ? encode(registry) : readFixture(file);
 };
 
 test('one exact admission preserves all prior rows, planned, source artifacts and five consumers', () => {
-  assert.deepEqual(validateAdmission(), { admitted: 1, roots: 200, prior_roots: 199,
+  rejectInput(registryPath);
+  const copy = readFixture(registryPath), prior = readFixture(registryPath);
+  assert.notEqual(copy.buffer, prior.buffer);
+  copy[0] ^= 1;
+  assert(readFixture(registryPath).equals(prior));
+  assert.deepEqual(validateAdmission(compareAdmissionInput), { admitted: 1, roots: 200, prior_roots: 199,
     preserved: 236, planned: 2, operations: 2, closure_files: 5, runtime_demonstrated: false });
+  rejectInput(registryPath);
   const before = JSON.parse(admissionSource(registryPath)), after = admittedRegistry();
   assert.deepEqual(after.contracts.slice(0, 199), before.contracts);
   assert.deepEqual(after.preservedFiles, before.preservedFiles);
@@ -101,13 +142,7 @@ for (const file of [
   'package.json', 'pnpm-lock.yaml', '.gitlab-ci.yml', 'registry/consumers/index.json',
   ...admittedRegistry().requiredConsumers.map(owner => 'registry/consumers/' + owner + '.json'),
 ]) test('complete transition rejects changed and missing file: ' + file, () => {
-  const changed = name => name === file ? Buffer.concat([admissionRead(name), Buffer.from('\nUnapproved')]) : admissionRead(name);
-  assert.throws(() => validateAdmission(changed), /IA11A_EXACT_METADATA|IA11A_CLOSURE_BYTES|IA11A_PRESERVED|IA11A_UNCHANGED/);
-  assert.throws(() => admissionReadView(changed)(registryPath), /IA11A_/);
-  assert.throws(() => validateAdmission(name => {
-    if (name === file) throw new Error('Synthetic missing admission input');
-    return admissionRead(name);
-  }), /Synthetic missing admission input/);
+  rejectInput(file);
 });
 
 test('historical projection validates first and never repairs mutated caller bytes or objects', () => {

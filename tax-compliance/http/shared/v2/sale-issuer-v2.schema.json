@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/tax-compliance/http/shared/v2/sale-issuer-v2.schema.json",
+  "title": "Resolved sale issuer capture v2",
+  "$defs": {
+    "Input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query",
+        "profile_id",
+        "profile_version",
+        "revision_id",
+        "time_zone"
+      ],
+      "properties": {
+        "query": {
+          "$ref": "../v1/tax-profile-v1.schema.json#/$defs/CaptureRequest"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "profile_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "time_zone": {
+          "$ref": "../../../../identity/http/shared/v1/identity-branch-time-zone-v1.schema.json#/$defs/Snapshot/properties/time_zone"
+        }
+      }
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proof",
+        "input"
+      ],
+      "properties": {
+        "proof": {
+          "$ref": "../../../../identity/http/shared/v6/identity-resolved-sales-v6.schema.json#/$defs/IssuerProof"
+        },
+        "input": {
+          "$ref": "#/$defs/Input"
+        }
+      }
+    },
+    "Snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capture",
+        "valid_from_utc",
+        "valid_to_utc"
+      ],
+      "properties": {
+        "capture": {
+          "allOf": [
+            {
+              "$ref": "../v1/tax-profile-v1.schema.json#/$defs/CaptureResult"
+            },
+            {
+              "properties": {
+                "result": {
+                  "properties": {
+                    "state": {
+                      "const": "resolved"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "valid_from_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_to_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "snapshot"
+      ],
+      "properties": {
+        "decision": {
+          "$ref": "../../../../identity/http/shared/v6/identity-resolved-sales-v6.schema.json#/$defs/IssuerDecision"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/Snapshot"
+        }
+      }
+    }
+  }
+}

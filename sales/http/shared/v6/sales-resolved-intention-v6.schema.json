@@ -1,0 +1,577 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/sales/http/shared/v6/sales-resolved-intention-v6.schema.json",
+  "title": "Resolved cash proposal, non-binding review and explicit acceptance v6",
+  "$defs": {
+    "ReviewDifferences": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 101,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "code",
+              "message"
+            ],
+            "properties": {
+              "path": {
+                "const": "/proposal/observed_total"
+              },
+              "code": {
+                "const": "sales_totals_mismatch"
+              },
+              "message": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+                "not": {
+                  "const": "0.00"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "code",
+              "message"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^/proposal/lines/(?:0|[1-9][0-9]?)/reference/observed_unit_price$"
+              },
+              "code": {
+                "const": "sales_catalog_version_conflict"
+              },
+              "message": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+                "not": {
+                  "const": "0.00"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "Discount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "reason_code",
+        "approval_ref"
+      ],
+      "properties": {
+        "value": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amount_ars"
+              ],
+              "properties": {
+                "amount_ars": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+                  "not": {
+                    "const": "0.00"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "percentage"
+              ],
+              "properties": {
+                "percentage": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]?)(?:\\.[0-9]{1,6})?$",
+                  "not": {
+                    "pattern": "^0(?:\\.0+)?$"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]{1,64}$"
+        },
+        "approval_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "sale_id",
+        "context",
+        "occurred_at",
+        "operating_date",
+        "lines",
+        "observed_total",
+        "payment",
+        "expected_branch_time_zone_version",
+        "calculation_policy_version",
+        "issuer_revision_id",
+        "selection",
+        "requested_fiscal_date",
+        "requested_document_profile",
+        "discounts"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "context": {
+          "allOf": [
+            {
+              "$ref": "../v3/sales-types-v3.schema.json#/$defs/RequestContext"
+            },
+            {
+              "properties": {
+                "organization_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "pos_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            }
+          ]
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "operating_date": {
+          "allOf": [
+            {
+              "$ref": "../v3/sales-types-v3.schema.json#/$defs/OperatingDate"
+            },
+            {
+              "properties": {
+                "date_policy_version": {
+                  "const": "sales-branch-local-day-v1"
+                }
+              }
+            }
+          ]
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference",
+              "physical_presence_confirmed"
+            ],
+            "properties": {
+              "reference": {
+                "$ref": "../v3/sales-types-v3.schema.json#/$defs/FinalizeLine"
+              },
+              "physical_presence_confirmed": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "observed_total": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "payment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "payment_id",
+            "method",
+            "currency",
+            "applied",
+            "received"
+          ],
+          "properties": {
+            "payment_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "method": {
+              "const": "cash"
+            },
+            "currency": {
+              "const": "ARS"
+            },
+            "applied": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+              "not": {
+                "const": "0.00"
+              }
+            },
+            "received": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+              "not": {
+                "const": "0.00"
+              }
+            }
+          }
+        },
+        "expected_branch_time_zone_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "Branch time-zone configuration version observed by the cashier before confirming. Current temporal authority must match this version for a new acceptance. This precondition grants no authority."
+        },
+        "calculation_policy_version": {
+          "const": "sales-resolved-ars-1"
+        },
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "selection": {
+          "allOf": [
+            {
+              "$ref": "../../../../business-partners/http/shared/v1/parties-v1.schema.json#/$defs/Preview"
+            },
+            {
+              "properties": {
+                "requirement": {
+                  "enum": [
+                    "anonymous_allowed",
+                    "identification_required",
+                    "cuit_required"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "requested_fiscal_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "requested_document_profile": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]{1,64}$"
+        },
+        "discounts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lines",
+            "document"
+          ],
+          "properties": {
+            "lines": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line_id",
+                  "proposal"
+                ],
+                "properties": {
+                  "line_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                  },
+                  "proposal": {
+                    "$ref": "#/$defs/Discount"
+                  }
+                }
+              }
+            },
+            "document": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Discount"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "sale_id",
+        "organization_id",
+        "proposal_sha256",
+        "calculation_policy_version",
+        "lines",
+        "gross",
+        "discount",
+        "commercial_total",
+        "currency",
+        "tax_included",
+        "review_required"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "proposal_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "calculation_policy_version": {
+          "const": "sales-resolved-ars-1"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "line_id",
+              "reference",
+              "gross_amount",
+              "line_discount",
+              "document_discount",
+              "commercial_total",
+              "conditions"
+            ],
+            "properties": {
+              "line_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "reference": {
+                "$ref": "../../../../catalog/http/shared/v1/catalog-sale-capture-v1.schema.json#/$defs/Reference"
+              },
+              "gross_amount": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+              },
+              "line_discount": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+              },
+              "document_discount": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+              },
+              "commercial_total": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+                "not": {
+                  "const": "0.00"
+                }
+              },
+              "conditions": {
+                "anyOf": [
+                  {
+                    "$ref": "../../../../catalog/http/shared/v3/catalog-sale-offer-v3.schema.json#/$defs/ObservedConditions"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "gross": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "discount": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+        },
+        "commercial_total": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "currency": {
+          "const": "ARS"
+        },
+        "tax_included": {
+          "const": true
+        },
+        "review_required": {
+          "const": true
+        }
+      }
+    },
+    "Preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "proposal",
+        "review",
+        "review_sha256"
+      ],
+      "properties": {
+        "intent": {
+          "const": "preview"
+        },
+        "proposal": {
+          "$ref": "#/$defs/Proposal"
+        },
+        "review": {
+          "$ref": "#/$defs/Review"
+        },
+        "review_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "Confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "proposal",
+        "review_sha256",
+        "confirmed"
+      ],
+      "properties": {
+        "intent": {
+          "const": "confirm"
+        },
+        "proposal": {
+          "$ref": "#/$defs/Proposal"
+        },
+        "review_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "confirmed": {
+          "const": true
+        }
+      }
+    },
+    "PublicRequest": {
+      "oneOf": [
+        {
+          "$ref": "../v4/sales-finalize-types-v4.schema.json#/$defs/Finalize"
+        },
+        {
+          "$ref": "#/$defs/Confirmation"
+        }
+      ]
+    },
+    "PrivateRequest": {
+      "$ref": "#/$defs/StreamIntention"
+    },
+    "StreamIntention": {
+      "oneOf": [
+        {
+          "$ref": "../v4/sales-finalize-types-v4.schema.json#/$defs/FinalizeWithBranchZoneVersion"
+        },
+        {
+          "$ref": "#/$defs/Confirmation"
+        }
+      ]
+    },
+    "PrivateRequestRecord": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/StreamIntention"
+        },
+        {
+          "$ref": "../v5/sales-finalization-stream-v5.schema.json#/$defs/RevealRequest"
+        }
+      ]
+    },
+    "PrivateRequestSequence": {
+      "type": "array",
+      "minItems": 1,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/StreamIntention"
+        },
+        {
+          "$ref": "../v5/sales-finalization-stream-v5.schema.json#/$defs/RevealRequest"
+        }
+      ],
+      "items": false
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {beforeResolved} from '../../tools/architecture/resolved-sale-history.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
@@ -125,11 +126,12 @@ export function verifyAdmission(finalRevision=null) {
   const metadata = expectedMetadata(source);
   verifyLineage(finalRevision,metadata);
   const candidate = finalRevision===null ? worktreeReader(root) : undefined;
-  checkPartyCommunication(candidate??gitReader(root,finalRevision));
+  const raw = candidate??gitReader(root,finalRevision);
+  checkPartyCommunication(path=>beforeResolved(path,raw(path)));
   return verifyJointDelivery({
     root,sourceCommit,finalRevision,admittedIds:ids,semanticPaths:semanticPaths(source),
     registrySha256:sha256(metadata.get(registry)),readCurrent:candidate,
-    projectMetadata:(path,bytes)=>checkMetadata(metadata,path,bytes),
+    projectMetadata:(path,bytes)=>checkMetadata(metadata,path,beforeResolved(path,bytes)),
   });
 }
 

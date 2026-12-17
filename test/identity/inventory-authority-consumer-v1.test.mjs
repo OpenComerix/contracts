@@ -1,15 +1,54 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inventoryConsumerSnapshot, validateInventoryConsumer, validateInventoryConsumerPackage,
+import { gitReader } from '../../tools/architecture/graph.mjs';
+import { base as salesBase } from '../../scripts/sales/inventory-step-consumer-v1.mjs';
+import { root, inventoryConsumerSnapshot, validateInventoryConsumer, validateInventoryConsumerPackage,
   inventoryConsumerReadView, inventoryConsumerHistoricalFile, consumerSource, consumerPath,
   rawConsumerRead, consumerFiles, producerTestPath, producerTestBytes,
   publishedOwnerCommit, verifyPublishedInventoryConsumer } from '../../scripts/identity/inventory-authority-consumer-v1.mjs';
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 
+// Negative controls read the immutable published transition. gitReader copies
+// every blob into independent storage. Check the real projection separately.
+const readFixture = gitReader(root, salesBase);
+function compareConsumerInput(file) {
+  const actual = rawConsumerRead(file);
+  const normalize = bytes => bytes.toString('latin1').replaceAll('\r\n', '\n');
+  assert(normalize(actual) === normalize(readFixture(file)), 'Consumer fixture drift: ' + file);
+  return actual;
+}
+
+const transports = new Set(inventoryConsumerSnapshot().lock.entries.slice(32).flatMap(row=>row.files.map(file=>file.path)));
+function rejectInput(file) {
+  const code = file === producerTestPath ? 'IA11C_TEST_TRANSITION'
+    : transports.has(file) ? 'IA11C_TRANSPORT:' + file
+    : file.endsWith('/README.md') ? 'IA11C_MAP:' + file : 'IA11C_UNCHANGED:' + file;
+  let visits = 0;
+  const changed = name => {
+    const bytes = readFixture(name);
+    if (name !== file) return bytes;
+    visits++;
+    return Buffer.concat([bytes,Buffer.from('\nUnapproved')]);
+  };
+  assert.throws(()=>validateInventoryConsumerPackage(changed), error=>error.message.split('\n')[0] === code);
+  assert.equal(visits,1,file);
+  const missing = new Error('Synthetic missing input');
+  assert.throws(()=>validateInventoryConsumerPackage(name=>{
+    if (name === file) throw missing;
+    return readFixture(name);
+  }), error=>error === missing);
+}
+
 test('Identity alone adds the exact four selections and keeps all 32 pins and coverage intact', () => {
   const before = JSON.parse(consumerSource(consumerPath)), next = inventoryConsumerSnapshot();
-  assert.deepEqual(validateInventoryConsumerPackage(), { service: 'identity-tenancy', prior_preserved: 32,
+  rejectInput(producerTestPath);
+  const copy = readFixture(producerTestPath), prior = readFixture(producerTestPath);
+  assert.notEqual(copy.buffer, prior.buffer);
+  copy[0] ^= 1;
+  assert(readFixture(producerTestPath).equals(prior));
+  assert.deepEqual(validateInventoryConsumerPackage(compareConsumerInput), { service: 'identity-tenancy', prior_preserved: 32,
     added: 4, selections: 36, runtime_demonstrated: false, publication: JSON.parse(rawConsumerRead(consumerPath)).publication });
+  rejectInput(producerTestPath);
   assert.deepEqual(next.manifest.contracts.slice(0,32), before.manifest.contracts);
   assert.deepEqual(next.lock.entries.slice(0,32), before.lock.entries);
   assert.deepEqual(next.manifest.assets, before.manifest.assets);
@@ -38,7 +77,7 @@ for (const [name, mutate] of [
 ]) test('consumer transition refuses ' + name, () => {
   const snapshot=inventoryConsumerSnapshot();mutate(snapshot);
   assert.throws(()=>validateInventoryConsumer(snapshot), /IA11C_EXACT_SNAPSHOT/);
-  const read=file=>file===consumerPath?encode(snapshot):rawConsumerRead(file);
+  const read=file=>file===consumerPath?encode(snapshot):readFixture(file);
   assert.throws(()=>validateInventoryConsumerPackage(read), /IA11C_EXACT_SNAPSHOT/);
   assert.throws(()=>inventoryConsumerReadView(read)('identity/README.md'), /IA11C_EXACT_SNAPSHOT/);
 });
@@ -46,10 +85,9 @@ for (const file of [producerTestPath,'identity/README.md','registry/README.md','
   '.gitlab-ci.yml','pnpm-lock.yaml','registry/consumers/index.json',
   'registry/consumers/gateway-bff.json','registry/consumers/catalog-pricing.json',
   'registry/consumers/notifications.json','registry/consumers/web-pos.json',
-  ...new Set(inventoryConsumerSnapshot().lock.entries.slice(32).flatMap(row=>row.files.map(file=>file.path)))]) {
+  ...transports]) {
   test('consumer package retains complete source and rejects altered/missing ' + file, () => {
-    assert.throws(()=>validateInventoryConsumerPackage(name=>name===file?Buffer.concat([rawConsumerRead(name),Buffer.from('\nUnapproved')]):rawConsumerRead(name)), /IA11C_MAP|IA11C_UNCHANGED|IA11C_TRANSPORT|IA11C_TEST_TRANSITION/);
-    assert.throws(()=>validateInventoryConsumerPackage(name=>{if(name===file)throw Error('Synthetic missing input');return rawConsumerRead(name);}),/Synthetic missing input/);
+    rejectInput(file);
   });
 }
 test('historical view checks the full transition and never repairs caller drift', () => {

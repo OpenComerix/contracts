@@ -1,3 +1,4 @@
+import {beforeResolved} from '../../tools/architecture/resolved-sale-history.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {sha256} from '../../tools/architecture/consumer-gate.mjs';
@@ -12,7 +13,8 @@ import {sourceCommit,expectedMetadata,semanticPaths,checkInitial,checkMetadata,r
 const registry = 'registry/contracts.json', workflow = '.github/workflows/ci.yml';
 const readme = 'business-partners/README.md';
 const source = createGitReader()(process.cwd(),sourceCommit);
-const current = worktreeReader(process.cwd());
+const raw = worktreeReader(process.cwd());
+const current = path=>beforeResolved(path,raw(path));
 const metadata = expectedMetadata(source);
 const before = JSON.parse(source(registry)), after = JSON.parse(current(registry));
 const intentions = before.planned.filter(row=>row.materializeIn==='F2-02A');

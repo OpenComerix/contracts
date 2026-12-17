@@ -1,3 +1,4 @@
+import {beforeResolved} from '../../tools/architecture/resolved-sale-history.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
@@ -50,7 +51,7 @@ test('exact intentions, indexes and transitive graphs preserve all prior admissi
 test('the earlier snapshot requires fresh exact inputs and projects only existing metadata',()=>{
   const metadata = [registryFile,'identity/index.json','common/index.json',workflow];
   assert.deepEqual(partiesPaths,[...metadata,'business-partners/index.json','business-partners/README.md',...roots]);
-  const live = new Map(partiesPaths.map(path=>[path,readFileSync(path)]));
+  const live = new Map(partiesPaths.map(path=>[path,beforeResolved(path,readFileSync(path),local)]));
   const seen = new Set([registryFile]);
   const view = partiesScope(live.get(registryFile),path=>{
     assert(!seen.has(path),path);

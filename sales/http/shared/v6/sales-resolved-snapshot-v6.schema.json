@@ -1,0 +1,913 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/sales/http/shared/v6/sales-resolved-snapshot-v6.schema.json",
+  "title": "Immutable resolved sale v6",
+  "$defs": {
+    "Allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weight",
+        "theoretical",
+        "assigned",
+        "residue"
+      ],
+      "properties": {
+        "weight": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "theoretical": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/Intermediate"
+        },
+        "assigned": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+        },
+        "residue": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/SignedIntermediate"
+        }
+      }
+    },
+    "Manual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "reason_code",
+        "approved",
+        "base",
+        "theoretical",
+        "amount",
+        "residue"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "sales-resolved-intention-v6.schema.json#/$defs/Discount/properties/value"
+        },
+        "reason_code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]{1,64}$"
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "base": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "theoretical": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/Intermediate"
+        },
+        "amount": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "residue": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/SignedIntermediate"
+        }
+      }
+    },
+    "Line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line_id",
+        "catalog",
+        "quantity",
+        "base_quantity",
+        "physical_presence_confirmed",
+        "gross_amount",
+        "discount_amount",
+        "charge_amount",
+        "commercial_total",
+        "discount_rule",
+        "document_eligible",
+        "line_discount",
+        "document_allocation"
+      ],
+      "properties": {
+        "line_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "catalog": {
+          "$ref": "../../../../catalog/http/shared/v1/catalog-sale-capture-v1.schema.json#/$defs/CommercialSnapshot"
+        },
+        "quantity": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/Quantity"
+        },
+        "base_quantity": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/BaseQuantity"
+        },
+        "physical_presence_confirmed": {
+          "type": "boolean"
+        },
+        "gross_amount": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+        },
+        "discount_amount": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+        },
+        "charge_amount": {
+          "const": "0.00"
+        },
+        "commercial_total": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "discount_rule": {
+          "anyOf": [
+            {
+              "$ref": "../../../../catalog/http/shared/v3/catalog-sale-capture-v3.schema.json#/$defs/DiscountRule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "document_eligible": {
+          "type": "boolean"
+        },
+        "line_discount": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Manual"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "document_allocation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Allocation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "FiscalResolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context_status",
+        "tax_snapshot_schema_version",
+        "fiscal_status",
+        "issuer",
+        "recipient",
+        "requested_fiscal_date",
+        "operation_purpose",
+        "requested_document_profile",
+        "jurisdictions",
+        "rules",
+        "lines",
+        "groups",
+        "totals",
+        "exchange",
+        "decisions"
+      ],
+      "properties": {
+        "context_status": {
+          "const": "resolved"
+        },
+        "tax_snapshot_schema_version": {
+          "const": 2
+        },
+        "fiscal_status": {
+          "const": "pending"
+        },
+        "issuer": {
+          "$ref": "../../../../tax-compliance/http/shared/v2/sale-issuer-v2.schema.json#/$defs/Snapshot"
+        },
+        "recipient": {
+          "$ref": "../../../../business-partners/http/shared/v2/sale-recipient-v2.schema.json#/$defs/Snapshot"
+        },
+        "requested_fiscal_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "operation_purpose": {
+          "const": "retail_sale"
+        },
+        "requested_document_profile": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]{1,64}$"
+        },
+        "jurisdictions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "$ref": "../v3/sales-types-v3.schema.json#/$defs/Jurisdiction"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "../v3/sales-types-v3.schema.json#/$defs/Rule"
+          }
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "../v3/sales-types-v3.schema.json#/$defs/TaxLine"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1600,
+          "items": {
+            "$ref": "../v3/sales-types-v3.schema.json#/$defs/TaxGroup"
+          }
+        },
+        "totals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "taxable_net",
+            "vat",
+            "not_taxable",
+            "exempt",
+            "other_taxes",
+            "total"
+          ],
+          "properties": {
+            "taxable_net": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+            },
+            "vat": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+            },
+            "not_taxable": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+            },
+            "exempt": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+            },
+            "other_taxes": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+            },
+            "total": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+              "not": {
+                "const": "0.00"
+              }
+            }
+          }
+        },
+        "exchange": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "currency",
+            "base_currency",
+            "rate",
+            "source",
+            "captured_at"
+          ],
+          "properties": {
+            "currency": {
+              "const": "ARS"
+            },
+            "base_currency": {
+              "const": "ARS"
+            },
+            "rate": {
+              "const": "1"
+            },
+            "source": {
+              "const": "same_currency"
+            },
+            "captured_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "rule"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "rule": {
+                "$ref": "../v3/sales-types-v3.schema.json#/$defs/Rule"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Sale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sale_id",
+        "organization_id",
+        "operation_id",
+        "process_id",
+        "sale_version",
+        "commercial_number",
+        "commercial_status",
+        "context",
+        "occurred_at",
+        "received_at",
+        "accepted_at",
+        "captured_at",
+        "completed_at",
+        "operating_date",
+        "capture_id",
+        "currency",
+        "tax_included",
+        "calculation_policy_version",
+        "lines",
+        "totals",
+        "fiscal_context",
+        "stock",
+        "payment",
+        "provenance",
+        "branch_time_zone_version",
+        "document_rule",
+        "document_discount",
+        "pricing_bundle_version"
+      ],
+      "properties": {
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "process_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_version": {
+          "const": 1
+        },
+        "commercial_number": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/CommercialNumber"
+        },
+        "commercial_status": {
+          "const": "completed"
+        },
+        "context": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/Context"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "accepted_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "operating_date": {
+          "allOf": [
+            {
+              "$ref": "../v3/sales-types-v3.schema.json#/$defs/OperatingDate"
+            },
+            {
+              "properties": {
+                "date_policy_version": {
+                  "const": "sales-branch-local-day-v1"
+                }
+              }
+            }
+          ]
+        },
+        "capture_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "currency": {
+          "const": "ARS"
+        },
+        "tax_included": {
+          "const": true
+        },
+        "calculation_policy_version": {
+          "const": "sales-resolved-ars-1"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/Line"
+          }
+        },
+        "totals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gross",
+            "discount",
+            "charges",
+            "commercial_total"
+          ],
+          "properties": {
+            "gross": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+            },
+            "discount": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+            },
+            "charges": {
+              "const": "0.00"
+            },
+            "commercial_total": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+              "not": {
+                "const": "0.00"
+              }
+            }
+          }
+        },
+        "fiscal_context": {
+          "$ref": "#/$defs/FiscalResolved"
+        },
+        "stock": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/StockEffect"
+        },
+        "payment": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/PaymentEffect"
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "catalog",
+            "context",
+            "calculation",
+            "snapshot"
+          ],
+          "properties": {
+            "catalog": {
+              "const": "catalog-pricing.captureSaleCatalog.v3"
+            },
+            "context": {
+              "const": "backend_validated"
+            },
+            "calculation": {
+              "const": "sales-pos"
+            },
+            "snapshot": {
+              "const": "immutable_at_acceptance"
+            }
+          }
+        },
+        "branch_time_zone_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_rule": {
+          "anyOf": [
+            {
+              "$ref": "../../../../catalog/http/shared/v3/catalog-sale-capture-v3.schema.json#/$defs/DiscountRule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "document_discount": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Manual"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pricing_bundle_version": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Catalog SHA-256 of RFC 8785 {lines,conditions,document} in request line order. Preserve the exact private bundle at acceptance. Not authority."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "lines": {
+                "contains": {
+                  "properties": {
+                    "catalog": {
+                      "properties": {
+                        "product_type": {
+                          "const": "STOCKED_GOOD"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "stock": {
+                "properties": {
+                  "status": {
+                    "const": "posted"
+                  },
+                  "movements": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "stock": {
+                "properties": {
+                  "status": {
+                    "const": "not_required"
+                  },
+                  "movements": {
+                    "maxItems": 0
+                  },
+                  "reconciliation_required": {
+                    "const": false
+                  },
+                  "reconciliations": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ReaderSale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sale_id",
+        "organization_id",
+        "operation_id",
+        "process_id",
+        "sale_version",
+        "commercial_number",
+        "commercial_status",
+        "context",
+        "occurred_at",
+        "received_at",
+        "accepted_at",
+        "captured_at",
+        "completed_at",
+        "operating_date",
+        "capture_id",
+        "currency",
+        "tax_included",
+        "calculation_policy_version",
+        "lines",
+        "totals",
+        "fiscal_context",
+        "stock",
+        "payment",
+        "provenance",
+        "branch_time_zone_version",
+        "document_rule",
+        "document_discount",
+        "pricing_bundle_version"
+      ],
+      "properties": {
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "process_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_version": {
+          "const": 1
+        },
+        "commercial_number": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/CommercialNumber"
+        },
+        "commercial_status": {
+          "const": "completed"
+        },
+        "context": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/Context"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "accepted_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "operating_date": {
+          "allOf": [
+            {
+              "$ref": "../v3/sales-types-v3.schema.json#/$defs/OperatingDate"
+            },
+            {
+              "properties": {
+                "date_policy_version": {
+                  "const": "sales-branch-local-day-v1"
+                }
+              }
+            }
+          ]
+        },
+        "capture_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "currency": {
+          "const": "ARS"
+        },
+        "tax_included": {
+          "const": true
+        },
+        "calculation_policy_version": {
+          "const": "sales-resolved-ars-1"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/Line"
+          }
+        },
+        "totals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gross",
+            "discount",
+            "charges",
+            "commercial_total"
+          ],
+          "properties": {
+            "gross": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+            },
+            "discount": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+            },
+            "charges": {
+              "const": "0.00"
+            },
+            "commercial_total": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+              "not": {
+                "const": "0.00"
+              }
+            }
+          }
+        },
+        "fiscal_context": {
+          "$ref": "#/$defs/FiscalResolved"
+        },
+        "stock": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/StockEffect"
+        },
+        "payment": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/PaymentEffect"
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "catalog",
+            "context",
+            "calculation",
+            "snapshot"
+          ],
+          "properties": {
+            "catalog": {
+              "const": "catalog-pricing.captureSaleCatalog.v3"
+            },
+            "context": {
+              "const": "backend_validated"
+            },
+            "calculation": {
+              "const": "sales-pos"
+            },
+            "snapshot": {
+              "const": "immutable_at_acceptance"
+            }
+          }
+        },
+        "branch_time_zone_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_rule": {
+          "anyOf": [
+            {
+              "$ref": "../../../../catalog/http/shared/v3/catalog-sale-capture-v3.schema.json#/$defs/DiscountRule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "document_discount": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Manual"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_note"
+          ],
+          "properties": {
+            "source_note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        },
+        "pricing_bundle_version": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Catalog SHA-256 of RFC 8785 {lines,conditions,document} in request line order. Preserve the exact private bundle at acceptance. Not authority."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "lines": {
+                "contains": {
+                  "properties": {
+                    "catalog": {
+                      "properties": {
+                        "product_type": {
+                          "const": "STOCKED_GOOD"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "stock": {
+                "properties": {
+                  "status": {
+                    "const": "posted"
+                  },
+                  "movements": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "stock": {
+                "properties": {
+                  "status": {
+                    "const": "not_required"
+                  },
+                  "movements": {
+                    "maxItems": 0
+                  },
+                  "reconciliation_required": {
+                    "const": false
+                  },
+                  "reconciliations": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

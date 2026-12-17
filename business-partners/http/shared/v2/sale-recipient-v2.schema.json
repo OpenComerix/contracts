@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/business-partners/http/shared/v2/sale-recipient-v2.schema.json",
+  "title": "Resolved sale recipient capture v2",
+  "$defs": {
+    "Input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selection",
+        "issuer_revision_id",
+        "business_date"
+      ],
+      "properties": {
+        "selection": {
+          "$ref": "../v1/parties-v1.schema.json#/$defs/Preview"
+        },
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "business_date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proof",
+        "input"
+      ],
+      "properties": {
+        "proof": {
+          "$ref": "../../../../identity/http/shared/v6/identity-resolved-sales-v6.schema.json#/$defs/RecipientProof"
+        },
+        "input": {
+          "$ref": "#/$defs/Input"
+        }
+      }
+    },
+    "Snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference",
+        "sale",
+        "captured_at",
+        "recipient"
+      ],
+      "properties": {
+        "reference": {
+          "$ref": "../v1/parties-v1.schema.json#/$defs/Reference"
+        },
+        "sale": {
+          "$ref": "../v1/parties-v1.schema.json#/$defs/SaleContext"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "recipient": {
+          "$ref": "../v1/parties-v1.schema.json#/$defs/CaptureResult/properties/recipient"
+        }
+      }
+    },
+    "Response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "snapshot"
+      ],
+      "properties": {
+        "decision": {
+          "$ref": "../../../../identity/http/shared/v6/identity-resolved-sales-v6.schema.json#/$defs/RecipientDecision"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/Snapshot"
+        }
+      }
+    }
+  }
+}
