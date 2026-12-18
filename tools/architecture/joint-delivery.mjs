@@ -16,7 +16,16 @@ export function verifyJointDelivery({ root, sourceCommit, admittedIds,
     assert(typeof projectMetadata === 'function' && /^[a-f0-9]{64}$/.test(registrySha256 ?? ''),
       'JOINT_METADATA_PROJECTION_REQUIRES_PIN');
   }
-  const reader = createGitReader(), source = reader(root, sourceCommit);
+  const reader = createGitReader(), immutable = reader(root, sourceCommit);
+  // A semantic expansion may share files with the admitted roots. Give it
+  // the same private Git snapshot, never a caller-supplied source reader.
+  // Existing explicit lists retain their native immutable graph cache.
+  const expand = typeof semanticPaths === 'function';
+  const historical = new Map();
+  const source = expand ? file => {
+    if (!historical.has(file)) historical.set(file, immutable(file));
+    return Buffer.from(historical.get(file));
+  } : immutable;
   if (finalRevision !== null) { sha(finalRevision); assert(!readCurrent, 'JOINT_MIXED_READERS'); }
   const head = finalRevision ?? git(['rev-parse', 'HEAD']);
   sha(head);
@@ -47,7 +56,12 @@ export function verifyJointDelivery({ root, sourceCommit, admittedIds,
   assert.deepEqual(after.planned, before.planned.filter(row => !selected.has(row.id)), 'JOINT_OTHER_INTENTIONS');
   const omit = ({ contracts, planned, ...rest }) => rest;
   assert.deepEqual(omit(after), omit(before), 'JOINT_REGISTRY_PRESERVATION');
-  const files = new Set(semanticPaths);
+  const dependencies = expand ? semanticPaths(source) : semanticPaths;
+  if (expand) assert(Array.isArray(dependencies) && dependencies.length, 'JOINT_SEMANTIC_PATHS');
+  const files = new Set(dependencies);
+  for (const path of historical.keys()) {
+    assert(path === 'registry/contracts.json' || files.has(path), 'JOINT_SEMANTIC_OMISSION:' + path);
+  }
   for (const row of added) {
     const intentions = before.planned.filter(item => item.id === row.id);
     assert.equal(intentions.length, 1, 'JOINT_INTENTION');
@@ -72,5 +86,6 @@ export function verifyJointDelivery({ root, sourceCommit, admittedIds,
     assert.deepEqual(json(readMetadata, domain + '/index.json'), domainIndex(after, domain), 'JOINT_INDEX');
   return { sourceCommit, checkedCommit: finalRevision, publication: 'unverified',
     evidence: finalRevision ? 'git-revision' : 'local-candidate',
-    admittedIds: [...admittedIds], closureFiles: files.size, currentReads: live.size };
+    admittedIds: [...admittedIds], closureFiles: files.size, currentReads: live.size,
+    ...(expand ? { sourceReads: historical.size } : {}) };
 }

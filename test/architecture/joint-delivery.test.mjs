@@ -87,6 +87,61 @@ for (const count of [1, 10, 100]) test('one context reads the current union once
   assert.equal(result.closureFiles, count + 2);
   assert.equal(result.currentReads, count + 6);
   assert([...visits.values()].every(value => value === 1));
+  const expanded = new Map();
+  let prepares = 0;
+  const started = performance.now();
+  let prepMs;
+  const joined = verifyJointDelivery({ ...f.options, readCurrent: file => {
+    expanded.set(file, (expanded.get(file) ?? 0) + 1); return f.read(file);
+  }, semanticPaths: source => {
+    prepares++;
+    const shared = source(f.shared);
+    shared[0] ^= 1;
+    assert(source(f.shared).equals(f.read(f.shared)));
+    prepMs = performance.now() - started;
+    return [f.shared, f.semantic];
+  } });
+  assert.equal(prepares, 1);
+  assert.equal(joined.sourceReads, count + 5);
+  assert.equal(joined.closureFiles, result.closureFiles);
+  assert.equal(joined.currentReads, result.currentReads);
+  assert.deepEqual(expanded, visits);
+  console.log('joint expansion', JSON.stringify({ count, prepares, source: joined.sourceReads,
+    current: joined.currentReads, prep_ms: Math.round(prepMs), cases_ms: Math.round(performance.now() - started - prepMs) }));
+});
+
+test('an incomplete semantic expansion cannot hide an input read from A', t => {
+  const f = fixture(t);
+  for (const semanticPaths of [() => [], () => undefined,
+    source => { source(f.semantic); return [f.shared]; }]) {
+    assert.throws(() => verifyJointDelivery({ ...f.options, semanticPaths }), /JOINT_SEMANTIC_/);
+  }
+});
+
+test('expanded deliveries reread both mutable dependencies before and after a successful invocation', t => {
+  const f = fixture(t, 2);
+  let prepares = 0;
+  const replacements = new Map();
+  const verify = () => verifyJointDelivery({ ...f.options,
+    readCurrent: file => replacements.has(file) ? replacements.get(file) : f.read(file),
+    semanticPaths: source => {
+      prepares++;
+      assert(source(f.semantic).equals(f.read(f.semantic)));
+      return [f.semantic];
+    },
+  });
+  for (const path of [f.shared, f.semantic]) for (const invalid of [undefined, Buffer.from('{}')]) {
+    const before = prepares;
+    replacements.set(path, invalid);
+    const rejection = invalid ? { message: 'JOINT_CLOSURE:' + path } : { code: 'ERR_INVALID_ARG_TYPE' };
+    assert.throws(verify, rejection);
+    replacements.clear();
+    assert.equal(verify().evidence, 'local-candidate');
+    replacements.set(path, invalid);
+    assert.throws(verify, rejection);
+    assert.equal(prepares, before + 3);
+    replacements.clear();
+  }
 });
 
 test('existing full architecture job discovers helper tests without a new job or partial mode', () => {

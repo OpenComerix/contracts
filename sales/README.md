@@ -291,7 +291,7 @@ El job de Sales ejecuta [Redocly](../scripts/sales/resolved-lint-v1.mjs), [tipos
 
 ## F2-03C — Descuentos manuales online
 
-Fuente A candidata sobre `9847f2bfc7c4afff1fad29daf8ddf09217021092`. Las 16 raíces quedan planificadas hasta la auditoría de A, admisión B y CI completa. Sin activación ni cambios de lectores, exports o locks.
+Las 16 raíces proceden de la [fuente A](https://github.com/OpenComerix/contracts/commit/c3f8745d9f587a94e5ea28651fb7de2ddea036ae). La [admisión B](../scripts/sales/manual-discount-admission-v1.mjs) comprueba la entrega conjunta sobre el SHA exacto de CI. El consumo requiere publicación y CI completa de esa revisión. Sin activación ni cambios de lectores, exports o locks.
 
 | Dominio | Superficies y reglas |
 | --- | --- |

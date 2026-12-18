@@ -14,6 +14,7 @@ import {corpus,replacement,size,authorityCase,refresh} from '../../scripts/sales
 const previous=createGitReader()(process.cwd(),base);
 const live=worktreeReader(process.cwd());
 const ctx=context(live),json=ctx.document;
+const sourceA=createGitReader()(process.cwd(),'c3f8745d9f587a94e5ea28651fb7de2ddea036ae');
 const policy=json(files.rules),v=json(files.vectors);
 const {originals}=json(files.examples);
 const digest=value=>hash(jcs(value));
@@ -27,9 +28,9 @@ test('all source intentions, immutable inputs, unchanged consumers and exact loc
   const draft=intentions(ctx);
   for(const row of draft)assert.equal(row.owner,({sales:'sales-pos',catalog:'catalog-pricing',identity:'identity-tenancy'})[row.domain]);
   assert.equal(new Set(draft.map(r=>r.id)).size,16);
-  for(const [path,value] of metadata)assert.deepEqual(json(path),value,path);
+  for(const [path,value] of metadata)assert.deepEqual(JSON.parse(sourceA(path)),value,path);
   for(const row of draft)assert(!before.contracts.some(r=>r.id===row.id||r.path===row.path));
-  const closure=inspect(ctx,json(registry));
+  const closure=inspect(ctx,JSON.parse(sourceA(registry)));
   for(const f of roots)assert(closure.has(f),f);
   const retained=[...before.contracts,...before.preservedFiles].map(r=>r.path);
   for(const f of new Set([...retained,'package.json','pnpm-lock.yaml',

@@ -39,27 +39,43 @@ const pins=new Map(Object.entries({
 }));
 export const discountPaths=Object.freeze([...pins.keys()]);
 const registry='registry/contracts.json';
+const admitted=new Map(Object.entries({
+  "registry/contracts.json": "0a2760618b2c7960bc8795f7d6c3d2c2e7f45bfab64828d8011d944848397d12",
+  ".github/workflows/ci.yml": "75d94797cb607e964c4305454cdd7884b995fa9b4bd9f182da25eb85ff1392a1",
+  "sales/README.md": "682ac9359cdb4a6b421926fa4294e9426b6ad59a39ea074c041eeba1b74484a9",
+  "catalog/index.json": "1af2c7bce8c4fd53f26eacad67c331cdbe5da152153d37ac16ee0d3d06d8b75e",
+  "identity/index.json": "d0a5bce3cfacda6301edd94bffa387c157b47eee0e8e5743c75a034e3dccf941",
+  "sales/index.json": "fdb8f281a5799aeb4ee89b74b791260f208507d453cc068a1454ec41536a8c7c"
+}));
+export const admittedHash=admitted.get(registry);
 
-function matches(path,bytes,options) {
+function matches(path,bytes,options,revision=pins) {
   if(!Buffer.isBuffer(bytes)||!pins.has(path))return false;
   const value=options?.local && process.platform==='win32' && bytes.includes('\r\n')
     ? Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1') : bytes;
-  return sha256(value)===pins.get(path);
+  return sha256(value)===(revision.get(path)??pins.get(path));
+}
+
+export function checkDiscountMetadata(path,bytes) {
+  if(metadata.has(path))assert(matches(path,bytes,undefined,admitted),'DISCOUNT_METADATA:'+path);
+  return bytes;
 }
 
 // One-file compatibility for earlier metadata readers. Never infer coverage of
 // the rest of the union from a registry pin.
 export function beforeDiscount(path,bytes,options) {
-  return metadata.has(path)&&matches(path,bytes,options)?previous(path):bytes;
+  return metadata.has(path)&&(matches(path,bytes,options)||matches(path,bytes,options,admitted))
+    ? previous(path):bytes;
 }
 
 export function discountScope(bytes,read,options) {
-  if(!matches(registry,bytes,options))return {registry:bytes,read,paths:[]};
+  const revision=matches(registry,bytes,options)?pins:admitted;
+  if(revision===admitted&&!matches(registry,bytes,options,admitted))return {registry:bytes,read,paths:[]};
   const seen=new Map([[registry,Buffer.from(bytes)]]);
   for(const path of discountPaths) {
     if(path===registry)continue;
     const current=read(path);
-    assert(matches(path,current,options),'TAX_PROFILE_SOURCE_DRIFT:DISCOUNT:'+path);
+    assert(matches(path,current,options,revision),'TAX_PROFILE_SOURCE_DRIFT:DISCOUNT:'+path);
     seen.set(path,Buffer.from(current));
   }
   return {registry:previous(registry),paths:discountPaths,
