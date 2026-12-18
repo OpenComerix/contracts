@@ -1,3 +1,4 @@
+import {beforeDiscount} from '../../tools/architecture/manual-discount-history.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -18,7 +19,8 @@ import {validateResolved,signedDecimal} from '../../scripts/sales/fiscal-v2.mjs'
 import {finalizationStreamDeliveryCases} from '../../scripts/sales/finalization-stream-v1.mjs';
 
 const prior = createGitReader()(process.cwd(),base);
-const live = worktreeReader(process.cwd());
+const raw = worktreeReader(process.cwd());
+const live = path => beforeDiscount(path,raw(path));
 const sourceA = createGitReader()(process.cwd(),'5fc642acc40d10ce4284065e4f66337776c7a71b');
 const json = path => JSON.parse(sourceA(path));
 const workflow = '.github/workflows/ci.yml';

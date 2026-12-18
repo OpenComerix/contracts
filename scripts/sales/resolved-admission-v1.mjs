@@ -1,3 +1,4 @@
+import {beforeDiscount} from '../../tools/architecture/manual-discount-history.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
@@ -159,11 +160,11 @@ export function verifyAdmission(finalRevision=null) {
   verifyLineage(finalRevision,metadata);
   const candidate=finalRevision===null?worktreeReader(root):undefined;
   const read=candidate??gitReader(root,finalRevision);
-  checkResolvedCommunication(read);
+  checkResolvedCommunication(path=>beforeDiscount(path,read(path)));
   return verifyJointDelivery({
     root,sourceCommit,finalRevision,admittedIds:ids,readCurrent:candidate,semanticPaths:semanticPaths(source),
     registrySha256:sha256(metadata.get(registryFile)),
-    projectMetadata:(path,bytes)=>checkMetadata(metadata,path,bytes),
+    projectMetadata:(path,bytes)=>checkMetadata(metadata,path,beforeDiscount(path,bytes)),
   });
 }
 

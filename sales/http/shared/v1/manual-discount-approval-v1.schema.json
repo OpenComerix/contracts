@@ -1,0 +1,507 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/sales/http/shared/v1/manual-discount-approval-v1.schema.json",
+  "title": "Request, inspect and decide one exact discount set",
+  "x-data-classification": {
+    "sensitivity": "RESTRICTED",
+    "categories": [
+      "PERSONAL",
+      "COMMERCIAL",
+      "OPERATIONAL",
+      "AUDIT"
+    ]
+  },
+  "x-data-purpose": "Request, inspect and decide one exact discount set",
+  "x-retention-profile": "By storage in manual-discount-policy-v1.json. Never persist authentication data.",
+  "x-log-policy": "No field, body, identifier, digest or credential values. Fixed codes and aggregate counts only.",
+  "$defs": {
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "finalization_key",
+        "proposal",
+        "review"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "finalization_key": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "proposal": {
+          "allOf": [
+            {
+              "$ref": "../v6/sales-resolved-intention-v6.schema.json#/$defs/Proposal"
+            },
+            {
+              "properties": {
+                "discounts": {
+                  "properties": {
+                    "lines": {
+                      "items": {
+                        "properties": {
+                          "proposal": {
+                            "properties": {
+                              "approval_ref": {
+                                "const": null
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "document": {
+                      "properties": {
+                        "approval_ref": {
+                          "const": null
+                        }
+                      }
+                    }
+                  },
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "lines": {
+                          "minItems": 1
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "document": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "review": {
+          "$ref": "../v6/sales-resolved-intention-v6.schema.json#/$defs/Review"
+        }
+      }
+    },
+    "Decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_version",
+        "intent_sha256",
+        "decision"
+      ],
+      "properties": {
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "intent_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        }
+      }
+    },
+    "Summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "cash_shift_id",
+        "operation_id",
+        "lines",
+        "document_reason_code",
+        "discount",
+        "commercial_total"
+      ],
+      "properties": {
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "branch_id",
+            "pos_id"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pos_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "cash_shift_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "line_id",
+              "presentation_id",
+              "quantity",
+              "unit_price",
+              "gross_amount",
+              "line_discount",
+              "document_discount",
+              "commercial_total",
+              "reason_code"
+            ],
+            "properties": {
+              "line_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "presentation_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "quantity": {
+                "$ref": "../v3/sales-types-v3.schema.json#/$defs/Quantity"
+              },
+              "unit_price": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+                "not": {
+                  "const": "0.00"
+                }
+              },
+              "gross_amount": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+                "not": {
+                  "const": "0.00"
+                }
+              },
+              "line_discount": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+              },
+              "document_discount": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+              },
+              "commercial_total": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+                "not": {
+                  "const": "0.00"
+                }
+              },
+              "reason_code": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9_]{1,64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "document_reason_code": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]{1,64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "discount": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "commercial_total": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        }
+      }
+    },
+    "View": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "version",
+        "intent_sha256",
+        "summary",
+        "state",
+        "approval_ref",
+        "approved_at",
+        "expires_at"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "intent_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "summary": {
+          "$ref": "#/$defs/Summary"
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "expired",
+            "invalidated",
+            "consumed"
+          ]
+        },
+        "approval_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approved_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "approved"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approved_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "approval_ref": {
+                "const": null
+              },
+              "approved_at": {
+                "const": null
+              },
+              "expires_at": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Callback": {
+      "$ref": "../v2/sales-catalog-capture-authority-v2.schema.json#/$defs/Request"
+    },
+    "Actors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "callback",
+        "scope",
+        "requester_ref",
+        "approver_ref",
+        "valid_for_ms"
+      ],
+      "properties": {
+        "callback": {
+          "$ref": "#/$defs/Callback"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "branch_id",
+            "pos_id"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pos_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "requester_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "approver_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        }
+      }
+    },
+    "Binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "callback",
+        "evidence"
+      ],
+      "properties": {
+        "callback": {
+          "$ref": "#/$defs/Callback"
+        },
+        "evidence": {
+          "$ref": "../../../../catalog/http/shared/v1/manual-discount-capture-v1.schema.json#/$defs/Evidence"
+        }
+      }
+    },
+    "Bound": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_sha256",
+        "bound"
+      ],
+      "properties": {
+        "evidence_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bound": {
+          "const": true
+        }
+      }
+    },
+    "DecisionView": {
+      "description": "The approver never receives the approval reference, including on replay.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/View"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "approval_ref": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

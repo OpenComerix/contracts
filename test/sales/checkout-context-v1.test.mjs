@@ -1,3 +1,4 @@
+import {beforeDiscount} from '../../tools/architecture/manual-discount-history.mjs';
 import { beforeParties } from '../../tools/architecture/parties-history.mjs';
 import { beforeTaxProfile } from '../../tools/architecture/tax-profile-history.mjs';
 import { beforeManagement } from '../../tools/architecture/pos-management-history.mjs';
@@ -160,7 +161,8 @@ test('historical consumers see their exact prior metadata only for the declared 
     [view(beforeTaxProfile), 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
     [view(beforeParties), 'TAX_PROFILE_SOURCE_DRIFT:'],
     [view(beforeResolved), 'TAX_PROFILE_SOURCE_DRIFT:PARTIES:'],
-    [bytes, 'TAX_PROFILE_SOURCE_DRIFT:RESOLVED:']
+    [view(beforeDiscount), 'TAX_PROFILE_SOURCE_DRIFT:RESOLVED:'],
+    [bytes, 'TAX_PROFILE_SOURCE_DRIFT:DISCOUNT:']
   ];
   const workflows = new Set();
   for (const [reader, expected] of revisions) {

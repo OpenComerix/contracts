@@ -1,0 +1,482 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/catalog/http/shared/v1/manual-discount-policy-v1.schema.json",
+  "title": "Manage and reconstruct organization manual discount policy revisions",
+  "x-data-classification": {
+    "sensitivity": "RESTRICTED",
+    "categories": [
+      "PERSONAL",
+      "COMMERCIAL",
+      "OPERATIONAL",
+      "AUDIT"
+    ]
+  },
+  "x-data-purpose": "Manage and reconstruct organization manual discount policy revisions",
+  "x-retention-profile": "Blocked until purpose and obligations resolved. See manual-discount-policy-v1.json by storage.",
+  "x-log-policy": "No field, body, identifier, digest or credential values. Fixed codes and aggregate counts only.",
+  "$defs": {
+    "Disabled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "const": false
+        }
+      }
+    },
+    "Commercial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_floor_ars",
+        "line_maximum_ars",
+        "document_eligible",
+        "approval_required",
+        "reason_codes"
+      ],
+      "properties": {
+        "unit_floor_ars": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "line_maximum_ars": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+          "not": {
+            "const": "0.00"
+          }
+        },
+        "document_eligible": {
+          "type": "boolean"
+        },
+        "approval_required": {
+          "type": "boolean"
+        },
+        "reason_codes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]{1,64}$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "Limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "autonomous_ars",
+        "supervised_ars",
+        "approve_ars"
+      ],
+      "properties": {
+        "autonomous_ars": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+        },
+        "supervised_ars": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+        },
+        "approve_ars": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+        }
+      }
+    },
+    "Enabled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "valid_from",
+        "valid_to",
+        "commercial",
+        "document",
+        "limits",
+        "products",
+        "presentations",
+        "operators"
+      ],
+      "properties": {
+        "enabled": {
+          "const": true
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "commercial": {
+          "$ref": "#/$defs/Commercial"
+        },
+        "document": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "maximum_ars",
+                "approval_required",
+                "reason_codes"
+              ],
+              "properties": {
+                "maximum_ars": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+                  "not": {
+                    "const": "0.00"
+                  }
+                },
+                "approval_required": {
+                  "type": "boolean"
+                },
+                "reason_codes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 64,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9_]{1,64}$"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "products": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 512,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "product_id",
+              "commercial"
+            ],
+            "properties": {
+              "product_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "commercial": {
+                "$ref": "#/$defs/Commercial"
+              }
+            }
+          }
+        },
+        "presentations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 512,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "presentation_id",
+              "commercial"
+            ],
+            "properties": {
+              "presentation_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "commercial": {
+                "$ref": "#/$defs/Commercial"
+              }
+            }
+          }
+        },
+        "operators": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 512,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "account_ref",
+              "limits"
+            ],
+            "properties": {
+              "account_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9_.:-]+$"
+              },
+              "limits": {
+                "$ref": "#/$defs/Limits"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Value": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Disabled"
+        },
+        {
+          "$ref": "#/$defs/Enabled"
+        }
+      ],
+      "default": {
+        "enabled": false
+      },
+      "description": "RFC 8785 UTF-8 length at most 64000 bytes. Unique keyed overrides. One current revision, effective on [valid_from,valid_to), UTC. A new version supersedes the entire previous value. Missing, inactive or disabled means no manual reduction."
+    },
+    "Initial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "origin",
+        "value"
+      ],
+      "properties": {
+        "version": {
+          "const": 0
+        },
+        "origin": {
+          "const": "system"
+        },
+        "value": {
+          "$ref": "#/$defs/Disabled"
+        }
+      }
+    },
+    "Configured": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "origin",
+        "value"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "origin": {
+          "const": "organization"
+        },
+        "value": {
+          "$ref": "#/$defs/Value"
+        }
+      }
+    },
+    "Revision": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Initial"
+        },
+        {
+          "$ref": "#/$defs/Configured"
+        }
+      ]
+    },
+    "Read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "key",
+        "revision"
+      ],
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "key": {
+          "const": "pricing.manual_discount_policy"
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        }
+      }
+    },
+    "Replace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_version",
+        "value",
+        "change_reason"
+      ],
+      "properties": {
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "value": {
+          "$ref": "#/$defs/Value"
+        },
+        "change_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]{1,64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "scope",
+        "author_ref",
+        "change_reason",
+        "previous",
+        "next"
+      ],
+      "properties": {
+        "key": {
+          "const": "pricing.manual_discount_policy"
+        },
+        "scope": {
+          "const": "organization"
+        },
+        "author_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "change_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]{1,64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous": {
+          "$ref": "#/$defs/Revision"
+        },
+        "next": {
+          "$ref": "#/$defs/Configured"
+        }
+      }
+    },
+    "ReaderChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "scope",
+        "author_ref",
+        "change_reason",
+        "previous",
+        "next"
+      ],
+      "properties": {
+        "key": {
+          "const": "pricing.manual_discount_policy"
+        },
+        "scope": {
+          "const": "organization"
+        },
+        "author_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "change_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]{1,64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous": {
+          "$ref": "#/$defs/Revision"
+        },
+        "next": {
+          "$ref": "#/$defs/Configured"
+        },
+        "extensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_note"
+          ],
+          "properties": {
+            "source_note": {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]{1,32}$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Value",
+  "x-setting": {
+    "key": "pricing.manual_discount_policy",
+    "owner": "catalog-pricing",
+    "type": "object",
+    "unit": "ARS per commercial unit for floors, ARS per line, document or operation for limits",
+    "max_scope": "organization",
+    "temporal": true,
+    "permission": "pricing.discount.manage",
+    "default": {
+      "enabled": false
+    },
+    "sensitivity": "RESTRICTED",
+    "change_reason": "Optional coded value. Use null if omitted. Independent from each mandatory sale discount reason.",
+    "maximum_jcs_bytes": 64000,
+    "projection": "Authorized offer observations, allowed reasons, eligibility and amount-specific approval need only. No offline propagation."
+  }
+}

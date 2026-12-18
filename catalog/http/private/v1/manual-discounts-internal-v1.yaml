@@ -1,0 +1,1253 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Pricing manual discounts private",
+    "version": "1.0.0",
+    "description": "Restricted online operation. Apply manual-discount-policy-v1 with current authority and bounded no-store responses. Isolated contracts, no activation.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative TLS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "PricingDiscount",
+      "description": "Purpose-limited manual discount operations."
+    }
+  ],
+  "paths": {
+    "/internal/pricing/manual-discount-policy": {
+      "get": {
+        "tags": [
+          "PricingDiscount"
+        ],
+        "operationId": "getManualDiscountPolicyInternal",
+        "summary": "getManualDiscountPolicyInternal",
+        "description": "Read the current revision, including the explicit disabled initial state. Organization management only. Require pricing.discount.manage. Rebuild the exact public canonical request and obtain current Identity authority before access or replay. Reject origin cookies.",
+        "parameters": [
+          {
+            "name": "X-OC-Client-Signal",
+            "in": "header",
+            "required": true,
+            "description": "Validated original signal.",
+            "schema": {
+              "$ref": "../../../../identity/http/shared/v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+            }
+          },
+          {
+            "name": "X-OpenComerix-Discount-Delegation",
+            "in": "header",
+            "required": true,
+            "description": "Single human delegation for the original action.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$",
+              "maxLength": 8192
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Forbid storage.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/manual-discount-policy-v1.schema.json#/$defs/Read"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_0"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_2"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404_3"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409_4"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422_5"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_6"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_7"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_8"
+          }
+        },
+        "x-workload-purpose": "forwardCatalogDiscount"
+      },
+      "put": {
+        "tags": [
+          "PricingDiscount"
+        ],
+        "operationId": "replaceManualDiscountPolicyInternal",
+        "summary": "replaceManualDiscountPolicyInternal",
+        "description": "Replace by expected_version. Commit revision, audit, replay result, immutable original and isolated outbox together. Reject unrepresentable replacements before effects. Require pricing.discount.manage. Rebuild the exact public canonical request and obtain current Identity authority before access or replay. Reject origin cookies.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Independent action key. Never reuse the finalization or another action key.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "X-OC-Client-Signal",
+            "in": "header",
+            "required": true,
+            "description": "Validated original signal.",
+            "schema": {
+              "$ref": "../../../../identity/http/shared/v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+            }
+          },
+          {
+            "name": "X-OpenComerix-Discount-Delegation",
+            "in": "header",
+            "required": true,
+            "description": "Single human delegation for the original action.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$",
+              "maxLength": 8192
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Forbid storage.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Idempotency-Replayed": {
+                "description": "True only for the same authorized action.",
+                "required": true,
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/manual-discount-policy-v1.schema.json#/$defs/Read"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_0"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_2"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404_3"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409_9"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413_10"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415_11"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422_5"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_6"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_7"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_8"
+          }
+        },
+        "x-workload-purpose": "forwardCatalogDiscount",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/manual-discount-policy-v1.schema.json#/$defs/Replace"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/pricing/manual-discount-conditions": {
+      "post": {
+        "tags": [
+          "PricingDiscount"
+        ],
+        "operationId": "observeManualDiscountInternal",
+        "summary": "observeManualDiscountInternal",
+        "description": "Read-only grouped observations for the exact line and document allocations. Never grant authority or expose a limit. No persistence, preparation, approval or sale. Require sales.discount.apply. Rebuild the exact public canonical request and obtain current Identity authority before access or replay. Reject origin cookies.",
+        "parameters": [
+          {
+            "name": "X-OC-Client-Signal",
+            "in": "header",
+            "required": true,
+            "description": "Validated original signal.",
+            "schema": {
+              "$ref": "../../../../identity/http/shared/v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+            }
+          },
+          {
+            "name": "X-OpenComerix-Discount-Delegation",
+            "in": "header",
+            "required": true,
+            "description": "Single human delegation for the original action.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$",
+              "maxLength": 8192
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Forbid storage.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/manual-discount-capture-v1.schema.json#/$defs/Observation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_0"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_2"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404_3"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409_4"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413_10"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415_11"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422_5"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_6"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_7"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_8"
+          }
+        },
+        "x-workload-purpose": "forwardCatalogDiscount",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/manual-discount-capture-v1.schema.json#/$defs/Observe"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/pricing/manual-discount-bundles": {
+      "post": {
+        "tags": [
+          "PricingDiscount"
+        ],
+        "operationId": "captureManualDiscountBundle",
+        "summary": "captureManualDiscountBundle",
+        "description": "Only explicit approval request or decision. Check the exact proof with Identity before a consistent grouped read. No ID-04, reservation or sale.",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Forbid storage.",
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/manual-discount-capture-v1.schema.json#/$defs/Bundle"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400_0"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401_1"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403_2"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404_3"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409_4"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413_10"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415_11"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422_5"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429_6"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500_7"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503_8"
+          }
+        },
+        "x-workload-purpose": "captureManualDiscountBundle",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/manual-discount-capture-v1.schema.json#/$defs/Before"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Fixed caller/audience, <=300s, issuer/kid/type/time verified; no authority from signature alone."
+      }
+    },
+    "responses": {
+      "Problem400_0": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 400
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "const": "pricing_invalid_request"
+                    },
+                    "title": {
+                      "const": "La solicitud no cumple el contrato"
+                    },
+                    "type": {
+                      "const": "urn:opencomerix:problem:pricing_invalid_request"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "title",
+                    "type",
+                    "retryable"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem401_1": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 401
+                    }
+                  }
+                },
+                {
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "identity_session_invalid_or_expired"
+                        },
+                        "title": {
+                          "const": "Sesión inválida o expirada"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_session_invalid_or_expired"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "platform_workload_invalid"
+                        },
+                        "title": {
+                          "const": "Credencial de workload ausente, inválida o vencida"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_invalid"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem403_2": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 403
+                    }
+                  }
+                },
+                {
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "identity_access_denied"
+                        },
+                        "title": {
+                          "const": "La cuenta autenticada no tiene permiso vigente para esta operación"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_access_denied"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "identity_reauthentication_required"
+                        },
+                        "title": {
+                          "const": "La operación requiere reautenticación o step-up reciente"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_reauthentication_required"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "platform_workload_forbidden"
+                        },
+                        "title": {
+                          "const": "Caller o audiencia del workload no autorizados para este puerto"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_forbidden"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem404_3": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 404
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "const": "pricing_resource_not_found"
+                    },
+                    "title": {
+                      "const": "Recurso no encontrado"
+                    },
+                    "type": {
+                      "const": "urn:opencomerix:problem:pricing_resource_not_found"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "title",
+                    "type",
+                    "retryable"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem409_4": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 409
+                    }
+                  }
+                },
+                {
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "pricing_state_conflict"
+                        },
+                        "title": {
+                          "const": "Conflicto de estado"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:pricing_state_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "pricing_version_conflict"
+                        },
+                        "title": {
+                          "const": "Conflicto de versión esperada"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:pricing_version_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem422_5": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 422
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "const": "pricing_semantic_validation_failed"
+                    },
+                    "title": {
+                      "const": "La solicitud viola una regla comercial"
+                    },
+                    "type": {
+                      "const": "urn:opencomerix:problem:pricing_semantic_validation_failed"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "title",
+                    "type",
+                    "retryable"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem429_6": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 429
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "const": "platform_rate_limited"
+                    },
+                    "title": {
+                      "const": "Límite temporal excedido"
+                    },
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_rate_limited"
+                    },
+                    "retryable": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "title",
+                    "type",
+                    "retryable"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem500_7": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 500
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "const": "platform_internal_error"
+                    },
+                    "title": {
+                      "const": "Error interno inesperado"
+                    },
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_internal_error"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "title",
+                    "type",
+                    "retryable"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem503_8": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 503
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "const": "platform_dependency_unavailable"
+                    },
+                    "title": {
+                      "const": "Dependencia temporalmente no disponible"
+                    },
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_dependency_unavailable"
+                    },
+                    "retryable": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "title",
+                    "type",
+                    "retryable"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem409_9": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 409
+                    }
+                  }
+                },
+                {
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "pricing_state_conflict"
+                        },
+                        "title": {
+                          "const": "Conflicto de estado"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:pricing_state_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "pricing_version_conflict"
+                        },
+                        "title": {
+                          "const": "Conflicto de versión esperada"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:pricing_version_conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "pricing_idempotency_key_reused"
+                        },
+                        "title": {
+                          "const": "Clave reutilizada para otra solicitud"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:pricing_idempotency_key_reused"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "pricing_idempotency_request_in_progress"
+                        },
+                        "title": {
+                          "const": "Solicitud idempotente todavía en curso"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:pricing_idempotency_request_in_progress"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "title",
+                        "type",
+                        "retryable"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem413_10": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 413
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "const": "platform_payload_too_large"
+                    },
+                    "title": {
+                      "const": "Solicitud demasiado grande"
+                    },
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_payload_too_large"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "title",
+                    "type",
+                    "retryable"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem415_11": {
+        "description": "Bounded problem without details or identifiers.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Forbid storage.",
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "properties": {
+                    "detail": false,
+                    "errors": false,
+                    "status": {
+                      "const": 415
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "const": "platform_unsupported_media_type"
+                    },
+                    "title": {
+                      "const": "Tipo de contenido no admitido"
+                    },
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_unsupported_media_type"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "title",
+                    "type",
+                    "retryable"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "workload": []
+    }
+  ],
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-manual-discount-capture": {
+    "operationId": "captureSaleCatalog",
+    "operation": {
+      "$ref": "../v3/catalog-sale-capture-v3.yaml#/paths/~1internal~1catalog~1sale-captures/post"
+    },
+    "selector": {
+      "in": "header",
+      "name": "X-OC-Discount-Capture",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "const": "manual-v1"
+      },
+      "description": "Only on this private profile for a new discounted confirmation. Exactly one raw header, no lists. Catalog mirrors selection on the original callback. Sales checks against the active authenticated preparation before any read. Absent for ordinary v3."
+    },
+    "authority": false,
+    "legacy_body": "unchanged",
+    "entry_decision_ms": 2000,
+    "obligations": "Keep v3 workload, human authority, request fingerprint, deadline, response, route and body intact. No additional purpose or owner inside ID-04. Require both supplemental callbacks and exact evidence on this profile only."
+  }
+}

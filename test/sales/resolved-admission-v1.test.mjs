@@ -1,3 +1,4 @@
+import {beforeDiscount} from '../../tools/architecture/manual-discount-history.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {posix} from 'node:path';
@@ -14,7 +15,8 @@ import {sourceCommit,expectedMetadata,semanticPaths,checkInitial,checkMetadata,r
 const git=createGitReader();
 const source=git(process.cwd(),sourceCommit);
 const previous=git(process.cwd(),base);
-const current=worktreeReader(process.cwd());
+const raw=worktreeReader(process.cwd());
+const current=path=>beforeDiscount(path,raw(path));
 const workflow='.github/workflows/ci.yml',readme='sales/README.md';
 const sourceTest='test/sales/resolved-sale-v1.test.mjs';
 const metadata=expectedMetadata(source);
@@ -101,7 +103,9 @@ test('A and B project the same preceding metadata only after checking every co-i
   // The planned-metadata test now reads immutable A. Its assertions and all functional vectors remain unchanged.
   const adapted=source(sourceTest).toString().replace('const json = path => JSON.parse(live(path));',
     "const sourceA = createGitReader()(process.cwd(),'"+sourceCommit+"');\nconst json = path => JSON.parse(sourceA(path));");
-  assert.equal(current(sourceTest).toString(),adapted);
+  assert.equal(current(sourceTest).toString(),"import {beforeDiscount} from '../../tools/architecture/manual-discount-history.mjs';\n"+
+    adapted.replace("const live = worktreeReader(process.cwd());",
+      "const raw = worktreeReader(process.cwd());\nconst live = path => beforeDiscount(path,raw(path));"));
 });
 
 test('direct initial child and exact SHA are mandatory, local checks cannot claim revision evidence',()=>{

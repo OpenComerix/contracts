@@ -1,0 +1,47 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Restricted manual discount policy changes",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    },
+    "description": "Logical publication shape only. Isolated immutable history and pending outbox. No dispatch, subscriptions, public replay or activation."
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "restricted": {
+      "address": "pricing.manual-discount-policy.restricted",
+      "messages": {
+        "change": {
+          "$ref": "#/components/messages/pricing.manual-discount-policy.changed.v1"
+        }
+      }
+    }
+  },
+  "operations": {
+    "recordPolicyChange": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/restricted"
+      }
+    }
+  },
+  "components": {
+    "messages": {
+      "pricing.manual-discount-policy.changed.v1": {
+        "name": "pricing.manual-discount-policy.changed.v1",
+        "title": "Organization policy changed",
+        "contentType": "application/json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "pricing.manual-discount-policy.changed.v1.schema.json"
+          }
+        }
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false
+}

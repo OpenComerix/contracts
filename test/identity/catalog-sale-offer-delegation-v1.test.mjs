@@ -1,3 +1,4 @@
+import {beforeDiscount} from '../../tools/architecture/manual-discount-history.mjs';
 import { beforeParties } from '../../tools/architecture/parties-history.mjs';
 import { beforeTaxProfile } from '../../tools/architecture/tax-profile-history.mjs';
 import { beforeManagement } from '../../tools/architecture/pos-management-history.mjs';
@@ -279,7 +280,8 @@ test('new historical projection accepts exact source bytes and only local Window
     [file => beforeTaxProfile(file, read(file), {local:true}), 'POS_ASSIGNMENT_SOURCE_DRIFT:'],
     [file => beforeParties(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:'],
     [file => beforeResolved(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:PARTIES:'],
-    [read, 'TAX_PROFILE_SOURCE_DRIFT:RESOLVED:'],
+    [file => beforeDiscount(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:RESOLVED:'],
+    [read, 'TAX_PROFILE_SOURCE_DRIFT:DISCOUNT:'],
   ]) {
     assert.throws(() => includeCashPreparationPaths(new Set(), reader(registryPath),
       file => file === indexPath ? Buffer.concat([reader(file), Buffer.from(' ')]) : reader(file),

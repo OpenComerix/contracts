@@ -1,3 +1,4 @@
+import {beforeDiscount} from './manual-discount-history.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
@@ -78,6 +79,7 @@ export function checkResolvedCommunication(read) {
 
 // Pure projection for legacy checks. Never infer a successful union from one file.
 export function beforeResolved(path,bytes,options) {
+  bytes=beforeDiscount(path,bytes,options);
   return changed.has(path) && (matches(path,bytes,options)||matches(path,bytes,options,admitted)) ? previous(path) : bytes;
 }
 
