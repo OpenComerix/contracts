@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { makeLock, parseSource } from '../../tools/architecture/graph.mjs';
+import { projectReuseCandidateFile, validateValidationTooling } from '../../tools/architecture/validation-history.mjs';
+import { admissionSource } from '../../scripts/inventory/capture-authority-v2-admission.mjs';
 import { withoutToolingCI } from '../../scripts/ci/pipeline-v1.mjs';
 import { root, source, actual, text, encode, httpPath, schemaPath, fixturePath, sourceFiles,
   successorSchema, successorHttp, successorRegistry, expectedContents, captureFingerprint,
@@ -140,8 +142,48 @@ test('new sources and unrelated files are never projected to a nonexistent histo
   external.get('registry/contracts.json').fill(0);
   validateCaptureSource(actual);
   assert.doesNotThrow(() => validateCaptureSource(file => actual(file)));
+  const file = 'test/inventory/capture-authority-v2.test.mjs';
+  const current = actual(file), historical = admissionSource(file);
+  assert.throws(() => validateValidationTooling(name => name === file ? historical : actual(name)),
+    /VALIDATION_TOOLING_DRIFT:test\/inventory\/capture-authority-v2/);
+  const drift = Buffer.concat([current, Buffer.from('drift')]);
+  assert.equal(projectReuseCandidateFile(file, drift), drift);
+  const view = projectReuseCandidateFile(file, current);
+  assert.deepEqual(view, historical);
+  view.fill(0);
+  assert.deepEqual(projectReuseCandidateFile(file, current), historical);
+  validateValidationTooling(actual);
 });
 
+// Warm every entry point even in a filtered run. The registry inputs and the
+// three synchronous validations belong to each case, including after failure.
+let warmedCapture = false;
+function rejectionCodes(file) {
+  const all = code => [code, code, code];
+  switch (file) {
+    case 'registry/contracts.json':
+      return ['IC2A_EXACT_METADATA', 'ICC_LIVE_DRIFT', 'FCA_REGISTRY_COVERAGE'];
+    case httpPath: case schemaPath: case 'inventory/README.md': case 'registry/README.md':
+      return ['IC2A_EXACT_METADATA', 'ICC_LIVE_DRIFT', 'ICC_LIVE_DRIFT'];
+    case 'inventory/index.json':
+      return all('IC2A_EXACT_METADATA');
+    case fixturePath:
+      return ['IC2_EXACT_SOURCE', 'IC2A_UNCHANGED', 'IC2A_UNCHANGED'];
+    case 'scripts/ci/retired-gitlab-v1.mjs':
+      return ['RETIRED_CI_TOOL_BYTES', 'IC2A_UNCHANGED', 'IC2A_UNCHANGED'];
+    case 'scripts/sales/inventory-step-consumer-v1.mjs':
+      return ['IC2A_EXACT_METADATA', 'ICC_LIVE_DRIFT', 'VALIDATION_TOOLING_DRIFT'];
+    case 'inventory/http/private/v1/inventory-internal-v1.yaml':
+    case 'registry/consumers/catalog-pricing.json':
+      return all('FCA_SOURCE_DRIFT');
+    case 'package.json': case 'pnpm-lock.yaml':
+      return ['IC2_CONSUMER_OR_DEPENDENCY', 'IC2A_UNCHANGED', 'IC2A_UNCHANGED'];
+    case 'inventory/http/shared/v1/inventory-capture-authority-v1.schema.json':
+      return ['IC2_PUBLISHED_BYTES', 'IC2A_PRESERVED', 'IC2A_PRESERVED'];
+    default:
+      assert.fail('Unknown capture input: ' + file);
+  }
+}
 for (const file of [httpPath, schemaPath, fixturePath, 'registry/contracts.json', 'inventory/index.json',
   'inventory/README.md', 'registry/README.md', 'scripts/ci/retired-gitlab-v1.mjs',
   'scripts/sales/inventory-step-consumer-v1.mjs',
@@ -152,23 +194,33 @@ for (const file of [httpPath, schemaPath, fixturePath, 'registry/contracts.json'
     test('warmed validation and both projections reject ' + mutation + ': ' + file, t => {
       const registryBytes = actual('registry/contracts.json');
       const registry = JSON.parse(registryBytes);
-      validateCaptureSource();
-      captureHistoricalFile('registry/contracts.json', registryBytes);
-      captureHistoricalRegistry(registry);
+      if (!warmedCapture) {
+        validateCaptureSource();
+        captureHistoricalFile('registry/contracts.json', registryBytes);
+        captureHistoricalRegistry(registry);
+        warmedCapture = true;
+      }
       const original = fs.readFileSync.bind(fs);
       const target = path.resolve(root, file);
+      const missing = Object.assign(new Error('Synthetic source unavailable after warmup'), { code: 'ENOENT' });
       let reads = 0;
       t.mock.method(fs, 'readFileSync', (name, ...options) => {
         if (typeof name === 'string' && path.resolve(name) === target) {
           reads++;
-          if (mutation === 'missing')
-            throw Object.assign(new Error('Synthetic source unavailable after warmup'), { code: 'ENOENT' });
+          if (mutation === 'missing') throw missing;
           return Buffer.concat([original(name, ...options), Buffer.from('\nUnapproved')]);
         }
         return original(name, ...options);
       });
-      assert.throws(() => validateCaptureSource());
-      assert.throws(() => captureHistoricalFile('registry/contracts.json', registryBytes));
-      assert.throws(() => captureHistoricalRegistry(registry));
+      const reject = (guard, code) => {
+        const before = reads;
+        assert.throws(guard, error => mutation === 'missing'
+          ? error === missing : error.message.split('\n')[0] === code + ':' + file);
+        assert.equal(reads, before + 1);
+      };
+      const [direct, projected, document] = rejectionCodes(file);
+      reject(() => validateCaptureSource(), direct);
+      reject(() => captureHistoricalFile('registry/contracts.json', registryBytes), projected);
+      reject(() => captureHistoricalRegistry(registry), document);
       assert.equal(reads, 3, 'Every entry must read the current source after warmup');
     });

@@ -243,6 +243,8 @@ test('the Inventory CI path gate accepts a later Git-backed root and rejects pat
   const registry = deliveryRegistry();
   const fixtureFiles = new Set([
     '.github/workflows/ci.yml',
+    'test/ci/github-v1.test.mjs',
+    'test/inventory/capture-authority-v2.test.mjs',
     'observability/README.md',
     'scripts/observability/validate-pwa-telemetry-v1.sh',
     ...validationToolingFiles,

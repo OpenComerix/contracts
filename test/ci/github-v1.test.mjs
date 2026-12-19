@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os';
 import { parse } from 'yaml';
 import { createGitReader } from '../../tools/architecture/git-source.mjs';
 import { checkContractLayout } from '../../tools/architecture/layout.mjs';
-import { projectReuseCandidateFile } from '../../tools/architecture/validation-history.mjs';
+import { projectReuseCandidateFile, reuseCandidateBase, validateValidationTooling,
+  withRepositoryValidationScope, withReuseCandidateScope } from '../../tools/architecture/validation-history.mjs';
 import { root, actual, validateCaptureSource, captureHistoricalFile } from '../../scripts/inventory/capture-authority-v2.mjs';
 
 const workflowPath = '.github/workflows/ci.yml';
@@ -112,6 +113,14 @@ test('retired GitLab CI comes only from the preserved immutable commit', t => {
   assert.throws(() => validateCaptureSource(), /RETIRED_GITLAB_CI_REINTRODUCED/);
 });
 
+// The first selected case warms both entry points. No reader, live bytes or
+// validation result is shared with the negative checks.
+let warmedRetirement = false;
+const reviewedTools = new Set([
+  'scripts/finance/reviewed-package-v1.mjs', 'scripts/sales/reviewed-package-v2.mjs',
+  'scripts/sales/release-v1.mjs', 'scripts/inventory/candidate-v1.mjs',
+  'test/sales/inventory-step-consumer-v1.test.mjs',
+]);
 for (const file of ["test/architecture/asyncapi-admission-v1.test.mjs","scripts/catalog/catalog-delivery-v1-registry.mjs","scripts/catalog/catalog-operational-recovery-v1-registry.mjs","scripts/catalog/catalog-consumption-v1-registry.mjs","test/architecture/catalog-delivery.test.mjs","test/architecture/catalog-operational-recovery.test.mjs","test/architecture/catalog-consumption.test.mjs","test/sales/release-v1.test.mjs","test/sales/package-v2.test.mjs","test/finance/package-v1.test.mjs","test/inventory/package-v1.test.mjs","test/catalog/asyncapi-preservation-v1.test.mjs",'scripts/ci/retired-gitlab-v1.mjs', 'scripts/finance/reviewed-package-v1.mjs',
   'scripts/sales/reviewed-package-v2.mjs', 'scripts/sales/release-v1.mjs', 'scripts/inventory/candidate-v1.mjs',
   'scripts/identity/inventory-authority-consumer-v1.mjs', 'scripts/sales/inventory-step-consumer-v1.mjs',
@@ -120,18 +129,34 @@ for (const file of ["test/architecture/asyncapi-admission-v1.test.mjs","scripts/
   for (const mutation of ['changed', 'missing'])
     test('warmed historical projections reject retired tooling drift: ' + file + '/' + mutation, t => {
       const registry = actual('registry/contracts.json');
-      validateCaptureSource();
-      captureHistoricalFile('registry/contracts.json', registry);
+      if (!warmedRetirement) {
+        validateCaptureSource();
+        captureHistoricalFile('registry/contracts.json', registry);
+        warmedRetirement = true;
+      }
       const original = fs.readFileSync.bind(fs), target = path.resolve(root, file);
+      const missing = Error('Synthetic retired source unavailable');
+      let reads = 0;
       t.mock.method(fs, 'readFileSync', (name, ...options) => {
         if (typeof name === 'string' && path.resolve(name) === target) {
-          if (mutation === 'missing') throw Error('Synthetic retired source unavailable');
+          reads++;
+          if (mutation === 'missing') throw missing;
           return Buffer.concat([original(name, ...options), Buffer.from('\nUnapproved')]);
         }
         return original(name, ...options);
       });
-      assert.throws(() => validateCaptureSource());
-      assert.throws(() => captureHistoricalFile('registry/contracts.json', registry));
+      const reject = (guard, code) => {
+        const before = reads;
+        assert.throws(guard, error => mutation === 'missing'
+          ? error === missing : error.message.split('\n')[0] === code + ':' + file);
+        assert.equal(reads, before + 1);
+      };
+      const code = reviewedTools.has(file) ? 'VALIDATION_TOOLING_DRIFT' : 'RETIRED_CI_TOOL_BYTES';
+      const [direct, projected] = file === 'scripts/sales/inventory-step-consumer-v1.mjs'
+        ? ['IC2A_EXACT_METADATA', 'ICC_LIVE_DRIFT']
+        : [code, file === 'scripts/ci/retired-gitlab-v1.mjs' ? 'IC2A_UNCHANGED' : code];
+      reject(() => validateCaptureSource(), direct);
+      reject(() => captureHistoricalFile('registry/contracts.json', registry), projected);
     });
 
 test('retired CI adapter preserves the live reader and all its errors', () => {
@@ -140,4 +165,20 @@ test('retired CI adapter preserves the live reader and all its errors', () => {
   assert.equal(read('current.json'), bytes);
   assert.equal(read('.gitlab-ci.yml').toString('utf8'), readRepositoryFile('.gitlab-ci.yml').toString('utf8'));
   assert.throws(() => withRetiredCI(() => { throw Error('Original path boundary'); })('outside.json'), /Original path boundary/);
+  const file = 'test/ci/github-v1.test.mjs';
+  const git = createGitReader(), previous = git(root, 'e6ea3d4176a9c518d80f8eaa46e2a1f9c69c80a9');
+  const rollback = name => name === file ? previous(name) : actual(name);
+  assert.throws(() => withReuseCandidateScope([], rollback), /H1A_V2_SCOPE_BYTES:test\/ci\/github-v1/);
+  assert.throws(() => validateValidationTooling(rollback), /VALIDATION_TOOLING_DRIFT:test\/ci\/github-v1/);
+  const revision = '5fb024edb0e12dbbf85d9eacb7d473abcf2048d2';
+  const published = git(root, revision);
+  assert(withRepositoryValidationScope([], published).has(file));
+  const claimed = Object.assign(name => published(name), { root, revision });
+  assert.throws(() => withRepositoryValidationScope([], claimed), /H1A_V2_SCOPE_BYTES:test\/ci\/github-v1/);
+  const current = actual(file), expected = git(root, reuseCandidateBase)(file);
+  const view = projectReuseCandidateFile(file, current);
+  assert.deepEqual(view, expected);
+  view.fill(0);
+  assert.deepEqual(projectReuseCandidateFile(file, current), expected);
+  validateValidationTooling(actual);
 });

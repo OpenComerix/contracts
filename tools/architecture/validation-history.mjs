@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { projectSaleOfferConsumerDocument, projectSaleOfferConsumerFile, saleOfferConsumerBase, saleOfferConsumerPaths } from './sale-offer-consumer-exports.mjs';
 import { normalizeCashPreparationCheckout } from './cash-preparation-source-history.mjs';
 import path from 'node:path';
+import { realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
-import { createGitReader } from './git-source.mjs';
+import { createGitReader, gitSourceIdentity } from './git-source.mjs';
 import reviewedTooling from './validation-tooling.json' with { type: 'json' };
 import {cashConsumerBase,projectCashConsumerFile,projectCashConsumerDocument,withCashConsumerScope} from '../../scripts/finance/cash-consumer-v1.mjs';
 import {withPreparationScope} from '../../scripts/sales/preparation-history-v1.mjs';
@@ -106,6 +107,18 @@ const reuseCandidateHashes = Object.freeze({
 });
 // END H1A V2 CANDIDATE HASHES
 const textHash = bytes => createHash('sha256').update(text(bytes)).digest('hex');
+// These tests already belong to the capture and H1A scopes. Keep both
+// historical guards intact and require the current pair in the live gate.
+const workflowTest = 'test/ci/github-v1.test.mjs';
+const captureTest = 'test/inventory/capture-authority-v2.test.mjs';
+const matrixHashes = Object.freeze({
+  [workflowTest]: '866a6ed56d16aa7251950bf8c65b0d4e51731165394226de9393277f96fbed0f',
+  [captureTest]: '85639c5d61795bcca1c9431558241ffe49467dcf5063106fbb11e0bfeb64d8e8',
+});
+function projectMatrixTest(file, bytes) {
+  if (!Object.hasOwn(matrixHashes, file) || textHash(bytes) !== matrixHashes[file]) return bytes;
+  return source('e6ea3d4176a9c518d80f8eaa46e2a1f9c69c80a9')(file);
+}
 // Adapt only this reviewed test; frozen H1A expectations remain unchanged.
 const admissionTest = 'test/inventory/capture-authority-v2-admission.test.mjs';
 function projectAdmissionTest(file, bytes) {
@@ -113,12 +126,53 @@ function projectAdmissionTest(file, bytes) {
   return source('00ab063c7772901036d16856000c2a055c385786')(file);
 }
 export function projectReuseCandidateFile(file, bytes) {
+  bytes = projectMatrixTest(file, bytes);
   bytes=projectPwaTelemetryFile(file,bytes);
   bytes=projectAdmissionTest(file,bytes);
   bytes=projectOperationalFile(file,bytes);
   bytes=projectCashConsumerFile(file,bytes);
   if (!reuseProjectionFiles.has(file) || textHash(bytes) !== reuseCandidateHashes[file]) return bytes;
   return Buffer.from(source(reuseCandidateBase)(file));
+}
+// A native reader proves the entire immutable revision. A wrapped reader
+// must instead prove one coherent tooling set for the reviewed Identity cut.
+const matrixBase = '5fb024edb0e12dbbf85d9eacb7d473abcf2048d2';
+const id02Admission = 'c6739731d8f94916014039bc98f3b736af79a594';
+const identityCuts = [
+  '1b39f102ba453b2040dffccf030096fb8679d705', id02Admission,
+  '56b861d13c483eafdfa69a08b5f7b58a9dd788eb', 'b0c742ca4cebdf70afffd2bf8b6dbb485c059186',
+];
+const id02Test = 'test/identity/internal-auth-v3-admission.test.mjs';
+function repositoryWorkflow(read, registry, admission, extendedId02, local) {
+  const identity = !local && gitSourceIdentity(read);
+  if (identity) {
+    assert.equal(identity.root, realpathSync(root), 'H1A_V2_REPOSITORY_ROOT');
+    try {
+      execFileSync('git', ['-C', root, '--no-replace-objects', 'merge-base', '--is-ancestor',
+        identity.revision, matrixBase], { windowsHide: true, stdio: 'pipe' });
+    } catch (error) {
+      if (error.status === 1) return;
+      throw error;
+    }
+    return source(matrixBase)(workflowTest);
+  }
+  const cut = !local && identityCuts.find(revision => source(revision)('registry/contracts.json').equals(registry));
+  if (!cut && !extendedId02) return;
+  const initial = source(cut || id02Admission);
+  const helper = 'tools/architecture/validation-history.mjs';
+  const fixture = 'test/ci/pwa-telemetry-admission-v1.test.mjs';
+  const verifier = read(helper);
+  if (!local && initial(helper).equals(verifier)) {
+    if (admission) assert(admission.equals(initial(id02Test)), 'ID02_TOOLING:' + id02Test);
+    for (const file of [captureTest, toolingReference, fixture])
+      assert(Buffer.from(read(file)).equals(initial(file)), 'ID02_TOOLING:' + file);
+    return initial(workflowTest);
+  }
+  if (admission) assert.equal(textHash(admission), textHash(source(matrixBase)(id02Test)), 'ID02_TOOLING:' + id02Test);
+  assert.equal(textHash(read(captureTest)), matrixHashes[captureTest], 'ID02_TOOLING:' + captureTest);
+  assert.equal(text(read(toolingReference)), toolingReferenceText, 'ID02_TOOLING:' + toolingReference);
+  assert.equal(toolingFingerprint(helper, verifier), toolingHashes[helper], 'ID02_TOOLING:' + helper);
+  assert.equal(toolingFingerprint(fixture, read(fixture)), toolingHashes[fixture], 'ID02_TOOLING:' + fixture);
 }
 // Only callers checking repository paths need the additions to the live tree.
 export function withRepositoryValidationScope(paths, readSource, { local = false } = {}) {
@@ -127,21 +181,30 @@ export function withRepositoryValidationScope(paths, readSource, { local = false
   const registry = read(registryFile);
   const pwaPaths = pwaTelemetryHistoricalPaths(registry);
   const candidates = new Set([...paths, ...pwaPaths]);
-  const extendedRegistry = includeInternalAuthV3Paths(candidates, registry, read);
+  let admission;
+  const extendedRegistry = includeInternalAuthV3Paths(candidates, registry, file => {
+    const bytes = read(file);
+    if (file === id02Test) admission = Buffer.from(bytes);
+    return bytes;
+  });
   const id03 = extendedRegistry && (extendedRegistry.planned.some(row => row.materializeIn === 'ID-03') ||
     extendedRegistry.contracts.some(row => row.id === 'identity.internal-auth.v4'));
-  const allowed = withReuseCandidateScope(candidates, file => {
+  const historicalWorkflow = repositoryWorkflow(read, registry, admission, extendedRegistry && !id03, local);
+  const allowed = checkReuseCandidateScope(candidates, file => {
     if (file === registryFile) return registry;
     const bytes = read(file);
     if (id03 && file === 'identity/README.md') return beforeInternalAuthV3(file, bytes);
     return file === 'identity/index.json' && extendedRegistry
       ? projectExtendedIdentityIndex(bytes, extendedRegistry) : bytes;
-  });
+  }, historicalWorkflow);
   if (pwaPaths.length) includeLaterAdmissionPaths(allowed, registry);
   includeCompletedTypesPaths(allowed, read);
   return allowed;
 }
 export function withReuseCandidateScope(paths, read) {
+  return checkReuseCandidateScope(paths, read);
+}
+function checkReuseCandidateScope(paths, read, historicalWorkflow) {
   return withOperationalScope(paths,read,(paths,read)=>{
   // A synchronous invocation reads each current input once. Neither these
   // bytes nor successful checks survive this call or become cached approval.
@@ -168,7 +231,11 @@ export function withReuseCandidateScope(paths, read) {
   assert.deepEqual(Object.keys(reuseCandidateHashes), reuseCandidateFiles, 'H1A_V2_SCOPE_INVENTORY');
   for (const file of reuseCandidateFiles) {
     const bytes = file === 'registry/contracts.json' ? registry : read(file);
-    assert.equal(textHash(bytes), reuseCandidateHashes[file], 'H1A_V2_SCOPE_BYTES:' + file);
+    if (file === workflowTest) {
+      if (historicalWorkflow) assert(Buffer.from(bytes).equals(historicalWorkflow), 'H1A_V2_SCOPE_BYTES:' + file);
+      else assert.equal(textHash(bytes), matrixHashes[file], 'H1A_V2_SCOPE_BYTES:' + file);
+    }
+    assert.equal(textHash(projectMatrixTest(file, bytes)), reuseCandidateHashes[file], 'H1A_V2_SCOPE_BYTES:' + file);
   }
   return new Set([...paths, ...reuseCandidateFiles]);
   });
@@ -467,7 +534,7 @@ const toolingPaths = Object.freeze([
   'scripts/licensing/prepare-cash-resumption-v1.mjs',
   'test/licensing/cash-resumption-v1.test.mjs',
 ]);
-const toolingReferenceSha256 = '1a868ee275ddcbf82270f99effa0e2af767c59d90a52cca24ddd577b0fdb27e4';
+const toolingReferenceSha256 = '456dbe350afca80eba2b561e0bac9b850a82f6953452115d3dcb18b2af818868';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';
@@ -502,6 +569,8 @@ export function projectValidationTooling(file, bytes) {
 }
 export function validateValidationTooling(read) {
   assert.equal(text(read(toolingReference)), toolingReferenceText, 'VALIDATION_TOOLING_REFERENCE_DRIFT');
+  for (const file of [workflowTest, captureTest])
+    assert.equal(textHash(read(file)), matrixHashes[file], 'VALIDATION_TOOLING_DRIFT:' + file);
   for (const file of toolingPaths) {
     const expected=toolingHashes[file], bytes=read(file), actual=toolingFingerprint(file,bytes);
     if(actual===expected)continue;
