@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {beforeCae} from '../../tools/architecture/cae-history.mjs';
 import test from 'node:test';
 import {parse} from 'yaml';
 import {decimal,mul,divide,fixed,cents,amount,largestRemainder} from '../../scripts/sales/decimal-v2.mjs';
@@ -12,7 +13,8 @@ import {base,registry,context,files,roots,surfaces,intentions,sourceMetadata,ins
 import {corpus,replacement,size,authorityCase,refresh} from '../../scripts/sales/manual-discount-vectors-v1.mjs';
 
 const previous=createGitReader()(process.cwd(),base);
-const live=worktreeReader(process.cwd());
+const rawCae=worktreeReader(process.cwd());
+const live=path=>beforeCae(path,rawCae(path));
 const ctx=context(live),json=ctx.document;
 const sourceA=createGitReader()(process.cwd(),'c3f8745d9f587a94e5ea28651fb7de2ddea036ae');
 const policy=json(files.rules),v=json(files.vectors);

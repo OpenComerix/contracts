@@ -1,0 +1,463 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/fiscal/http/shared/v1/fiscal-operations-v1.schema.json",
+  "title": "Fiscal user commands and restricted projections",
+  "$defs": {
+    "Status": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operation_id","revision","changed_at","state"],
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
+            "changed_at": {"type":"string","format":"date-time","pattern":"Z$"},
+            "state": {"enum":["pending","unknown","requires_attention","rejected"]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operation_id","revision","changed_at","state","document_id"],
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
+            "changed_at": {"type":"string","format":"date-time","pattern":"Z$"},
+            "state": {"const":"authorized"},
+            "document_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        }
+      ]
+    },
+    "Document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "document_id",
+        "original_sha256",
+        "issued_on",
+        "fiscal_point",
+        "document_type",
+        "number",
+        "cae",
+        "cae_expires_on",
+        "total_ars"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "document_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "original_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+        "issued_on": {"type":"string","format":"date"},
+        "fiscal_point": {"type":"integer","minimum":1,"maximum":99999},
+        "document_type": {"enum":["001","006","011"]},
+        "number": {"type":"integer","minimum":1,"maximum":99999999},
+        "cae": {"type":"string","pattern":"^[0-9]{14}$"},
+        "cae_expires_on": {"type":"string","format":"date"},
+        "total_ars": {
+          "$ref": "../../../../sales/http/shared/v6/sales-resolved-snapshot-v6.schema.json#/$defs/Sale/properties/totals/properties/commercial_total"
+        }
+      }
+    },
+    "Representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "document_id",
+        "original_sha256",
+        "representation_id",
+        "template_id",
+        "template_version",
+        "representation_sha256"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "document_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "original_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+        "representation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "template_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "template_version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "representation_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"}
+      }
+    },
+    "CopyRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_id","representation_id","representation_sha256","reason","previous_output","confirmed"],
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "representation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "representation_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F](?:[^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"
+        },
+        "previous_output": {"enum":["known","uncertain"]},
+        "confirmed": {"const":true}
+      }
+    },
+    "Copy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "document_id",
+        "original_sha256",
+        "copy_id",
+        "representation_id",
+        "representation_sha256",
+        "created_at"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "document_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "original_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+        "copy_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "representation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "representation_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+        "created_at": {"type":"string","format":"date-time","pattern":"Z$"}
+      }
+    },
+    "Change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected_version","reason","environment","issuer_profile_id","issuer_profile_version","issuer_revision_id"],
+      "properties": {
+        "expected_version": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F](?:[^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"
+        },
+        "environment": {"const":"laboratory"},
+        "issuer_profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer_profile_version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "Settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "issuer_profile_id",
+        "issuer_profile_version",
+        "issuer_revision_id",
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "fiscal_point",
+        "document_types",
+        "expected_version",
+        "reason"
+      ],
+      "properties": {
+        "environment": {"const":"laboratory"},
+        "issuer_profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer_profile_version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "pos_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "fiscal_point": {"type":"integer","minimum":1,"maximum":99999},
+        "document_types": {"type":"array","items":{"enum":["001","006","011"]},"minItems":1,"maxItems":3,"uniqueItems":true},
+        "expected_version": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F](?:[^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"
+        }
+      }
+    },
+    "Configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "issuer_profile_id",
+        "issuer_profile_version",
+        "issuer_revision_id",
+        "branch_id",
+        "pos_id",
+        "device_id",
+        "fiscal_point",
+        "document_types",
+        "version",
+        "certificates"
+      ],
+      "properties": {
+        "environment": {"const":"laboratory"},
+        "issuer_profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer_profile_version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "pos_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "fiscal_point": {"type":"integer","minimum":1,"maximum":99999},
+        "document_types": {"type":"array","items":{"enum":["001","006","011"]},"minItems":1,"maxItems":3,"uniqueItems":true},
+        "version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "certificates": {"type":"array","items":{"$ref":"#/$defs/Certificate"}}
+      }
+    },
+    "Certificate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "issuer_profile_id",
+        "issuer_profile_version",
+        "issuer_revision_id",
+        "certificate_id",
+        "version",
+        "state",
+        "valid_from",
+        "valid_to",
+        "fingerprint_sha256"
+      ],
+      "properties": {
+        "environment": {"const":"laboratory"},
+        "issuer_profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer_profile_version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "certificate_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "state": {"enum":["pending","active","expiring","expired","replaced","revoked"]},
+        "valid_from": {"oneOf":[{"type":"string","format":"date-time","pattern":"Z$"},{"type":"null"}]},
+        "valid_to": {"oneOf":[{"type":"string","format":"date-time","pattern":"Z$"},{"type":"null"}]},
+        "fingerprint_sha256": {"oneOf":[{"type":"string","pattern":"^[a-f0-9]{64}$"},{"type":"null"}]}
+      }
+    },
+    "UploadRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_version",
+        "reason",
+        "environment",
+        "issuer_profile_id",
+        "issuer_profile_version",
+        "issuer_revision_id",
+        "content_sha256",
+        "content_bytes",
+        "replaces_certificate_id"
+      ],
+      "properties": {
+        "expected_version": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F](?:[^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"
+        },
+        "environment": {"const":"laboratory"},
+        "issuer_profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer_profile_version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "content_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+        "content_bytes": {"type":"integer","minimum":1,"maximum":20971520},
+        "replaces_certificate_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            {"type":"null"}
+          ]
+        }
+      }
+    },
+    "Upload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["upload_id","expires_at","method","upload_url"],
+      "properties": {
+        "upload_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "expires_at": {"type":"string","format":"date-time","pattern":"Z$"},
+        "method": {"const":"PUT"},
+        "upload_url": {"type":"string","format":"uri","pattern":"^https://","maxLength":8192}
+      }
+    },
+    "Import": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_version",
+        "reason",
+        "environment",
+        "issuer_profile_id",
+        "issuer_profile_version",
+        "issuer_revision_id",
+        "content_sha256",
+        "content_bytes",
+        "upload_id"
+      ],
+      "properties": {
+        "expected_version": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F](?:[^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"
+        },
+        "environment": {"const":"laboratory"},
+        "issuer_profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer_profile_version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "content_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+        "content_bytes": {"type":"integer","minimum":1,"maximum":20971520},
+        "upload_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    }
+  }
+}

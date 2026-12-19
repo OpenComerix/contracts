@@ -1,0 +1,70 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Fiscal CAE flow",
+    "version": "2.0.0",
+    "license": {"name":"Proprietary"},
+    "description": "Fiscal consumes the directed command from Sales and publishes minimal notices to Sales. Verify each transition against the authorized private source. No result publication on a second queue."
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "commands": {
+      "address": "fiscal.commands",
+      "messages": {"issue":{"$ref":"#/components/messages/fiscal.issue-cae.v1"}},
+      "x-producer": "sales-pos",
+      "x-consumer": "fiscal-arca",
+      "x-queue": "fiscal.cae"
+    },
+    "events": {
+      "address": "fiscal.events",
+      "messages": {
+        "authorized": {"$ref":"#/components/messages/fiscal.document.authorized.v2"},
+        "rejected": {"$ref":"#/components/messages/fiscal.document.rejected.v2"}
+      },
+      "x-producer": "fiscal-arca",
+      "x-consumer": "sales-pos",
+      "x-queue": "sales.cae"
+    }
+  },
+  "operations": {
+    "issue": {
+      "action": "receive",
+      "channel": {"$ref":"#/channels/commands"},
+      "messages": [{"$ref":"#/channels/commands/messages/issue"}]
+    },
+    "authorized": {
+      "action": "send",
+      "channel": {"$ref":"#/channels/events"},
+      "messages": [{"$ref":"#/channels/events/messages/authorized"}]
+    },
+    "rejected": {"action":"send","channel":{"$ref":"#/channels/events"},"messages":[{"$ref":"#/channels/events/messages/rejected"}]}
+  },
+  "components": {
+    "messages": {
+      "fiscal.issue-cae.v1": {
+        "name": "fiscal.issue-cae.v1",
+        "contentType": "application/json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {"$ref":"../../../fiscal/commands/v1/fiscal.issue-cae.v1.schema.json"}
+        }
+      },
+      "fiscal.document.authorized.v2": {
+        "name": "fiscal.document.authorized.v2",
+        "contentType": "application/json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {"$ref":"../../../fiscal/events/v2/fiscal.document.authorized.v2.schema.json"}
+        }
+      },
+      "fiscal.document.rejected.v2": {
+        "name": "fiscal.document.rejected.v2",
+        "contentType": "application/json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {"$ref":"../../../fiscal/events/v2/fiscal.document.rejected.v2.schema.json"}
+        }
+      }
+    }
+  }
+}

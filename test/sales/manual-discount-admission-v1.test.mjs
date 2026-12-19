@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {beforeCae} from '../../tools/architecture/cae-history.mjs';
 import test from 'node:test';
 import {parse} from 'yaml';
 import {createGitReader} from '../../tools/architecture/git-source.mjs';
@@ -13,7 +14,8 @@ import {sourceCommit,expectedMetadata,semanticPaths,checkInitial,revisionArgumen
 
 const git=createGitReader();
 const source=context(git(process.cwd(),sourceCommit)).read;
-const previous=git(process.cwd(),base),current=worktreeReader(process.cwd());
+const previous=git(process.cwd(),base),raw=worktreeReader(process.cwd());
+const current=path=>beforeCae(path,raw(path));
 const wf='.github/workflows/ci.yml',map='sales/README.md';
 const verifier='scripts/sales/manual-discount-admission-v1.mjs';
 const sourceTest='test/sales/manual-discount-v1.test.mjs';
@@ -107,6 +109,8 @@ test('A and B independently project the exact preceding state. Mixed revisions a
     }
   }
   const adapted=source(sourceTest).toString()
+    .replace("import assert from 'node:assert/strict';","import assert from 'node:assert/strict';\nimport {beforeCae} from '../../tools/architecture/cae-history.mjs';")
+    .replace('const live=worktreeReader(process.cwd());','const rawCae=worktreeReader(process.cwd());\nconst live=path=>beforeCae(path,rawCae(path));')
     .replace('const ctx=context(live),json=ctx.document;',
       "const ctx=context(live),json=ctx.document;\nconst sourceA=createGitReader()(process.cwd(),'"+sourceCommit+"');")
     .replace('metadata)assert.deepEqual(json(path),value,path);','metadata)assert.deepEqual(JSON.parse(sourceA(path)),value,path);')

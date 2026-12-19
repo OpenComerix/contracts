@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/fiscal/http/shared/v1/cae-state-v1.schema.json",
+  "title": "Operation-scoped private CAE recovery",
+  "$defs": {
+    "pending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step","state","revision","transition_id","changed_at","evidence_ref","next_check_at"],
+      "properties": {
+        "step": {"$ref":"../../../../sales/http/shared/v1/cae-intention-v1.schema.json#/$defs/Step"},
+        "state": {"const":"pending"},
+        "revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "transition_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "changed_at": {"type":"string","format":"date-time","pattern":"Z$"},
+        "evidence_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "next_check_at": {"type":"string","format":"date-time","pattern":"Z$"}
+      }
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step","state","revision","transition_id","changed_at","evidence_ref","next_check_at"],
+      "properties": {
+        "step": {"$ref":"../../../../sales/http/shared/v1/cae-intention-v1.schema.json#/$defs/Step"},
+        "state": {"const":"unknown"},
+        "revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "transition_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "changed_at": {"type":"string","format":"date-time","pattern":"Z$"},
+        "evidence_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "next_check_at": {"type":"string","format":"date-time","pattern":"Z$"}
+      }
+    },
+    "requires_attention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step","state","revision","transition_id","changed_at","evidence_ref","attention_ref"],
+      "properties": {
+        "step": {"$ref":"../../../../sales/http/shared/v1/cae-intention-v1.schema.json#/$defs/Step"},
+        "state": {"const":"requires_attention"},
+        "revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "transition_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "changed_at": {"type":"string","format":"date-time","pattern":"Z$"},
+        "evidence_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "attention_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "authorized": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step","state","revision","transition_id","changed_at","evidence_ref","result","result_sha256"],
+      "properties": {
+        "step": {"$ref":"../../../../sales/http/shared/v1/cae-intention-v1.schema.json#/$defs/Step"},
+        "state": {"const":"authorized"},
+        "revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "transition_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "changed_at": {"type":"string","format":"date-time","pattern":"Z$"},
+        "evidence_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "result": {
+          "allOf": [
+            {"$ref":"../../../../fiscal/commands/v1/fiscal.issue-cae.result.v1.schema.json"},
+            {"properties":{"status":{"const":"succeeded"}}}
+          ]
+        },
+        "result_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"}
+      }
+    },
+    "rejected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step","state","revision","transition_id","changed_at","evidence_ref","result","result_sha256"],
+      "properties": {
+        "step": {"$ref":"../../../../sales/http/shared/v1/cae-intention-v1.schema.json#/$defs/Step"},
+        "state": {"const":"rejected"},
+        "revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "transition_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "changed_at": {"type":"string","format":"date-time","pattern":"Z$"},
+        "evidence_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "result": {
+          "allOf": [
+            {"$ref":"../../../../fiscal/commands/v1/fiscal.issue-cae.result.v1.schema.json"},
+            {"properties":{"status":{"const":"failed"}}}
+          ]
+        },
+        "result_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"}
+      }
+    },
+    "Status": {
+      "oneOf": [
+        {"$ref":"#/$defs/pending"},
+        {"$ref":"#/$defs/unknown"},
+        {"$ref":"#/$defs/requires_attention"},
+        {"$ref":"#/$defs/authorized"},
+        {"$ref":"#/$defs/rejected"}
+      ]
+    }
+  }
+}

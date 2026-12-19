@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/tax-compliance/http/shared/v1/cae-issuer-v1.schema.json",
+  "title": "Effective fiscal profile and activity of one establishment",
+  "$defs": {
+    "Snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer","establishment","fiscal_date","captured_at"],
+      "properties": {
+        "issuer": {"$ref":"../v2/sale-issuer-v2.schema.json#/$defs/Snapshot"},
+        "establishment": {"$ref":"tax-profile-v1.schema.json#/$defs/Declaration/properties/establishments/items"},
+        "fiscal_date": {"type":"string","format":"date"},
+        "captured_at": {"type":"string","format":"date-time","pattern":"Z$"}
+      }
+    },
+    "Response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision","snapshot"],
+      "properties": {
+        "decision": {"$ref":"../../../../identity/http/shared/v1/cae-authority-v1.schema.json#/$defs/CaptureDecision"},
+        "snapshot": {"$ref":"#/$defs/Snapshot"}
+      }
+    }
+  }
+}

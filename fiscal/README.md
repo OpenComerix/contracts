@@ -1,0 +1,16 @@
+# Fiscal · CAE de laboratorio
+
+F2-04A registra la fuente como `planned` en el [índice derivado](index.json). La admisión conjunta y la CI completa preceden a cualquier consumo. El perfil sigue `pending_profile`, `sales_v3` continúa bloqueado y las altas productivas permanecen desactivadas. Los tres borradores anteriores siguen en `draft`. Contingencia corresponde a F2-18.
+
+## Mapa de la operación
+
+- Sales conserva el evento comercial original y la obligación por organización y operación. El [puerto privado](../sales/http/private/v1/cae-intention-v1.yaml) entrega la proyección mínima y revalida el paso antes del efecto. El [comando](commands/v1/fiscal.issue-cae.v1.schema.json) exige corroboración contra esa fuente.
+- [Identity](../identity/http/private/v1/cae-authority-v1.yaml) verifica la autoridad y la captura del domicilio comercial. [Tax](../tax-compliance/http/private/v1/cae-issuer-v1.yaml) aporta perfil efectivo, domicilio fiscal e inicio del establecimiento. Los [perfiles de servicio](../identity/http/private/v15/identity-internal-auth-v15.yaml) aíslan direcciones y propósitos.
+- Fiscal determina la elegibilidad y conserva la serie, los intentos y el [resultado terminal](commands/v1/fiscal.issue-cae.result.v1.schema.json). El [flujo asíncrono](events/v2/cae-flow-v2.asyncapi.yaml) separa el comando de los avisos. Sales coteja cada aviso con la [lectura privada](http/private/v1/cae-result-v1.yaml), también disponible ante pérdida del aviso. Un fallo de lectura no implica rechazo.
+- La [fachada Gateway](http/public/v1/fiscal-v1.yaml) y el [puerto delegado](http/private/v1/fiscal-delegated-v1.yaml) exigen autorización vigente para configuración, custodia, documento, representación y copia. La [política](http/shared/v1/cae-policy-v1.json) fija presupuestos, huellas y transiciones. El [catálogo de dominio](http/shared/v1/fiscal-errors-v1.json) complementa las entradas transversales de v13 en el cierre HTTP.
+
+## Verificación
+
+Desde la raíz de Contracts, con Node 24.21.0 y pnpm 12.4.2, instalar con `pnpm install --frozen-lockfile --ignore-scripts --prefer-offline`. Ejecutar `node --test test/sales/cae-v1.test.mjs` y `node scripts/fiscal/cae-check-v1.mjs .ci-artifacts/sales-v2-cae-local` con directorio de salida nuevo. El segundo genera vectores y comprueba tipos, AsyncAPI y Redocly. En el contenedor Sourcemeta 16.10.0, con la raíz montada en solo lectura, ejecutar `sh scripts/fiscal/validate-cae-v1.sh .ci-artifacts/sales-v2-cae-local`.
+
+La [muestra sintética](fixtures/cae/v1/cases.json) fija para la prueba los bytes UTF-8 de `JSON.stringify(original)`. Producción debe conservar los bytes recibidos. El perfil separado `CAE_LAB` solo ejercita relaciones contractuales. La prueba no acredita ejecución, firma, SQL, custodia, impresión ni homologación. Aplican también referencias, arquitectura, registro, impacto y consumidores del propietario.

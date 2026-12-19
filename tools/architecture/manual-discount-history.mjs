@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {beforeCae} from './cae-history.mjs';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
 import {sha256} from './consumer-gate.mjs';
@@ -57,6 +58,7 @@ function matches(path,bytes,options,revision=pins) {
 }
 
 export function checkDiscountMetadata(path,bytes) {
+  bytes=beforeCae(path,bytes);
   if(metadata.has(path))assert(matches(path,bytes,undefined,admitted),'DISCOUNT_METADATA:'+path);
   return bytes;
 }
@@ -64,6 +66,7 @@ export function checkDiscountMetadata(path,bytes) {
 // One-file compatibility for earlier metadata readers. Never infer coverage of
 // the rest of the union from a registry pin.
 export function beforeDiscount(path,bytes,options) {
+  bytes=beforeCae(path,bytes,options);
   return metadata.has(path)&&(matches(path,bytes,options)||matches(path,bytes,options,admitted))
     ? previous(path):bytes;
 }
