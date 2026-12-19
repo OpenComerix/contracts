@@ -1,6 +1,6 @@
 # Fiscal · CAE de laboratorio
 
-F2-04A registra la fuente como `planned` en el [índice derivado](index.json). La admisión conjunta y la CI completa preceden a cualquier consumo. El perfil sigue `pending_profile`, `sales_v3` continúa bloqueado y las altas productivas permanecen desactivadas. Los tres borradores anteriores siguen en `draft`. Contingencia corresponde a F2-18.
+F2-04A admite las 21 raíces de la fuente `9446c1c3c184efec3f81a401775b00cf56d79057` en el [registro](../registry/contracts.json). El [índice fiscal](index.json) identifica las de este dominio. El estado `active` exige además la CI completa de la revisión conjunta antes de cualquier consumo. El perfil sigue `pending_profile`, `sales_v3` continúa bloqueado y las altas productivas permanecen desactivadas. Los tres borradores anteriores siguen en `draft`. Contingencia corresponde a F2-18.
 
 ## Mapa de la operación
 
@@ -10,6 +10,8 @@ F2-04A registra la fuente como `planned` en el [índice derivado](index.json). L
 - La [fachada Gateway](http/public/v1/fiscal-v1.yaml) y el [puerto delegado](http/private/v1/fiscal-delegated-v1.yaml) exigen autorización vigente para configuración, custodia, documento, representación y copia. La [política](http/shared/v1/cae-policy-v1.json) fija presupuestos, huellas y transiciones. El [catálogo de dominio](http/shared/v1/fiscal-errors-v1.json) complementa las entradas transversales de v13 en el cierre HTTP.
 
 ## Verificación
+
+Para la admisión ejecutar `node --test test/sales/cae-admission-v1.test.mjs`. Con la fuente en HEAD y la admisión aún local, `node scripts/fiscal/cae-admission-v1.mjs` verifica el candidato. Con la admisión confirmada, usar `--revision` y el SHA completo del checkout. La CI exige que coincida con `GITHUB_SHA`. El verificador coteja una vez el cierre conjunto de contratos y dependencias. La evidencia local queda separada de la publicación y la CI.
 
 Desde la raíz de Contracts, con Node 24.21.0 y pnpm 12.4.2, instalar con `pnpm install --frozen-lockfile --ignore-scripts --prefer-offline`. Ejecutar `node --test test/sales/cae-v1.test.mjs` y `node scripts/fiscal/cae-check-v1.mjs .ci-artifacts/sales-v2-cae-local` con directorio de salida nuevo. El segundo genera vectores y comprueba tipos, AsyncAPI y Redocly. En el contenedor Sourcemeta 16.10.0, con la raíz montada en solo lectura, ejecutar `sh scripts/fiscal/validate-cae-v1.sh .ci-artifacts/sales-v2-cae-local`.
 

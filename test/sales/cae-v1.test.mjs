@@ -11,7 +11,8 @@ import {digest,change,terminal,uid,corpus,humanCase,problem,transientFields} fro
 
 const previous=createGitReader()(process.cwd(),base);
 const raw=worktreeReader(process.cwd());
-const prior=JSON.parse(previous(registryFile)),current=read(registryFile);
+const sourceA=createGitReader()(process.cwd(),'9446c1c3c184efec3f81a401775b00cf56d79057');
+const prior=JSON.parse(previous(registryFile)),current=JSON.parse(sourceA(registryFile));
 const policy=read(files.policy),fixture=read(files.cases);
 const wf='.github/workflows/ci.yml';
 const failure=fn=>assert.throws(fn,assert.AssertionError);
@@ -24,7 +25,7 @@ test('F2-04A adds precisely the source intentions, preserves published bytes, dr
   assert.equal(surfaces.length,7);
   assert.equal(new Set(roots).size,roots.length);
   const metadata=sourceMetadata(prior);
-  for(const [path,value] of metadata)assert.deepEqual(JSON.parse(raw(path)),value,path);
+  for(const [path,value] of metadata)assert.deepEqual(JSON.parse(sourceA(path)),value,path);
   const drafts=prior.contracts.filter(row=>row.domain==='fiscal');
   assert.deepEqual(drafts.map(row=>row.status),['draft','draft','draft']);
   const retained=new Set([...prior.contracts,...prior.preservedFiles].map(row=>row.path));
@@ -707,7 +708,7 @@ test('real workflow retains 23 job identities, complete validation and every nat
   const oldLine=baseline.split('\n').find(line=>line.endsWith(priorNative));
   const expected=baseline.replace(prior,prior+'\n          '+check)
     .replace(oldLine,oldLine+'\n      - name: Validate CAE contracts and vectors\n'+oldLine.replace(priorNative,native));
-  const workflow=raw(wf).toString();
+  const workflow=sourceA(wf).toString();
   const critical=['node --test --test-reporter=tap --test-concurrency=2 test/sales/*.test.mjs',
     check,prior,native,'for path in .ci-artifacts/sales-v2-*/; do','pnpm contracts:types:check',
     'tar -xzf "$RUNNER_TEMP/validate_sales_contracts/artifacts.tgz"'];

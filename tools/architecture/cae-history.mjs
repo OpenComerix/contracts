@@ -40,26 +40,44 @@ const pins=new Map(Object.entries({
 }));
 export const caePaths=Object.freeze([...pins.keys()]);
 
-function matches(path,bytes,options) {
+const admitted=new Map(Object.entries({
+  ".github/workflows/ci.yml": "32b29aca763ce3a356a7d144bf162911fc340a28580fd999c111eac06dfc5293",
+  "fiscal/README.md": "40aee6ffddcdaca8988b75d9e296739d4edf3f4842c8868f46d6e40bebbe4591",
+  "fiscal/index.json": "a5f6d09351527db46c22d337bad898d0cc59afdaf18a3bf9e32a087334d3c19e",
+  "identity/index.json": "911dcc6163508abcd40b298a25931aefbd861aa0845f460579cc42e0fc67421a",
+  "registry/contracts.json": "b83d33ae841238457a23c1d6e0f7d811ee4ca3a105a2c639e1752364ec38dcee",
+  "sales/index.json": "d19c7d416ce5cde903f62b3cc1dbf56dc6f1be455af6bc9bbb079cb8df55dee1",
+  "tax-compliance/index.json": "6759264e97980f7a5d66bc69511911ee4befd1edff5d4cb1ea4f43de7ed87d7a"
+}));
+export const admittedHash=admitted.get(registry);
+
+function matches(path,bytes,options,revision=pins) {
   if(!Buffer.isBuffer(bytes)||!pins.has(path))return false;
   const value=options?.local&&process.platform==='win32'&&bytes.includes('\r\n')
     ?Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1'):bytes;
-  return sha256(value)===pins.get(path);
+  return sha256(value)===(revision.get(path)??pins.get(path));
+}
+
+export function checkCaeMetadata(path,bytes) {
+  if(admitted.has(path))assert(matches(path,bytes,undefined,admitted),'CAE_METADATA:'+path);
+  return bytes;
 }
 
 // Project only the supplied exact metadata value. A registry pin alone never
 // approves other inputs. Scope validation below reads all co-inputs once.
 export function beforeCae(path,bytes,options) {
-  return metadata.has(path)&&matches(path,bytes,options)?previous(path):bytes;
+  return metadata.has(path)&&(matches(path,bytes,options)||matches(path,bytes,options,admitted))
+    ?previous(path):bytes;
 }
 
 export function caeScope(bytes,read,options) {
-  if(!matches(registry,bytes,options))return {registry:bytes,read,paths:[]};
+  const revision=matches(registry,bytes,options)?pins:admitted;
+  if(revision===admitted&&!matches(registry,bytes,options,admitted))return {registry:bytes,read,paths:[]};
   const seen=new Map([[registry,Buffer.from(bytes)]]);
   for(const path of caePaths){
     if(path===registry)continue;
     const value=read(path);
-    assert(matches(path,value,options),'TAX_PROFILE_SOURCE_DRIFT:CAE:'+path);
+    assert(matches(path,value,options,revision),'TAX_PROFILE_SOURCE_DRIFT:CAE:'+path);
     seen.set(path,Buffer.from(value));
   }
   return {registry:previous(registry),paths:caePaths,
