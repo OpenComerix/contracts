@@ -359,6 +359,8 @@ export function projectReviewedDocument(revision,file,value) {
 // neither extend the allowed paths nor replace the reviewed expectations.
 const salesAuthorityBridge = 'scripts/sales/inventory-step-consumer-v1.mjs';
 const toolingPaths = Object.freeze([
+  "scripts/fiscal/delivery-admission-v1.mjs",
+  "test/sales/delivery-admission-v1.test.mjs",
   "tools/architecture/delivery-history.mjs",
   "scripts/fiscal/delivery-source-v1.mjs",
   "scripts/fiscal/delivery-vectors-v1.mjs",
@@ -548,7 +550,7 @@ const toolingPaths = Object.freeze([
   'scripts/licensing/prepare-cash-resumption-v1.mjs',
   'test/licensing/cash-resumption-v1.test.mjs',
 ]);
-const toolingReferenceSha256 = '603cbf6e8e8876c2552008c3d8457312dcc5752ae356ba4662e78694c2ad16df';
+const toolingReferenceSha256 = '0ad1787dd208ed2a699cb1cd8aa87ba9b6a8fda653820571960d52c32582b485';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';

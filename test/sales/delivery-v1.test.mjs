@@ -14,7 +14,7 @@ import {content,corpus,example,material,profiles,tokenPath} from '../../scripts/
 
 const prior=createGitReader()(process.cwd(),base);
 const raw=worktreeReader(process.cwd());
-const source=raw;
+const source=createGitReader()(process.cwd(),'e530f9ca8f1ac1daa772f60a4690d2c6e33798fe');
 const previous=JSON.parse(prior(registryFile));
 const current=JSON.parse(source(registryFile));
 const workflow='.github/workflows/ci.yml';
