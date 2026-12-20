@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {beforeDelivery} from '../../tools/architecture/delivery-history.mjs';
 import test from 'node:test';
 import {parse} from 'yaml';
 import {createGitReader} from '../../tools/architecture/git-source.mjs';
@@ -10,7 +11,8 @@ import {sourceCommit,expectedMetadata,checkInitial,revisionArgument,verifyAdmiss
   from '../../scripts/fiscal/cae-admission-v1.mjs';
 
 const git=createGitReader(),previous=git(process.cwd(),base),immutable=git(process.cwd(),sourceCommit);
-const raw=worktreeReader(process.cwd());
+const live=worktreeReader(process.cwd());
+const raw=path=>beforeDelivery(path,live(path));
 const wf='.github/workflows/ci.yml',map='fiscal/README.md';
 const verifier='scripts/fiscal/cae-admission-v1.mjs',sourceTest='test/sales/cae-v1.test.mjs';
 const command='node '+verifier+' --revision "$GITHUB_SHA"';
@@ -105,6 +107,8 @@ test('source A and admission B each require one coherent projection without stal
     }
   }
   const adapted=source(sourceTest).toString()
+    .replace("import assert from 'node:assert/strict';","import assert from 'node:assert/strict';\nimport {beforeDelivery} from '../../tools/architecture/delivery-history.mjs';")
+    .replace("const raw=worktreeReader(process.cwd());","const live=worktreeReader(process.cwd());\nconst raw=path=>beforeDelivery(path,live(path));")
     .replace('const prior=JSON.parse(previous(registryFile)),current=read(registryFile);',
       "const sourceA=createGitReader()(process.cwd(),'"+sourceCommit+"');\n"+
       'const prior=JSON.parse(previous(registryFile)),current=JSON.parse(sourceA(registryFile));')

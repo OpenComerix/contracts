@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/fiscal/http/shared/v1/fiscal-delivery-original-v1.schema.json",
+  "title": "Retained laboratory original and paired PDF manifest",
+  "$defs": {
+    "Original": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "profile",
+        "intention",
+        "transition",
+        "request_sha256",
+        "observation_sha256",
+        "issued_on",
+        "fiscal_point",
+        "document_type",
+        "number",
+        "cae",
+        "cae_expires_on",
+        "total_ars"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "profile": {
+          "const": "CAE_LAB"
+        },
+        "intention": {
+          "allOf": [
+            {
+              "$ref": "../../../../sales/http/shared/v1/cae-intention-v1.schema.json#/$defs/Intention"
+            },
+            {
+              "properties": {
+                "snapshot": {
+                  "properties": {
+                    "currency": {
+                      "const": "ARS"
+                    },
+                    "fiscal_context": {
+                      "properties": {
+                        "requested_document_profile": {
+                          "const": "CAE_LAB"
+                        },
+                        "issuer": {
+                          "properties": {
+                            "capture": {
+                              "properties": {
+                                "result": {
+                                  "properties": {
+                                    "vat_condition": {
+                                      "const": "registered"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "recipient": {
+                          "properties": {
+                            "recipient": {
+                              "properties": {
+                                "case": {
+                                  "const": "CFI"
+                                },
+                                "vat_condition": {
+                                  "const": "CF"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "transition": {
+          "$ref": "cae-state-v1.schema.json#/$defs/authorized"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "observation_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "issued_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "fiscal_point": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99999
+        },
+        "document_type": {
+          "const": "006"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99999999
+        },
+        "cae": {
+          "type": "string",
+          "pattern": "^[0-9]{14}$"
+        },
+        "cae_expires_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "total_ars": {
+          "$ref": "../../../../sales/http/shared/v6/sales-resolved-snapshot-v6.schema.json#/$defs/Sale/properties/totals/properties/commercial_total"
+        }
+      }
+    },
+    "Manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "profile",
+        "operation_id",
+        "document_id",
+        "original_sha256",
+        "representation_id",
+        "template_id",
+        "template_version",
+        "paper",
+        "orientation",
+        "language",
+        "notice",
+        "engine",
+        "engine_version",
+        "resources",
+        "original",
+        "copy"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "profile": {
+          "const": "CAE_LAB"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "document_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "original_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "representation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "template_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "template_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "paper": {
+          "const": "A4"
+        },
+        "orientation": {
+          "const": "portrait"
+        },
+        "language": {
+          "const": "es-AR"
+        },
+        "notice": {
+          "const": "LABORATORIO · SIN VALIDEZ FISCAL"
+        },
+        "engine": {
+          "const": "pdfkit"
+        },
+        "engine_version": {
+          "const": "0.21.0"
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "template_sha256",
+            "font",
+            "version",
+            "regular_sha256",
+            "bold_sha256"
+          ],
+          "properties": {
+            "template_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "font": {
+              "const": "Noto Sans"
+            },
+            "version": {
+              "const": "2.015"
+            },
+            "regular_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "bold_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "original": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "variant",
+            "watermark",
+            "content_type",
+            "content_bytes",
+            "content_sha256"
+          ],
+          "properties": {
+            "variant": {
+              "const": "original"
+            },
+            "watermark": {
+              "const": "ORIGINAL"
+            },
+            "content_type": {
+              "const": "application/pdf"
+            },
+            "content_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4194304
+            },
+            "content_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "copy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "variant",
+            "watermark",
+            "content_type",
+            "content_bytes",
+            "content_sha256"
+          ],
+          "properties": {
+            "variant": {
+              "const": "copy"
+            },
+            "watermark": {
+              "const": "REIMPRESIÓN"
+            },
+            "content_type": {
+              "const": "application/pdf"
+            },
+            "content_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4194304
+            },
+            "content_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

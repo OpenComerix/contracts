@@ -1,0 +1,911 @@
+{
+  "version": 1,
+  "environment": "laboratory",
+  "document_profile": "CAE_LAB",
+  "profile": "pending_profile",
+  "sales_v3": "blocked",
+  "production_enrollment": false,
+  "external_authority": false,
+  "runtime_demonstrated": false,
+  "actions": {
+    "getFiscalOutputStatus": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/operations/{operation_id}/output-status",
+      "scope": "pos",
+      "read": "fiscal.read",
+      "copy": "fiscal.copy",
+      "step_up": false
+    },
+    "prepareFiscalDelivery": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/operations/{operation_id}/deliveries",
+      "scope": "pos",
+      "read": "fiscal.read",
+      "copy": "fiscal.copy",
+      "step_up": false
+    },
+    "downloadFiscalDelivery": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/operations/{operation_id}/deliveries/{delivery_id}/content",
+      "scope": "pos",
+      "read": "fiscal.read",
+      "copy": "fiscal.copy",
+      "step_up": false
+    }
+  },
+  "limits": {
+    "workload_seconds": 300,
+    "delegation_seconds": 60,
+    "authority_ms": 2000,
+    "preparation_seconds": 300,
+    "replay_days": 7,
+    "json_utf8_bytes": 1048576,
+    "pdf_bytes": 4194304
+  },
+  "authority": [
+    "Keep fiscal-request-v1 and the exact v15 workload, delegation, action and permissions for getFiscalStatus, getFiscalDocument, getFiscalRepresentation and createFiscalCopy. No administrative action or ID-04 authority is accepted here.",
+    "Browser cookie to Gateway. Forward the origin session only to Identity over authenticated service channels. Validate exact allowed Origin when present and require Origin and CSRF on both public POST actions. Reject client-provided authority. Verify the original client signal against the current proven device. Require current MFA without new administration step-up. Never weaken administration.",
+    "Require exactly one branch_id and pos_id as lowercase UUIDv7 and no other selector. Deny by default. Validate active account, session, credential, organization, membership, proven device, exact branch and POS grants, grant and security versions before issuance and every check. Versions include revocation. Reconcile against the durable tenant, operation, selectors and preparation at Fiscal. Device or role alone grants nothing.",
+    "Original and status require fiscal.read. Copy preparation and content require fiscal.read and fiscal.copy together. Set copy_authorized only for both live grants. Only then expose a pending or last own copy scoped to account and membership. Never disclose another actor, key, reason or access reference in status.",
+    "Bind fiscal-delivery-request-v1 to operationId, uppercase method, literal validated public path with concrete UUIDv7 values, typed query, target media, purpose and variant. On POST bind JCS body_sha256 and an independent UUIDv7 key, taking purpose and variant from Prepare. On download bind X-OC-Fiscal-Intent, X-OC-Fiscal-Variant and X-OC-Fiscal-Delivery-SHA256, equal to the complete JCS Prepared digest. GET body and key are null.",
+    "Verify each v16 workload independently over authenticated TLS at dispatch and receipt. Require active issuer, ES256, kid, audience, type, generation, caller, purpose, iat and exp. Consume each jti once. Separate credentials and generations. Never retry with the same service token, grant business authority from it or fall back to a different profile.",
+    "Identity signs ES256 with the active kid for fiscal-arca.delivery-api and records jti, exact request hash, actor, signal, scope, session and versions. Fiscal verifies issuer, kid, time, audience, caller, action and request binding before accepting a single invocation. checkFiscalDeliveryAuthorization binds each fresh decision to that issuance and the exact resource. Only rechecks for that invocation may refer to the same delegation. No second dispatch.",
+    "Gateway checks checkFiscalDeliveryRelease with a new dedicated workload, originating session, issuance jti, exact request and signal after complete validation and immediately before disclosure. Accept only a matching request hash and current grants. Require copy_authorized again before releasing own copy status or either copy transfer. No forwarding the delegation to other services.",
+    "Deduct every wait including network, locks and verification since before the check on a monotonic clock. Require the least remaining decision, session, grant, credential, delegation and preparation lifetime when applicable, at most 2000 ms. Recheck on exhaustion before any read, effect, replay or disclosure. No stale authority or SQL locks over the network. Block known revocation before release."
+  ],
+  "integrity": [
+    "Read local state without issuance, reservation, reconciliation or rendering on GET. Only a corroborated authorized transition enables a document. Preserve unresolved pending, unknown, requires_attention and rejected states without a document. An insufficient origin remains blocked.",
+    "Original is the exact typed fiscal-delivery-original-v1 Original. Bind the frozen Sales intention and authorized transition by organization, operation, key, attempt, revision, result and evidence. Preserve key.original_sha256 over exact original Sales v4 bytes. Verify snapshot, intention, transmission request, authenticated history, observation digest, result digest, document, CAE and expiry against retained facts.",
+    "Only synthetic RI to CFI B 006. Check ordered lines, captures, addresses, activities, issuer, recipient, civil dates, point, number, VAT, ARS amounts and totals. Keep sale, issuance and confirmation dates separate. Do not infer data from masters or invent a unit, commercial number or official QR.",
+    "RFC 8785 JCS then SHA-256 lower hex for typed objects, without converting decimals, dates or Unicode. Document.original_sha256 hashes Original. representation_sha256 hashes Manifest. content_sha256 hashes only exact PDF bytes. Check every link, variant, size, engine, resource and template version. Publish both immutable A4 variants together under one representation per document. Use the marked variant for every copy, with copy_id in metadata and audit only.",
+    "Render idempotently outside locks from corroborated data only. Failed rendering blocks the file and preserves the fiscal result. Never regenerate a published representation after changes to masters, engine, template or resources."
+  ],
+  "output": [
+    "Only POST preparation commits an exclusive output right. One original per tenant and document across all actors and one output per copy_id. Validate the complete selection including original and representation hashes, template version and copy_id or null. Bind preparation to actor, membership, session, exact scope and variant. UUIDv7 references are opaque locators only.",
+    "Only a new explicit POST with a new key may supersede an expired preparation. Under mutual exclusion with access, prove no exposure was possible, permanently invalidate the old reference and retain its history. Expired unused preparations leave the original available or own copy pending. Never reissue by replay.",
+    "Content GET creates no domain right. After complete verification atomically record the unique access and possible exposure with actor, scope, time, preparation, identity, variant and digest before any byte leaves Fiscal. A lost acknowledgement, cancellation or Gateway refusal after that mark leaves possible disclosure. No repeat access to that identity, including preview. Never assert physical printing.",
+    "After possible original disclosure, require explicit confirmation for every createFiscalCopy, a protected reason per CopyRequest and previous_output known or uncertain. Keep one pending copy per tenant, document, actor and membership across keys. Persist a new UUIDv7 copy, link to immutable marked variant, audit and result atomically. No replay increments the counter.",
+    "Scope each POST key by tenant, actor and action. Bind the exact request and enforce original session binding for preparation. Reauthorize every replay. Keep original status, body and Idempotency-Replayed false for a new recorded outcome and true for an exact replay, including deterministic domain rejections for seven days. Never extend expiry or authorize content by replay. Preserve identity after expiry. On changed content return 409 fiscal_idempotency_key_reused. After bounded wait use retryable 409 fiscal_idempotency_request_in_progress. Proven transient failure without effect remains recoverable."
+  ],
+  "alert": {
+    "scope": [
+      "organization_id",
+      "document_id"
+    ],
+    "window_seconds": 600,
+    "distinct_copy_ids": 3,
+    "signal": "fiscal_repeated_copies",
+    "action": "Emit a sanitized alert on crossing the laboratory threshold. No quota, actor data, resource identifiers or effect on output."
+  },
+  "transport": [
+    "Strict producers and readers. Reject duplicate keys, duplicate selectors or intent headers, unknown fields, inappropriate numeric types, invalid UTF-8, compression and noncanonical identifiers before hashing. Apply the JSON byte limit including framing. No Base64, public access URL, preload or automatic retry.",
+    "Explicit authenticated full GET only. Reject HEAD, Range, speculative requests, redirects, partial responses and content encoding. Fiscal and Gateway verify complete bytes before first disclosure. POS verifies again before opening. Compare PDF type and signature, exact bounded length, digest, variant, complete preparation digest and current validity. Require fixed name comprobante.pdf, no-store and nosniff.",
+    "Fiscal returns X-OC-Fiscal-Prepared only to Gateway. A stateless Gateway parses that single canonical ASCII JCS header strictly, checks its hash against the bound request and compares preparation, delivery, operation, purpose, variant, actual content and both clocks. Require prepared_at <= now < expires_at and 0 < expires_at - prepared_at <= 300 seconds before and after release authorization. Deduct the monotonic elapsed time from the remaining preparation budget. Refuse expiry during verification or release even with a fresh decision. Never expose this header publicly. The POS checks the original Prepared response and deadline again before opening.",
+    "ADR-031. Apply common v13 and fiscal-errors-v1 plus fiscal-delivery-errors-v1. Match status, code, type and retryable. No detail parameters, origin data or field errors. Hide foreign resources with fiscal_not_found. Authenticate workload first. Only invalid origin session is public 401. Map internal credential failures to generic 503 platform_dependency_unavailable. Honor Retry-After. Never retry possible content exposure.",
+    "409 fiscal_output_reserved for live preparation conflicts, fiscal_delivery_expired for elapsed preparations and fiscal_output_already_exposed for consumed output. Require current authority and owner match before these distinctions. Recover via status. Never report a delivery or printing guarantee."
+  ],
+  "privacy": {
+    "version": 1,
+    "default_sensitivity": "RESTRICTED",
+    "coverage": "Each named field covers its complete subtree, including arrays and referenced schemas, within that specific copy. The inventory distinguishes the same value in transport, authorization, replay and retained fiscal evidence. Reject missing or conflicting classifications. No production activation.",
+    "copy_reason": "Restricted CopyRequest.reason. Persist only in protected owner records and audit. Never echo it in status, PDF, headers, telemetry, alerts or public failures.",
+    "prohibited": [
+      "logs",
+      "events",
+      "traces",
+      "caches",
+      "browser persistence",
+      "validation artifacts with real data"
+    ],
+    "common": {
+      "jurisdiction": "Synthetic CAE_LAB in Argentina only. No third-party processing or regional transfer.",
+      "protection": "Authenticated TLS in transit. Encrypt stored data and backups, enforce tenant isolation and least privilege. Protect identifying references. Never persist raw bearer material, client proof, CSRF or session credentials in delivery records.",
+      "disclosure": "Audit access without recording payloads. No log, trace, metric label, event, cache, URL sharing or PWA persistence of protected fields. Only the sanitized alert code may leave the counter.",
+      "disposition": "Owner review and audited disposition only. Active, unknown, delayed or conflicting holds, outstanding obligations or missing provenance block disposition and require escalation. Check every dependent copy and restored backup. No cascading purge or TTL deletion. No extension of access by retention.",
+      "rights": "Verify identity and scope for every export or correction. Correct immutable facts by linked compensation only. Disassociate eligible personal identifiers only after obligations and holds are resolved. No marketing or support reuse."
+    },
+    "lifecycle": {
+      "credentials": {
+        "profile": "EPHEMERAL",
+        "start": "dispatch",
+        "window": "In memory for one invocation only. Workload at most 300 s, delegation at most 60 s. No secret in storage.",
+        "action": "Release immediately after use or expiry."
+      },
+      "authority": {
+        "profile": "EPHEMERAL",
+        "start": "consumption or expiry",
+        "window": "One issuance. No decision beyond the shortest live budget or 2000 ms. Only nonsecret replay barriers and minimal issuance binding may remain up to 24 hours after use or expiry.",
+        "action": "Invalidate immediately on revocation or expiry. Evaluate removal of spent evidence separately."
+      },
+      "transit": {
+        "profile": "EPHEMERAL",
+        "start": "response or cancellation",
+        "window": "One explicit interaction in memory only. Discard at completion, failure, logout, revocation or context change.",
+        "action": "Release buffers and temporary object URLs. No cache or server-side export copy."
+      },
+      "preparation": {
+        "profile": "EPHEMERAL",
+        "start": "preparation",
+        "window": "Live for at most 300 s and at most one access. Expiry or invalidation ends authority. Technical residue at most 24 hours after invalidation or expiry.",
+        "action": "Disable access. Preserve a distinct protected replay result and immutable history under their own profiles."
+      },
+      "replay": {
+        "profile": "RELIABILITY",
+        "start": "last protected receipt",
+        "window": "Seven days of exact replay from the original recorded outcome. Do not renew this window. Full operational record at most 35 days and minimized technical summary at most 90 days under ADR-016.",
+        "action": "End replay at seven days. Assess minimization and disposal independently. Never remove durable operation, copy or output identity with replay data."
+      },
+      "fiscal": {
+        "profile": "LEGAL_FISCAL_AR",
+        "start": "fiscal period close or applicable regulatory milestone",
+        "window": "Maximum of the ten-year floor and the applicable calculated fiscal term, including suspensions, interruptions, extensions and holds. Apply civil calendar rules.",
+        "action": "Preserve immutable evidence and derivatives. No purge at access, session, replay or preparation expiry."
+      },
+      "detection": {
+        "profile": "EPHEMERAL",
+        "start": "counter window close",
+        "window": "Rolling 600 s from retained copy facts, evaluated in memory. No secondary history of actor or document identifiers.",
+        "action": "Release the working set immediately. Preserve copy facts and audit separately."
+      }
+    },
+    "groups": {
+      "credentials": {
+        "owner": "identity-tenancy",
+        "aggregate": "session and signed delegation",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "AUTHENTICATION",
+            "SECRET"
+          ]
+        },
+        "x-data-purpose": "Authenticate one specific caller, session and device.",
+        "basis": "Authenticated service security and prevention of unauthorized disclosure.",
+        "access": "Identity and Gateway for the origin session. CSRF stays at Gateway. Fiscal receives only its workload, client signal and delegated credential. No browser access to service or delegation credentials.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "credentials",
+        "exportability": "No export. No correction in transit. Reject and reacquire if invalid.",
+        "fields": {
+          "SignedDelegation": [
+            "delegation"
+          ],
+          "DelegationRequest": [
+            "client_signal"
+          ],
+          "AuthorizationRequest": [
+            "client_signal"
+          ],
+          "ReleaseRequest": [
+            "client_signal"
+          ],
+          "RequestHeader": [
+            "__Host-oc_session",
+            "Authorization",
+            "X-CSRF-Token",
+            "X-OC-Client-Signal",
+            "X-OpenComerix-Fiscal-Delegation"
+          ]
+        }
+      },
+      "workload": {
+        "owner": "identity-tenancy",
+        "aggregate": "service issuance",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "AUTHENTICATION",
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Verify incoming service purpose, caller, issuer, audience, generation and unique jti.",
+        "basis": "Authenticated service security and prevention of unauthorized disclosure.",
+        "access": "Identity, the designated workload caller and exact service recipient only. No user permission.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "authority",
+        "exportability": "No export. No correction in transit. Reject and reacquire if invalid.",
+        "fields": {
+          "CreateFiscalDeliveryDelegationToken": [
+            "iss",
+            "iat",
+            "exp",
+            "jti",
+            "type",
+            "workload_credential_version",
+            "caller",
+            "aud",
+            "purpose"
+          ],
+          "CheckFiscalDeliveryAuthorizationToken": [
+            "iss",
+            "iat",
+            "exp",
+            "jti",
+            "type",
+            "workload_credential_version",
+            "caller",
+            "aud",
+            "purpose"
+          ],
+          "CheckFiscalDeliveryReleaseToken": [
+            "iss",
+            "iat",
+            "exp",
+            "jti",
+            "type",
+            "workload_credential_version",
+            "caller",
+            "aud",
+            "purpose"
+          ],
+          "GetFiscalOutputStatusToken": [
+            "iss",
+            "iat",
+            "exp",
+            "jti",
+            "type",
+            "workload_credential_version",
+            "caller",
+            "aud",
+            "purpose"
+          ],
+          "PrepareFiscalDeliveryToken": [
+            "iss",
+            "iat",
+            "exp",
+            "jti",
+            "type",
+            "workload_credential_version",
+            "caller",
+            "aud",
+            "purpose"
+          ],
+          "DownloadFiscalDeliveryToken": [
+            "iss",
+            "iat",
+            "exp",
+            "jti",
+            "type",
+            "workload_credential_version",
+            "caller",
+            "aud",
+            "purpose"
+          ]
+        }
+      },
+      "authority": {
+        "owner": "identity-tenancy",
+        "aggregate": "delivery delegation and decisions",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "AUTHENTICATION",
+            "PERSONAL",
+            "FISCAL",
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Bind the canonical request to one issuance and revalidate grants and scope for Fiscal and the final Gateway check.",
+        "basis": "Authenticated service security and prevention of unauthorized disclosure.",
+        "access": "Identity checks issuance and live state. Fiscal sees only the addressed authorization and Gateway only its release decision. The POS receives neither.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "authority",
+        "exportability": "No export. No correction in transit. Reject and reacquire if invalid.",
+        "fields": {
+          "DeliveryCanonicalRequest": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "media_type",
+            "purpose",
+            "variant",
+            "delivery_sha256",
+            "body",
+            "idempotency_key"
+          ],
+          "Delegation": [
+            "iss",
+            "aud",
+            "caller",
+            "jti",
+            "iat",
+            "exp",
+            "account_id",
+            "session_id",
+            "credential_version",
+            "security_version",
+            "device_id",
+            "membership_id",
+            "membership_version",
+            "authorization_version",
+            "organization_id",
+            "scope",
+            "action",
+            "request_hash",
+            "mfa_verified_at",
+            "permission",
+            "copy_authorized",
+            "grant_version"
+          ],
+          "Authorization": [
+            "decision_id",
+            "checked_at",
+            "valid_for_ms",
+            "authorized",
+            "claims"
+          ],
+          "Release": [
+            "decision_id",
+            "checked_at",
+            "valid_for_ms",
+            "authorized",
+            "delegation_id",
+            "request_hash",
+            "copy_authorized"
+          ],
+          "DelegationRequest": [
+            "request"
+          ],
+          "AuthorizationRequest": [
+            "request",
+            "delegation_id",
+            "organization_id",
+            "scope"
+          ],
+          "ReleaseRequest": [
+            "request",
+            "delegation_id"
+          ]
+        }
+      },
+      "request": {
+        "owner": "gateway-bff",
+        "aggregate": "delivery request",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "FISCAL",
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Identify exact action, operation, POS, output and client intention.",
+        "basis": "Explicit operator request under current account, membership, scope and MFA.",
+        "access": "Operator, Gateway and Fiscal under current fiscal.read, plus fiscal.copy for a copy. Origin stays at Gateway.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "transit",
+        "exportability": "No export. No correction in transit. Reject and reacquire if invalid.",
+        "fields": {
+          "Prepare": [
+            "document_id",
+            "original_sha256",
+            "representation_id",
+            "representation_sha256",
+            "template_id",
+            "template_version",
+            "variant",
+            "purpose",
+            "copy_id"
+          ],
+          "Locator": [
+            "operation_id",
+            "branch_id",
+            "pos_id",
+            "delivery_id"
+          ],
+          "RequestHeader": [
+            "Origin",
+            "X-OC-Fiscal-Intent",
+            "X-OC-Fiscal-Variant",
+            "X-OC-Fiscal-Delivery-SHA256"
+          ]
+        }
+      },
+      "status": {
+        "owner": "fiscal-arca",
+        "aggregate": "operation projection",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "FISCAL",
+            "FINANCIAL"
+          ]
+        },
+        "x-data-purpose": "Return authorized status, document, representation and availability.",
+        "basis": "Explicit operator request under current account, membership, scope and MFA.",
+        "access": "Fiscal to Gateway to operator with scoped fiscal.read. No pending or rejected document. Own copy follows the narrower copy rule.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "transit",
+        "exportability": "Only the authorized projection for this current operation and scope.",
+        "fields": {
+          "Status": [
+            "operation_id",
+            "revision",
+            "changed_at",
+            "state",
+            "document_id"
+          ],
+          "Document": [
+            "operation_id",
+            "document_id",
+            "original_sha256",
+            "issued_on",
+            "fiscal_point",
+            "document_type",
+            "number",
+            "cae",
+            "cae_expires_on",
+            "total_ars"
+          ],
+          "Representation": [
+            "operation_id",
+            "document_id",
+            "original_sha256",
+            "representation_id",
+            "template_id",
+            "template_version",
+            "representation_sha256"
+          ],
+          "OutputStatus": [
+            "operation_id",
+            "available",
+            "original",
+            "document_id",
+            "original_sha256",
+            "representation_id",
+            "representation_sha256",
+            "template_id",
+            "template_version",
+            "expires_at"
+          ]
+        }
+      },
+      "own_copy": {
+        "owner": "fiscal-arca",
+        "aggregate": "copy projection",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "FISCAL",
+            "AUDIT"
+          ]
+        },
+        "x-data-purpose": "Recover only the current actor and membership copy without the secret reference.",
+        "basis": "Explicit operator request under current account, membership, scope and MFA.",
+        "access": "Fiscal, Gateway and the same actor and membership with both scoped fiscal.read and fiscal.copy.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "transit",
+        "exportability": "Only the authorized projection for this current operation and scope.",
+        "fields": {
+          "OwnCopy": [
+            "copy_id",
+            "state",
+            "expires_at",
+            "accessed_at"
+          ],
+          "OutputStatus": [
+            "own_copy"
+          ]
+        }
+      },
+      "preparation": {
+        "owner": "fiscal-arca",
+        "aggregate": "exclusive output right",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "FISCAL",
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Bind one preparation to its exact actor, membership, originating session, target and bytes.",
+        "basis": "Explicit operator request under current account, membership, scope and MFA.",
+        "access": "Fiscal, Gateway and same authorized operator and session. Require fiscal.read and also fiscal.copy for the marked variant. The X-OC-Fiscal-Prepared header is restricted to Fiscal and Gateway.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "preparation",
+        "exportability": "No export. No correction in transit. Reject and reacquire if invalid.",
+        "fields": {
+          "Prepared": [
+            "operation_id",
+            "delivery_id",
+            "document_id",
+            "original_sha256",
+            "representation_id",
+            "representation_sha256",
+            "template_id",
+            "template_version",
+            "variant",
+            "purpose",
+            "copy_id",
+            "content_type",
+            "content_bytes",
+            "content_sha256",
+            "prepared_at",
+            "expires_at"
+          ],
+          "PreparationBinding": [
+            "account_id",
+            "membership_id",
+            "session_id",
+            "organization_id",
+            "branch_id",
+            "pos_id",
+            "state"
+          ],
+          "ResponseHeader": [
+            "X-OC-Fiscal-Prepared"
+          ]
+        }
+      },
+      "transfer": {
+        "owner": "fiscal-arca",
+        "aggregate": "verified PDF response",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "FISCAL",
+            "FINANCIAL",
+            "COMMERCIAL"
+          ]
+        },
+        "x-data-purpose": "Verify and disclose the exact registered variant once.",
+        "basis": "Explicit operator request under current account, membership, scope and MFA.",
+        "access": "Fiscal and Gateway after verification, then the requesting POS under fresh authority. Both grants for the marked variant.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "transit",
+        "exportability": "Only explicit authenticated preview, download or print. No server or PWA persistence of transit buffers.",
+        "fields": {
+          "Binary": [
+            "application/pdf"
+          ],
+          "ResponseHeader": [
+            "Content-Length",
+            "Content-Disposition",
+            "X-OC-Fiscal-Variant",
+            "X-OC-Fiscal-Content-SHA256",
+            "X-OC-Fiscal-Delivery-SHA256"
+          ]
+        }
+      },
+      "problems": {
+        "owner": "gateway-bff",
+        "aggregate": "safe response",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "FISCAL",
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Convey safe status, replay and retry guidance without origin or actor details.",
+        "basis": "Explicit operator request under current account, membership, scope and MFA.",
+        "access": "Exact caller only. Internal credential problems remain private. Return only the contracted public projection.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "transit",
+        "exportability": "No export. No correction in transit. Reject and reacquire if invalid.",
+        "fields": {
+          "Problem": [
+            "type",
+            "title",
+            "status",
+            "instance",
+            "code",
+            "detail",
+            "trace_id",
+            "correlation_id",
+            "retryable",
+            "errors"
+          ],
+          "ResponseHeader": [
+            "Cache-Control",
+            "X-Content-Type-Options",
+            "Retry-After",
+            "Idempotency-Replayed"
+          ]
+        }
+      },
+      "replay": {
+        "owner": "fiscal-arca",
+        "aggregate": "idempotency receipt",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "PERSONAL",
+            "FISCAL",
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Match protected action, key and request and recover the original deterministic outcome.",
+        "basis": "Explicit operator request under current account, membership, scope and MFA.",
+        "access": "Key supplied by the operator through Gateway. Only Fiscal stores the protected record. Replay requires current action authority and the original preparation binding.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "RELIABILITY",
+        "lifecycle": "replay",
+        "exportability": "Return exact protected outcome only during the replay window. No export of keys or stored receipts.",
+        "fields": {
+          "RequestHeader": [
+            "Idempotency-Key"
+          ],
+          "ReplayRecord": [
+            "organization_id",
+            "account_id",
+            "action",
+            "key_digest",
+            "request_hash",
+            "status",
+            "response_body",
+            "recorded_at",
+            "last_protected_receipt"
+          ]
+        }
+      },
+      "original": {
+        "owner": "fiscal-arca",
+        "aggregate": "corroborated fiscal original",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "FISCAL",
+            "PERSONAL",
+            "COMMERCIAL",
+            "FINANCIAL",
+            "AUDIT"
+          ]
+        },
+        "x-data-purpose": "Corroborate and preserve the exact typed original, including the complete frozen Sales intention and authoritative transition.",
+        "basis": "Preservation and traceability of corroborated fiscal facts under ADR-016 and ADR-035.",
+        "access": "Fiscal only for the retained object. Expose only the authorized Document projection or verified PDF.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "LEGAL_FISCAL_AR",
+        "lifecycle": "fiscal",
+        "exportability": "Restricted audited owner evidence subject to applicable rights, retention and holds. No public export.",
+        "fields": {
+          "Original": [
+            "version",
+            "profile",
+            "intention",
+            "transition",
+            "request_sha256",
+            "observation_sha256",
+            "issued_on",
+            "fiscal_point",
+            "document_type",
+            "number",
+            "cae",
+            "cae_expires_on",
+            "total_ars"
+          ]
+        }
+      },
+      "representation": {
+        "owner": "fiscal-arca",
+        "aggregate": "immutable A4 pair",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "FISCAL",
+            "PERSONAL",
+            "COMMERCIAL",
+            "FINANCIAL",
+            "AUDIT"
+          ]
+        },
+        "x-data-purpose": "Retain the linked manifest, resource hashes and exact original and marked PDF bytes.",
+        "basis": "Preservation and traceability of corroborated fiscal facts under ADR-016 and ADR-035.",
+        "access": "Fiscal only for storage and materialization. Scoped delivery through the separate verified transfer.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "LEGAL_FISCAL_AR",
+        "lifecycle": "fiscal",
+        "exportability": "Restricted audited owner evidence subject to applicable rights, retention and holds. No public export.",
+        "fields": {
+          "Manifest": [
+            "version",
+            "profile",
+            "operation_id",
+            "document_id",
+            "original_sha256",
+            "representation_id",
+            "template_id",
+            "template_version",
+            "paper",
+            "orientation",
+            "language",
+            "notice",
+            "engine",
+            "engine_version",
+            "resources",
+            "original",
+            "copy"
+          ],
+          "RetainedFiles": [
+            "original_pdf",
+            "copy_pdf"
+          ]
+        }
+      },
+      "copy": {
+        "owner": "fiscal-arca",
+        "aggregate": "copy confirmation and response",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "FISCAL",
+            "PERSONAL",
+            "AUDIT"
+          ]
+        },
+        "x-data-purpose": "Confirm and return a new copy identity, without changing the fiscal document.",
+        "basis": "Explicit operator request under current account, membership, scope and MFA.",
+        "access": "Submitting operator with fiscal.copy through Gateway. Restrict reason under the separate reason rule.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "transit",
+        "exportability": "Only the authorized projection for this current operation and scope.",
+        "fields": {
+          "Copy": [
+            "operation_id",
+            "document_id",
+            "original_sha256",
+            "copy_id",
+            "representation_id",
+            "representation_sha256",
+            "created_at"
+          ],
+          "CopyRequest": [
+            "document_id",
+            "representation_id",
+            "representation_sha256",
+            "previous_output",
+            "confirmed"
+          ]
+        }
+      },
+      "reason": {
+        "owner": "fiscal-arca",
+        "aggregate": "restricted copy justification",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "FISCAL",
+            "PERSONAL",
+            "AUDIT"
+          ]
+        },
+        "x-data-purpose": "Justify a confirmed reprint to authorized audit only.",
+        "basis": "Preservation and traceability of corroborated fiscal facts under ADR-016 and ADR-035.",
+        "access": "Submitting operator and Gateway on input only. Fiscal owner audit only thereafter. Never in status, PDF, replay response, alerts or public failures.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "LEGAL_FISCAL_AR",
+        "lifecycle": "fiscal",
+        "exportability": "Protected audit only. Never include in ordinary document or copy export.",
+        "fields": {
+          "CopyRequest": [
+            "reason"
+          ]
+        }
+      },
+      "history": {
+        "owner": "fiscal-arca",
+        "aggregate": "immutable preparation, substitution and possible disclosure history",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "FISCAL",
+            "PERSONAL",
+            "AUDIT"
+          ]
+        },
+        "x-data-purpose": "Preserve minimum evidence of exclusive rights, invalidations and possible access separately from live secrets, delegation and replay payload.",
+        "basis": "Preservation and traceability of corroborated fiscal facts under ADR-016 and ADR-035.",
+        "access": "Fiscal restricted owner audit only. No credentials, session tokens, idempotency keys or client signals.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "LEGAL_FISCAL_AR",
+        "lifecycle": "fiscal",
+        "exportability": "Restricted audited owner evidence subject to applicable rights, retention and holds. No public export.",
+        "fields": {
+          "RetainedCopy": [
+            "operation_id",
+            "document_id",
+            "original_sha256",
+            "copy_id",
+            "representation_id",
+            "representation_sha256",
+            "created_at",
+            "confirmed",
+            "previous_output"
+          ],
+          "History": [
+            "organization_id",
+            "branch_id",
+            "pos_id",
+            "operation_id",
+            "account_id",
+            "membership_id",
+            "document_id",
+            "original_sha256",
+            "representation_id",
+            "representation_sha256",
+            "template_id",
+            "template_version",
+            "delivery_id",
+            "copy_id",
+            "purpose",
+            "variant",
+            "content_sha256",
+            "prepared_at",
+            "expires_at",
+            "superseded_at",
+            "accessed_at",
+            "event",
+            "occurred_at"
+          ]
+        }
+      },
+      "counter": {
+        "owner": "fiscal-arca",
+        "aggregate": "reprint detection",
+        "x-data-classification": {
+          "sensitivity": "RESTRICTED",
+          "categories": [
+            "FISCAL",
+            "AUDIT",
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Count distinct copies in a bounded window without a commercial quota.",
+        "basis": "Preservation and traceability of corroborated fiscal facts under ADR-016 and ADR-035.",
+        "access": "Fiscal only, never publish the grouping keys or count.",
+        "x-log-policy": "forbidden",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "detection",
+        "exportability": "No export. No correction in transit. Reject and reacquire if invalid.",
+        "fields": {
+          "Counter": [
+            "organization_id",
+            "document_id",
+            "copy_id",
+            "created_at",
+            "distinct_count"
+          ]
+        }
+      },
+      "alert_code": {
+        "owner": "fiscal-arca",
+        "aggregate": "reprint alert",
+        "x-data-classification": {
+          "sensitivity": "INTERNAL",
+          "categories": [
+            "OPERATIONAL"
+          ]
+        },
+        "x-data-purpose": "Signal only that the laboratory threshold was crossed.",
+        "basis": "Authenticated service security and prevention of unauthorized disclosure.",
+        "access": "Authorized operational monitor only. No identifiers, personal data or reason.",
+        "x-log-policy": "sanitized-code-only",
+        "x-retention-profile": "EPHEMERAL",
+        "lifecycle": "detection",
+        "exportability": "No export. No correction in transit. Reject and reacquire if invalid.",
+        "fields": {
+          "Alert": [
+            "signal"
+          ]
+        }
+      }
+    }
+  }
+}

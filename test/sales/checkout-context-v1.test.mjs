@@ -7,6 +7,7 @@ import { beforeResumption } from '../../tools/architecture/cash-resumption-histo
 import { beforePosCheck } from '../../tools/architecture/pos-check-history.mjs';
 import {beforeResolved} from '../../tools/architecture/resolved-sale-history.mjs';
 import assert from 'node:assert/strict';
+import {beforeDelivery} from '../../tools/architecture/delivery-history.mjs';
 import { readFileSync } from 'node:fs';
 import { dirname, posix } from 'node:path';
 import test from 'node:test';
@@ -164,7 +165,8 @@ test('historical consumers see their exact prior metadata only for the declared 
     [view(beforeResolved), 'TAX_PROFILE_SOURCE_DRIFT:PARTIES:'],
     [view(beforeDiscount), 'TAX_PROFILE_SOURCE_DRIFT:RESOLVED:'],
     [view(beforeCae), 'TAX_PROFILE_SOURCE_DRIFT:DISCOUNT:'],
-    [bytes, 'TAX_PROFILE_SOURCE_DRIFT:CAE:']
+    [view(beforeDelivery), 'TAX_PROFILE_SOURCE_DRIFT:CAE:'],
+    [bytes, 'TAX_PROFILE_SOURCE_DRIFT:DELIVERY:']
   ];
   const workflows = new Set();
   for (const [reader, expected] of revisions) {

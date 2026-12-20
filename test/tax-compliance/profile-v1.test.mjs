@@ -3,6 +3,7 @@ import {caePaths} from '../../tools/architecture/cae-history.mjs';
 import {partiesPaths} from '../../tools/architecture/parties-history.mjs';
 import {resolvedPaths} from '../../tools/architecture/resolved-sale-history.mjs';
 import assert from 'node:assert/strict';
+import {deliveryPaths} from '../../tools/architecture/delivery-history.mjs';
 import {generateKeyPairSync,sign,verify} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
@@ -62,7 +63,7 @@ test('only exact metadata projects and the source scope rejects drift on a fresh
     visits.add(file);
     return readFileSync(file);
   },local);
-  assert.deepEqual(allowed,new Set([...caePaths,...discountPaths,...resolvedPaths,...partiesPaths,...taxConsumerPaths,registryFile,'common/index.json','identity/index.json',
+  assert.deepEqual(allowed,new Set([...deliveryPaths,...caePaths,...discountPaths,...resolvedPaths,...partiesPaths,...taxConsumerPaths,registryFile,'common/index.json','identity/index.json',
     'tax-compliance/index.json','tax-compliance/README.md','.github/workflows/ci.yml',...Object.values(files),...authorityRoots]));
   assert.deepEqual(allowed,visits);
   for(const path of [registryFile,'common/index.json','identity/index.json','.github/workflows/ci.yml']){

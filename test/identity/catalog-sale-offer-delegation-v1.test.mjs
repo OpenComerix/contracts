@@ -7,6 +7,7 @@ import { beforeResumption } from '../../tools/architecture/cash-resumption-histo
 import { beforePosCheck } from '../../tools/architecture/pos-check-history.mjs';
 import {beforeResolved} from '../../tools/architecture/resolved-sale-history.mjs';
 import assert from 'node:assert/strict';
+import {beforeDelivery} from '../../tools/architecture/delivery-history.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -283,7 +284,8 @@ test('new historical projection accepts exact source bytes and only local Window
     [file => beforeResolved(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:PARTIES:'],
     [file => beforeDiscount(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:RESOLVED:'],
     [file => beforeCae(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:DISCOUNT:'],
-    [read, 'TAX_PROFILE_SOURCE_DRIFT:CAE:'],
+    [file => beforeDelivery(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:CAE:'],
+    [read, 'TAX_PROFILE_SOURCE_DRIFT:DELIVERY:'],
   ]) {
     assert.throws(() => includeCashPreparationPaths(new Set(), reader(registryPath),
       file => file === indexPath ? Buffer.concat([reader(file), Buffer.from(' ')]) : reader(file),

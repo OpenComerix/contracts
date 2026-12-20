@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {beforeDelivery} from '../../tools/architecture/delivery-history.mjs';
 import test from 'node:test';
 import {parse} from 'yaml';
 import {hash} from '../../scripts/catalog/security-v1-common.mjs';
@@ -10,7 +11,8 @@ import {files,roots,read,base,registryFile,sourceMetadata,dependencyFiles,source
 import {digest,change,terminal,uid,corpus,humanCase,problem,transientFields} from '../../scripts/fiscal/cae-vectors-v1.mjs';
 
 const previous=createGitReader()(process.cwd(),base);
-const raw=worktreeReader(process.cwd());
+const live=worktreeReader(process.cwd());
+const raw=path=>beforeDelivery(path,live(path));
 const sourceA=createGitReader()(process.cwd(),'9446c1c3c184efec3f81a401775b00cf56d79057');
 const prior=JSON.parse(previous(registryFile)),current=JSON.parse(sourceA(registryFile));
 const policy=read(files.policy),fixture=read(files.cases);

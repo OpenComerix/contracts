@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {beforeDelivery} from './delivery-history.mjs';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
 import {sha256} from './consumer-gate.mjs';
@@ -59,6 +60,7 @@ function matches(path,bytes,options,revision=pins) {
 }
 
 export function checkCaeMetadata(path,bytes) {
+  bytes=beforeDelivery(path,bytes);
   if(admitted.has(path))assert(matches(path,bytes,undefined,admitted),'CAE_METADATA:'+path);
   return bytes;
 }
@@ -66,6 +68,7 @@ export function checkCaeMetadata(path,bytes) {
 // Project only the supplied exact metadata value. A registry pin alone never
 // approves other inputs. Scope validation below reads all co-inputs once.
 export function beforeCae(path,bytes,options) {
+  bytes=beforeDelivery(path,bytes,options);
   return metadata.has(path)&&(matches(path,bytes,options)||matches(path,bytes,options,admitted))
     ?previous(path):bytes;
 }

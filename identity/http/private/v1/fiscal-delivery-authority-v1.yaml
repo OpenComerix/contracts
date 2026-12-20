@@ -1,0 +1,1038 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Fiscal delivery authority",
+    "version": "1.0.0",
+    "description": "CAE_LAB only. Apply fiscal-delivery-policy-v1. Restricted no-store transport. Never repeat an access automatically. Only invalid origin sessions become public 401. Map internal credentials to generic 503.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative HTTPS base."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Delivery",
+      "description": "Authorized immutable laboratory output."
+    }
+  ],
+  "security": [
+    {
+      "workload": []
+    }
+  ],
+  "paths": {
+    "/internal/identity/fiscal-delivery-delegations": {
+      "post": {
+        "tags": [
+          "Delivery"
+        ],
+        "operationId": "createFiscalDeliveryDelegation",
+        "summary": "createFiscalDeliveryDelegation",
+        "description": "Authenticate Gateway, session, client signal, MFA and exact membership and POS grants. Issue a fresh ES256 delegation bound to this complete canonical request.",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/SignedDelegation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Delegation401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          }
+        },
+        "x-workload-profiles": [
+          {
+            "clientId": "gateway-bff.fiscal-delivery-delegation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.fiscal-delivery-delegation"
+          }
+        ],
+        "security": [
+          {
+            "workload": [],
+            "originSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../../identity/http/shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/DelegationRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/identity/fiscal-delivery-decisions": {
+      "post": {
+        "tags": [
+          "Delivery"
+        ],
+        "operationId": "checkFiscalDeliveryAuthorization",
+        "summary": "checkFiscalDeliveryAuthorization",
+        "description": "Fiscal only. Match durable scope, delegation, request and signal against issuance and current authority. Recheck before reading, effect, replay and disclosure.",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/Authorization"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          }
+        },
+        "x-workload-profiles": [
+          {
+            "clientId": "fiscal-arca.fiscal-delivery-check",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.fiscal-delivery-check"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../../identity/http/shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/AuthorizationRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/identity/fiscal-delivery-releases": {
+      "post": {
+        "tags": [
+          "Delivery"
+        ],
+        "operationId": "checkFiscalDeliveryRelease",
+        "summary": "checkFiscalDeliveryRelease",
+        "description": "Gateway only, with original session. Check exact issued request and signal after receiving the complete response, before disclosure. Only the four POS actions of fiscal-request-v1 and the three delivery actions. Never return a new delegation.",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../../../identity/http/shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/Release"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Delegation401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          }
+        },
+        "x-workload-profiles": [
+          {
+            "clientId": "gateway-bff.fiscal-delivery-release",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.fiscal-delivery-release"
+          }
+        ],
+        "security": [
+          {
+            "workload": [],
+            "originSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../../identity/http/shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/ReleaseRequest"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Authenticate a fresh ES256 workload with the exact profile specified on the operation. Check issuer, audience, caller, type, generation, purpose, key and lifetime."
+      },
+      "originSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-oc_session",
+        "description": "Current approved device and session selected by Identity."
+      }
+    },
+    "responses": {
+      "Problem400": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 400
+                    },
+                    "code": {
+                      "enum": [
+                        "fiscal_invalid_request"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:fiscal_invalid_request"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem401": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 401
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_workload_invalid"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_workload_invalid"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem403": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 403
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_workload_forbidden",
+                        "identity_access_denied"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_workload_forbidden",
+                        "urn:opencomerix:problem:identity_access_denied"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "code",
+                        "type",
+                        "retryable"
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": "platform_workload_forbidden"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_forbidden"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "code",
+                        "type",
+                        "retryable"
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": "identity_access_denied"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_access_denied"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem404": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 404
+                    },
+                    "code": {
+                      "enum": [
+                        "fiscal_not_found"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:fiscal_not_found"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem406": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 406
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_not_acceptable"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_not_acceptable"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem409": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 409
+                    },
+                    "code": {
+                      "enum": [
+                        "fiscal_conflict"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:fiscal_conflict"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem413": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 413
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_payload_too_large"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_payload_too_large"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem415": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 415
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_unsupported_media_type"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_unsupported_media_type"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem422": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 422
+                    },
+                    "code": {
+                      "enum": [
+                        "fiscal_ineligible"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:fiscal_ineligible"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem429": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          },
+          "Retry-After": {
+            "required": true,
+            "description": "Seconds to wait.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 429
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_rate_limited"
+                      ]
+                    },
+                    "retryable": {
+                      "const": true
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_rate_limited"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem500": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 500
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_internal_error"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_internal_error"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem503": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 503
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_dependency_unavailable"
+                      ]
+                    },
+                    "retryable": {
+                      "const": true
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_dependency_unavailable"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Delegation401": {
+        "description": "Authenticate the Gateway workload first. Only after that check distinguish an invalid or expired origin session. Do not disclose the cause.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 401
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_workload_invalid",
+                        "identity_session_invalid_or_expired"
+                      ]
+                    },
+                    "retryable": {
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_workload_invalid",
+                        "urn:opencomerix:problem:identity_session_invalid_or_expired"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "code",
+                        "type",
+                        "retryable"
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": "platform_workload_invalid"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_invalid"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "code",
+                        "type",
+                        "retryable"
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": "identity_session_invalid_or_expired"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_session_invalid_or_expired"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-policy-file": "../../../../fiscal/http/shared/v1/fiscal-delivery-policy-v1.json",
+  "x-error-catalog": "../../../../fiscal/http/shared/v1/fiscal-delivery-errors-v1.json",
+  "x-inherited-error-catalogs": [
+    "../../../../fiscal/http/shared/v1/fiscal-errors-v1.json",
+    "../../../../common/errors/v13/error-catalog-v13.json"
+  ]
+}

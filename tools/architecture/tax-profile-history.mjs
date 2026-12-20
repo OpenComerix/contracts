@@ -3,6 +3,7 @@ import {caeScope} from './cae-history.mjs';
 import {partiesScope} from './parties-history.mjs';
 import {resolvedScope} from './resolved-sale-history.mjs';
 import assert from 'node:assert/strict';
+import {deliveryScope} from './delivery-history.mjs';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
 import {sha256} from './consumer-gate.mjs';
@@ -191,7 +192,8 @@ export function beforeTaxProfile(path,bytes,options) {
 }
 
 export function taxProfileScope(allowed,bytes,read,options) {
-  const cae = caeScope(bytes,read,options);
+  const delivery = deliveryScope(bytes,read,options);
+  const cae = caeScope(delivery.registry,delivery.read,options);
   const discount = discountScope(cae.registry,cae.read,options);
   const resolved = resolvedScope(discount.registry,discount.read,options);
   const parties = partiesScope(resolved.registry,resolved.read,options);
@@ -217,6 +219,7 @@ export function taxProfileScope(allowed,bytes,read,options) {
     if (!live.has(path)) live.set(path,read(path));
     assert.equal(digest(live.get(path),options),expected,'TAX_PROFILE_SOURCE_DRIFT:'+path);
   }
+  for (const path of delivery.paths) allowed.add(path);
   for (const path of cae.paths) allowed.add(path);
   for (const path of discount.paths) allowed.add(path);
   for (const path of resolved.paths) allowed.add(path);
