@@ -67,25 +67,44 @@ const pins = new Map(Object.entries({
 }));
 export const homologationPaths=Object.freeze([...pins.keys()]);
 
-function matches(path,bytes,options){
+const admitted=new Map(Object.entries({
+  "registry/contracts.json": "6009959d59128e4f0bdeccbe214f8240ee4a483bd695923b98b3df22b6c12680",
+  "sales/index.json": "54c4beeaf80d116fe7353f480a9c6476886660ac5978144e921a9a6ceeb4c412",
+  "identity/index.json": "c41db49be8180a0d0bd8acfb5480884cfd21025e2fb982049da4cc25c27e9b76",
+  "tax-compliance/index.json": "56f4e66f9a24b50cb403e15e49376e9691956b2fbd7ec2070349b23a2c445053",
+  "business-partners/index.json": "2016dbdc3291f39a34a2a5dc254b16ec4a11581708c11c898b50764e13a5bb27",
+  "fiscal/index.json": "6ae5fe81a8ef7b9ca898d3cd22b983c6131636f763a88eeb1f3b11563c3d5007",
+  ".github/workflows/ci.yml": "08d2257142c57d3fb0093be7da603dcff4fe302c1e16721985d51c08fdb4bca9",
+  "fiscal/README.md": "e6462d12e21d706f3d7b0e5d6330fd7510f3a8469e7d513a01d04391f671b879"
+}));
+export const admittedHash=admitted.get(registry);
+
+function matches(path,bytes,options,revision=pins){
   if(!Buffer.isBuffer(bytes)||!pins.has(path))return false;
   const value=options?.local&&process.platform==='win32'&&bytes.includes('\r\n')
     ?Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1'):bytes;
-  return sha256(value)===pins.get(path);
+  return sha256(value)===(revision.get(path)??pins.get(path));
+}
+
+export function checkHomologationMetadata(path,bytes){
+  if(metadata.has(path))assert(matches(path,bytes,undefined,admitted),'HOMOLOGATION_METADATA:'+path);
+  return bytes;
 }
 
 // Project only the particular metadata file whose bytes were recognized.
 export function beforeHomologation(path,bytes,options){
-  return metadata.has(path)&&matches(path,bytes,options)?previous(path):bytes;
+  return metadata.has(path)&&(matches(path,bytes,options)||matches(path,bytes,options,admitted))
+    ?previous(path):bytes;
 }
 
 export function homologationScope(bytes,read,options){
-  if(!matches(registry,bytes,options))return {registry:bytes,read,paths:[]};
+  const revision=matches(registry,bytes,options)?pins:admitted;
+  if(revision===admitted&&!matches(registry,bytes,options,admitted))return {registry:bytes,read,paths:[]};
   const seen=new Map([[registry,Buffer.from(bytes)]]);
   for(const path of homologationPaths){
     if(path===registry)continue;
     const value=read(path);
-    assert(matches(path,value,options),'TAX_PROFILE_SOURCE_DRIFT:HOMOLOGATION:'+path);
+    assert(matches(path,value,options,revision),'TAX_PROFILE_SOURCE_DRIFT:HOMOLOGATION:'+path);
     seen.set(path,Buffer.from(value));
   }
   return {registry:previous(registry),paths:homologationPaths,

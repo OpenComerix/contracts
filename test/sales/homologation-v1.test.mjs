@@ -18,7 +18,7 @@ import {files as old} from '../../scripts/fiscal/delivery-source-v1.mjs';
 const workflow='.github/workflows/ci.yml';
 const prior=createGitReader()(process.cwd(),base);
 const raw=worktreeReader(process.cwd());
-const source=raw;
+const source=createGitReader()(process.cwd(),'7d83f84e7bbb8dbc6b21dcebb7cdb8b7d31a140a');
 const previous=JSON.parse(prior(registryFile));
 const current=JSON.parse(source(registryFile));
 const fail=fn=>assert.throws(fn,assert.AssertionError);

@@ -361,6 +361,8 @@ const salesAuthorityBridge = 'scripts/sales/inventory-step-consumer-v1.mjs';
 const toolingPaths = Object.freeze([
   "tools/architecture/homologation-history.mjs",
   "tools/architecture/homologation-types.json",
+  "scripts/fiscal/homologation-admission-v1.mjs",
+  "test/sales/homologation-admission-v1.test.mjs",
   "scripts/fiscal/homologation-source-v1.mjs",
   "scripts/fiscal/homologation-check-v1.mjs",
   "scripts/fiscal/homologation-http-v1.mjs",
@@ -559,7 +561,7 @@ const toolingPaths = Object.freeze([
   'scripts/licensing/prepare-cash-resumption-v1.mjs',
   'test/licensing/cash-resumption-v1.test.mjs',
 ]);
-const toolingReferenceSha256 = 'e57072f8720e5cdd9a003be4c3c672a0ad77e020933c23fdd9f2fc419236781e';
+const toolingReferenceSha256 = '2bc6e024b0a97647faece8a0139ce7edfe1177f4431779c8bfaaccb1c2226d3f';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';
