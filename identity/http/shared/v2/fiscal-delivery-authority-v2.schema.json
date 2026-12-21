@@ -1,0 +1,1098 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v2/fiscal-delivery-authority-v2.schema.json",
+  "title": "Scoped fiscal delivery delegation and final Gateway release",
+  "$defs": {
+    "DeliveryCanonicalRequest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "media_type",
+            "purpose",
+            "variant",
+            "delivery_sha256",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-delivery-request-v2"
+            },
+            "operation_id": {
+              "const": "getFiscalOutputStatus"
+            },
+            "method": {
+              "const": "GET"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/operations/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/output-status$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id",
+                "pos_id"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "pos_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            },
+            "media_type": {
+              "const": "application/json"
+            },
+            "purpose": {
+              "const": "status"
+            },
+            "variant": {
+              "type": "null"
+            },
+            "delivery_sha256": {
+              "type": "null"
+            },
+            "body": {
+              "type": "null"
+            },
+            "idempotency_key": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "media_type",
+            "purpose",
+            "variant",
+            "delivery_sha256",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-delivery-request-v2"
+            },
+            "operation_id": {
+              "const": "prepareFiscalDelivery"
+            },
+            "method": {
+              "const": "POST"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/operations/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/deliveries$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id",
+                "pos_id"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "pos_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            },
+            "media_type": {
+              "const": "application/pdf"
+            },
+            "purpose": {
+              "enum": [
+                "preview",
+                "download",
+                "print"
+              ]
+            },
+            "variant": {
+              "enum": [
+                "original",
+                "copy"
+              ]
+            },
+            "delivery_sha256": {
+              "type": "null"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "body_sha256"
+              ],
+              "properties": {
+                "body_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            "idempotency_key": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "media_type",
+            "purpose",
+            "variant",
+            "delivery_sha256",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-delivery-request-v2"
+            },
+            "operation_id": {
+              "const": "downloadFiscalDelivery"
+            },
+            "method": {
+              "const": "GET"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/operations/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/deliveries/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/content$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id",
+                "pos_id"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "pos_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            },
+            "media_type": {
+              "const": "application/pdf"
+            },
+            "purpose": {
+              "enum": [
+                "preview",
+                "download",
+                "print"
+              ]
+            },
+            "variant": {
+              "enum": [
+                "original",
+                "copy"
+              ]
+            },
+            "delivery_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "body": {
+              "type": "null"
+            },
+            "idempotency_key": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "DelegationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/DeliveryCanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        }
+      }
+    },
+    "Delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "aud",
+        "caller",
+        "jti",
+        "iat",
+        "exp",
+        "account_id",
+        "session_id",
+        "credential_version",
+        "security_version",
+        "device_id",
+        "membership_id",
+        "membership_version",
+        "authorization_version",
+        "organization_id",
+        "scope",
+        "action",
+        "request_hash",
+        "mfa_verified_at",
+        "permission",
+        "copy_authorized",
+        "grant_version",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "aud": {
+          "const": "fiscal-arca.homologation.delivery-api"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "account_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "credential_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "security_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "membership_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "membership_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "authorization_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "branch_id",
+            "pos_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pos"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pos_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "action": {
+          "enum": [
+            "getFiscalOutputStatus",
+            "prepareFiscalDelivery",
+            "downloadFiscalDelivery"
+          ]
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mfa_verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "permission": {
+          "const": "fiscal.homologation.read"
+        },
+        "copy_authorized": {
+          "type": "boolean"
+        },
+        "grant_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "SignedDelegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delegation"
+      ],
+      "properties": {
+        "delegation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+$",
+          "maxLength": 8192
+        }
+      }
+    },
+    "AuthorizationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "delegation_id",
+        "organization_id",
+        "scope"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/DeliveryCanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "branch_id",
+            "pos_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pos"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pos_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        }
+      }
+    },
+    "Authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "checked_at",
+        "valid_for_ms",
+        "authorized",
+        "claims"
+      ],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "authorized": {
+          "const": true
+        },
+        "claims": {
+          "$ref": "#/$defs/Delegation"
+        }
+      }
+    },
+    "ReleaseRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "delegation_id"
+      ],
+      "properties": {
+        "request": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/DeliveryCanonicalRequest"
+            },
+            {
+              "$ref": "cae-authority-v2.schema.json#/$defs/CanonicalRequest"
+            }
+          ]
+        },
+        "client_signal": {
+          "$ref": "identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "import_status": {
+          "$ref": "#/$defs/ImportRelease"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "required": [
+                  "operation_id",
+                  "query"
+                ],
+                "properties": {
+                  "operation_id": {
+                    "const": "getFiscalConfiguration"
+                  },
+                  "query": {
+                    "required": [
+                      "upload_id",
+                      "attempt_id"
+                    ],
+                    "properties": {
+                      "upload_id": {},
+                      "attempt_id": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "import_status"
+            ],
+            "properties": {
+              "import_status": {}
+            }
+          },
+          "else": {
+            "properties": {
+              "import_status": false
+            }
+          }
+        }
+      ]
+    },
+    "Release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "checked_at",
+        "valid_for_ms",
+        "authorized",
+        "delegation_id",
+        "request_hash",
+        "copy_authorized"
+      ],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "authorized": {
+          "const": true
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "copy_authorized": {
+          "type": "boolean"
+        },
+        "import_status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "authorization_decision_id",
+            "upload_id",
+            "attempt_id",
+            "action",
+            "status_sha256",
+            "permission",
+            "step_up_valid_for_ms"
+          ],
+          "properties": {
+            "authorization_decision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "upload_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "attempt_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "action": {
+              "enum": [
+                "create",
+                "replace"
+              ]
+            },
+            "status_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "permission": {
+              "enum": [
+                "fiscal.homologation.certificate.create",
+                "fiscal.homologation.certificate.replace"
+              ]
+            },
+            "step_up_valid_for_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "action": {
+                    "const": "create"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "permission": {
+                    "const": "fiscal.homologation.certificate.create"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "permission": {
+                    "const": "fiscal.homologation.certificate.replace"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "CreateFiscalDeliveryDelegationToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "identity-tenancy.fiscal-delivery-delegation.homologation"
+        },
+        "purpose": {
+          "const": "createFiscalDeliveryDelegation"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "CheckFiscalDeliveryAuthorizationToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "fiscal-arca"
+        },
+        "aud": {
+          "const": "identity-tenancy.fiscal-delivery-check.homologation"
+        },
+        "purpose": {
+          "const": "checkFiscalDeliveryAuthorization"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "CheckFiscalDeliveryReleaseToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "identity-tenancy.fiscal-delivery-release.homologation"
+        },
+        "purpose": {
+          "const": "checkFiscalDeliveryRelease"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "GetFiscalOutputStatusToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-output-status.homologation"
+        },
+        "purpose": {
+          "const": "getFiscalOutputStatus"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "PrepareFiscalDeliveryToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-delivery-prepare.homologation"
+        },
+        "purpose": {
+          "const": "prepareFiscalDelivery"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "DownloadFiscalDeliveryToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-delivery-download.homologation"
+        },
+        "purpose": {
+          "const": "downloadFiscalDelivery"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "ImportRelease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorization_decision_id",
+        "status_sha256"
+      ],
+      "properties": {
+        "authorization_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "status_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

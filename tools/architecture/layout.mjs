@@ -144,7 +144,8 @@ export function checkContractLayout(root) {
   for (const domain of registry.domains)
     assert(presentDomains.has(domain), "LAYOUT_DOMAIN_UNAVAILABLE: " + domain);
   // The Sales types gate regenerates these exact derivatives with the pinned inputs.
-  const typeFiles = new Set([completedV3Declaration, "sales/events/v4/generated/sales.sale.completed.v4.d.ts"]);
+  const typeFiles = new Set([completedV3Declaration, "sales/events/v4/generated/sales.sale.completed.v4.d.ts",
+    "sales/events/v5/generated/sales.sale.completed.v5.d.ts"]);
   const typeIndex = path.join(root, h5TypeIndex);
   if (existsSync(typeIndex)) {
     const entries = JSON.parse(readFileSync(typeIndex, "utf8"));

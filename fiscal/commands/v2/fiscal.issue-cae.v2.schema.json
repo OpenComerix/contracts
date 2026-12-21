@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/fiscal/commands/v2/fiscal.issue-cae.v2.schema.json",
+  "title": "fiscal.issue-cae.v2",
+  "allOf": [
+    {
+      "$ref": "../../../commands/command-envelope-v1.schema.json"
+    },
+    {
+      "type": "object",
+      "required": [
+        "command_id",
+        "command_type",
+        "schema_version",
+        "requested_at",
+        "producer",
+        "target",
+        "organization_id",
+        "correlation_id",
+        "causation_id",
+        "payload"
+      ],
+      "properties": {
+        "command_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "command_type": {
+          "const": "fiscal.issue-cae.v2"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "requested_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "producer": {
+          "const": "sales-pos"
+        },
+        "target": {
+          "const": "fiscal-arca"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "causation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding",
+            "deadline_at"
+          ],
+          "properties": {
+            "binding": {
+              "$ref": "../../../sales/http/shared/v2/cae-intention-v2.schema.json#/$defs/Binding"
+            },
+            "deadline_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

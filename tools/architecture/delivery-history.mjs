@@ -1,3 +1,4 @@
+import {beforeHomologation} from './homologation-history.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
@@ -44,12 +45,14 @@ function matches(path,bytes,options,revision=pins){
 }
 
 export function checkDeliveryMetadata(path,bytes){
+  bytes=beforeHomologation(path,bytes);
   if(metadata.has(path))assert(matches(path,bytes,undefined,admitted),'DELIVERY_METADATA:'+path);
   return bytes;
 }
 
 // A historical reader may project one exact metadata value, never other inputs by association.
 export function beforeDelivery(path,bytes,options){
+  bytes=beforeHomologation(path,bytes,options);
   return metadata.has(path)&&(matches(path,bytes,options)||matches(path,bytes,options,admitted))
     ?previous(path):bytes;
 }

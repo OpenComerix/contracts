@@ -1,3 +1,4 @@
+import {beforeHomologation} from '../../tools/architecture/homologation-history.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {parse} from 'yaml';
@@ -13,7 +14,8 @@ import {change,digest,resolver,uid} from '../../scripts/fiscal/cae-vectors-v1.mj
 import {content,corpus,example,material,profiles,tokenPath} from '../../scripts/fiscal/delivery-vectors-v1.mjs';
 
 const prior=createGitReader()(process.cwd(),base);
-const raw=worktreeReader(process.cwd());
+const live=worktreeReader(process.cwd());
+const raw=path=>beforeHomologation(path,live(path));
 const source=createGitReader()(process.cwd(),'e530f9ca8f1ac1daa772f60a4690d2c6e33798fe');
 const previous=JSON.parse(prior(registryFile));
 const current=JSON.parse(source(registryFile));

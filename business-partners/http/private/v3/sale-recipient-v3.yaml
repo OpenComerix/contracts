@@ -1,0 +1,445 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Capture sale recipient",
+    "version": "3.0.0",
+    "description": "Private operation only. Revalidate current human authority independently of the technical credential. No cookies, headers of user authority or durable credentials.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative private HTTPS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Sales",
+      "description": "One purpose-bound capture for an exact sale attempt."
+    }
+  ],
+  "security": [
+    {
+      "workload": []
+    }
+  ],
+  "paths": {
+    "/internal/business-partners/sale-recipient-captures": {
+      "post": {
+        "tags": [
+          "Sales"
+        ],
+        "summary": "Capture sale recipient",
+        "description": "Sales only. Authenticate the exact private workload and recompute owner_sha256 before invoking checkSaleRecipientCapture with the matching proof. No ID-04, lab or preparation credential, delegate forwarding, session cookie, cache or reuse. Check the same proof and decision again before reading and returning. Consume elapsed time from before dispatch through waits and transit. Reject stale or ambiguous source, mismatch or loss. Verify actual final ARS total, selection, current revision, provenance and rules. Preserve every supplied minimal field exactly. A missing name or address stays absent. Never synthesize or downgrade identity.",
+        "operationId": "captureResolvedSaleRecipient",
+        "x-caller": "sales-pos",
+        "x-audience": "business-partners.sale-recipient.homologation",
+        "x-workload-profile": "sales-pos.sale-recipient.homologation",
+        "x-policy-file": "../../../../sales/http/shared/v7/sales-resolved-policy-v7.json",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v3/sale-recipient-v3.schema.json#/$defs/Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One exact current result. Denial, staleness or ambiguity cannot be used for acceptance.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v3/sale-recipient-v3.schema.json#/$defs/Response"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud de Sales fuera de la forma contractual",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "const": "sales_invalid_request"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:sales_invalid_request"
+                        },
+                        "title": {
+                          "const": "Solicitud de Sales fuera de la forma contractual"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial de workload ausente, inválida o vencida",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "const": "platform_workload_invalid"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_invalid"
+                        },
+                        "title": {
+                          "const": "Credencial de workload ausente, inválida o vencida"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La cuenta autenticada no tiene permiso vigente para esta operación",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "const": "identity_access_denied"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_access_denied"
+                        },
+                        "title": {
+                          "const": "La cuenta autenticada no tiene permiso vigente para esta operación"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sales state conflict",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "const": "sales_state_conflict"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:sales_state_conflict"
+                        },
+                        "title": {
+                          "const": "Sales state conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Solicitud demasiado grande",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 413
+                        },
+                        "code": {
+                          "const": "platform_payload_too_large"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_payload_too_large"
+                        },
+                        "title": {
+                          "const": "Solicitud demasiado grande"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipo de contenido no admitido",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "const": "platform_unsupported_media_type"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_unsupported_media_type"
+                        },
+                        "title": {
+                          "const": "Tipo de contenido no admitido"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sales fiscal context invalid",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 422
+                        },
+                        "code": {
+                          "const": "sales_fiscal_context_invalid"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:sales_fiscal_context_invalid"
+                        },
+                        "title": {
+                          "const": "Sales fiscal context invalid"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependencia temporalmente no disponible",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "const": "platform_dependency_unavailable"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_dependency_unavailable"
+                        },
+                        "title": {
+                          "const": "Dependencia temporalmente no disponible"
+                        },
+                        "retryable": {
+                          "const": true
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Authenticate a fresh ES256 workload with the exact profile specified on the operation. Check issuer, audience, caller, type, generation, purpose, key and lifetime."
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-error-catalog": "../../../../common/errors/v13/error-catalog-v13.json"
+}

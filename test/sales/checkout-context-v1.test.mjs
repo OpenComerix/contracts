@@ -1,3 +1,4 @@
+import {beforeHomologation} from '../../tools/architecture/homologation-history.mjs';
 import {beforeDiscount} from '../../tools/architecture/manual-discount-history.mjs';
 import {beforeCae} from '../../tools/architecture/cae-history.mjs';
 import { beforeParties } from '../../tools/architecture/parties-history.mjs';
@@ -166,7 +167,8 @@ test('historical consumers see their exact prior metadata only for the declared 
     [view(beforeDiscount), 'TAX_PROFILE_SOURCE_DRIFT:RESOLVED:'],
     [view(beforeCae), 'TAX_PROFILE_SOURCE_DRIFT:DISCOUNT:'],
     [view(beforeDelivery), 'TAX_PROFILE_SOURCE_DRIFT:CAE:'],
-    [bytes, 'TAX_PROFILE_SOURCE_DRIFT:DELIVERY:']
+    [view(beforeHomologation), 'TAX_PROFILE_SOURCE_DRIFT:DELIVERY:'],
+    [bytes, 'TAX_PROFILE_SOURCE_DRIFT:HOMOLOGATION:']
   ];
   const workflows = new Set();
   for (const [reader, expected] of revisions) {

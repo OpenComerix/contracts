@@ -1,0 +1,47 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Sales autosufficient completion v5",
+    "version": "5.0.0",
+    "license": {
+      "name": "Proprietary"
+    },
+    "description": "Restricted original UTF-8 bytes for authorized consumers only. Exactly one retained completion per sale. Never authorizes a command, tax issue, invoice or accounting entry. Enforce sales-resolved-policy-v7 at delivery and replay."
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "events": {
+      "address": "sales.events.homologation",
+      "messages": {
+        "completed": {
+          "$ref": "#/components/messages/sales.sale.completed.v5"
+        }
+      }
+    }
+  },
+  "operations": {
+    "sendCompleted": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/events"
+      }
+    }
+  },
+  "components": {
+    "messages": {
+      "sales.sale.completed.v5": {
+        "name": "sales.sale.completed.v5",
+        "title": "Immutable completed commercial and fiscal snapshot",
+        "contentType": "application/json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "sales.sale.completed.v5.schema.json"
+          }
+        }
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false
+}

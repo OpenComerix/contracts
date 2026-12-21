@@ -1,0 +1,2939 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v2/cae-authority-v2.schema.json",
+  "title": "CAE authority and workload claims",
+  "$defs": {
+    "CaptureInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuer_input",
+        "fiscal_date",
+        "establishment_branch_id"
+      ],
+      "properties": {
+        "issuer_input": {
+          "$ref": "../../../../tax-compliance/http/shared/v3/sale-issuer-v3.schema.json#/$defs/Input"
+        },
+        "fiscal_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "establishment_branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "CaptureProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "sale_id",
+        "operation_id",
+        "attempt_id",
+        "delegation_id",
+        "request_hash",
+        "issuer_sha256",
+        "input_sha256",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "pos_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "issuer_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "input_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "CaptureRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proof",
+        "input"
+      ],
+      "properties": {
+        "proof": {
+          "$ref": "#/$defs/CaptureProof"
+        },
+        "input": {
+          "$ref": "#/$defs/CaptureInput"
+        }
+      }
+    },
+    "CaptureCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proof",
+        "purpose"
+      ],
+      "properties": {
+        "proof": {
+          "$ref": "#/$defs/CaptureProof"
+        },
+        "purpose": {
+          "enum": [
+            "bind",
+            "tax",
+            "commit"
+          ]
+        }
+      }
+    },
+    "CaptureDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "checked_at",
+        "valid_for_ms",
+        "authorized",
+        "check"
+      ],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "authorized": {
+          "const": true
+        },
+        "check": {
+          "$ref": "#/$defs/CaptureCheck"
+        }
+      }
+    },
+    "CommercialAddress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "source_ref",
+        "revision_id",
+        "version",
+        "organization_id",
+        "branch_id",
+        "captured_at",
+        "valid_from",
+        "valid_to",
+        "address",
+        "environment",
+        "profile",
+        "accreditation"
+      ],
+      "properties": {
+        "source": {
+          "const": "identity-tenancy"
+        },
+        "source_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "valid_to": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "address": {
+          "$ref": "../../../../tax-compliance/http/shared/v1/tax-profile-v1.schema.json#/$defs/Address"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        },
+        "accreditation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner",
+            "organization_id",
+            "branch_id",
+            "revision_id",
+            "source_ref",
+            "version",
+            "subject_sha256",
+            "scope",
+            "valid_from",
+            "valid_to",
+            "checked_at",
+            "verification_ref"
+          ],
+          "properties": {
+            "owner": {
+              "const": "identity-tenancy"
+            },
+            "organization_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "source_ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "subject_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "scope": {
+              "const": "commercial_address"
+            },
+            "valid_from": {
+              "type": "string",
+              "format": "date"
+            },
+            "valid_to": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checked_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "verification_ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        }
+      }
+    },
+    "AddressResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proof",
+        "decision",
+        "snapshot"
+      ],
+      "properties": {
+        "proof": {
+          "$ref": "#/$defs/CaptureProof"
+        },
+        "decision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision_id",
+            "checked_at",
+            "valid_for_ms",
+            "authorized"
+          ],
+          "properties": {
+            "decision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "checked_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "valid_for_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "authorized": {
+              "const": true
+            }
+          }
+        },
+        "snapshot": {
+          "$ref": "#/$defs/CommercialAddress"
+        }
+      }
+    },
+    "CanonicalRequest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-request-v2"
+            },
+            "operation_id": {
+              "const": "getFiscalStatus"
+            },
+            "method": {
+              "const": "GET"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/operations/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id",
+                "pos_id"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "pos_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            },
+            "body": {
+              "type": "null"
+            },
+            "idempotency_key": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-request-v2"
+            },
+            "operation_id": {
+              "const": "getFiscalDocument"
+            },
+            "method": {
+              "const": "GET"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/operations/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/document$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id",
+                "pos_id"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "pos_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            },
+            "body": {
+              "type": "null"
+            },
+            "idempotency_key": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-request-v2"
+            },
+            "operation_id": {
+              "const": "getFiscalRepresentation"
+            },
+            "method": {
+              "const": "GET"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/operations/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/representation$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id",
+                "pos_id"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "pos_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            },
+            "body": {
+              "type": "null"
+            },
+            "idempotency_key": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-request-v2"
+            },
+            "operation_id": {
+              "const": "createFiscalCopy"
+            },
+            "method": {
+              "const": "POST"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/operations/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/copies$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "branch_id",
+                "pos_id"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "pos_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "body_sha256"
+              ],
+              "properties": {
+                "body_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            "idempotency_key": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-request-v2"
+            },
+            "operation_id": {
+              "const": "getFiscalConfiguration"
+            },
+            "method": {
+              "const": "GET"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/configuration$"
+            },
+            "query": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [],
+                  "properties": {}
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "upload_id",
+                    "attempt_id"
+                  ],
+                  "properties": {
+                    "upload_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                    },
+                    "attempt_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "body": {
+              "type": "null"
+            },
+            "idempotency_key": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-request-v2"
+            },
+            "operation_id": {
+              "const": "putFiscalConfiguration"
+            },
+            "method": {
+              "const": "PUT"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/configuration$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {}
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "body_sha256"
+              ],
+              "properties": {
+                "body_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            "idempotency_key": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-request-v2"
+            },
+            "operation_id": {
+              "const": "prepareFiscalCertificateUpload"
+            },
+            "method": {
+              "const": "POST"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/certificates/uploads$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {}
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "body_sha256",
+                "upload_action"
+              ],
+              "properties": {
+                "body_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "upload_action": {
+                  "enum": [
+                    "create",
+                    "replace"
+                  ]
+                }
+              }
+            },
+            "idempotency_key": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-request-v2"
+            },
+            "operation_id": {
+              "const": "createFiscalCertificate"
+            },
+            "method": {
+              "const": "POST"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/certificates/uploads/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/attempts/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {}
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "media_type",
+                "protected_context_sha256"
+              ],
+              "properties": {
+                "media_type": {
+                  "const": "application/jose"
+                },
+                "protected_context_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            "idempotency_key": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-request-v2"
+            },
+            "operation_id": {
+              "const": "replaceFiscalCertificate"
+            },
+            "method": {
+              "const": "POST"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/certificates/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/replacements/uploads/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/attempts/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {}
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "media_type",
+                "protected_context_sha256"
+              ],
+              "properties": {
+                "media_type": {
+                  "const": "application/jose"
+                },
+                "protected_context_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            "idempotency_key": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonicalization_version",
+            "operation_id",
+            "method",
+            "path",
+            "query",
+            "body",
+            "idempotency_key"
+          ],
+          "properties": {
+            "canonicalization_version": {
+              "const": "fiscal-homologation-request-v2"
+            },
+            "operation_id": {
+              "const": "revokeFiscalCertificate"
+            },
+            "method": {
+              "const": "POST"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/fiscal/homologation/certificates/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/revocations$"
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {}
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "body_sha256"
+              ],
+              "properties": {
+                "body_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            "idempotency_key": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        }
+      ]
+    },
+    "DelegationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/CanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        }
+      }
+    },
+    "Delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "aud",
+        "caller",
+        "jti",
+        "iat",
+        "exp",
+        "account_id",
+        "session_id",
+        "credential_version",
+        "security_version",
+        "device_id",
+        "membership_id",
+        "membership_version",
+        "authorization_version",
+        "organization_id",
+        "scope",
+        "action",
+        "permission",
+        "request_hash",
+        "mfa_verified_at",
+        "step_up_expires_at",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "aud": {
+          "const": "fiscal-arca.homologation.user-api"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "account_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "credential_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "security_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "membership_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "membership_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "authorization_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "scope": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "organization"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "branch_id",
+                "pos_id"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "pos"
+                },
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "pos_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            }
+          ]
+        },
+        "action": {
+          "enum": [
+            "getFiscalStatus",
+            "getFiscalDocument",
+            "getFiscalRepresentation",
+            "createFiscalCopy",
+            "getFiscalConfiguration",
+            "putFiscalConfiguration",
+            "prepareFiscalCertificateUpload",
+            "createFiscalCertificate",
+            "replaceFiscalCertificate",
+            "revokeFiscalCertificate"
+          ]
+        },
+        "permission": {
+          "enum": [
+            "fiscal.homologation.read",
+            "fiscal.homologation.copy",
+            "fiscal.homologation.configuration.manage",
+            "fiscal.homologation.certificate.create",
+            "fiscal.homologation.certificate.replace",
+            "fiscal.homologation.certificate.revoke"
+          ]
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mfa_verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "step_up_expires_at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "getFiscalStatus",
+                  "getFiscalDocument",
+                  "getFiscalRepresentation",
+                  "createFiscalCopy"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "branch_id",
+                  "pos_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "pos"
+                  },
+                  "branch_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                  },
+                  "pos_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "organization"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "action": {
+              "const": "getFiscalStatus"
+            },
+            "permission": {
+              "const": "fiscal.homologation.read"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          },
+          "type": "object",
+          "required": [
+            "action",
+            "permission",
+            "step_up_expires_at"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "getFiscalDocument"
+            },
+            "permission": {
+              "const": "fiscal.homologation.read"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          },
+          "type": "object",
+          "required": [
+            "action",
+            "permission",
+            "step_up_expires_at"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "getFiscalRepresentation"
+            },
+            "permission": {
+              "const": "fiscal.homologation.read"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          },
+          "type": "object",
+          "required": [
+            "action",
+            "permission",
+            "step_up_expires_at"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "createFiscalCopy"
+            },
+            "permission": {
+              "const": "fiscal.homologation.copy"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          },
+          "type": "object",
+          "required": [
+            "action",
+            "permission",
+            "step_up_expires_at"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "getFiscalConfiguration"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "step_up_expires_at": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object",
+          "required": [
+            "action",
+            "permission",
+            "step_up_expires_at"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "putFiscalConfiguration"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "type": "object",
+          "required": [
+            "action",
+            "permission",
+            "step_up_expires_at"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "prepareFiscalCertificateUpload"
+            },
+            "permission": {
+              "enum": [
+                "fiscal.homologation.certificate.create",
+                "fiscal.homologation.certificate.replace"
+              ]
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "type": "object",
+          "required": [
+            "action",
+            "permission",
+            "step_up_expires_at"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "createFiscalCertificate"
+            },
+            "permission": {
+              "const": "fiscal.homologation.certificate.create"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "type": "object",
+          "required": [
+            "action",
+            "permission",
+            "step_up_expires_at"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "replaceFiscalCertificate"
+            },
+            "permission": {
+              "const": "fiscal.homologation.certificate.replace"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "type": "object",
+          "required": [
+            "action",
+            "permission",
+            "step_up_expires_at"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "revokeFiscalCertificate"
+            },
+            "permission": {
+              "const": "fiscal.homologation.certificate.revoke"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "type": "object",
+          "required": [
+            "action",
+            "permission",
+            "step_up_expires_at"
+          ]
+        }
+      ]
+    },
+    "SignedDelegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delegation"
+      ],
+      "properties": {
+        "delegation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+$",
+          "maxLength": 8192
+        }
+      }
+    },
+    "AuthorizationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "delegation_id",
+        "organization_id",
+        "scope"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/CanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "#/$defs/DelegationRequest/properties/client_signal"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "scope": {
+          "$ref": "#/$defs/Delegation/properties/scope"
+        },
+        "import_status": {
+          "$ref": "#/$defs/ImportCheck"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "properties": {
+                  "operation_id": {
+                    "enum": [
+                      "getFiscalStatus",
+                      "getFiscalDocument",
+                      "getFiscalRepresentation",
+                      "createFiscalCopy"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "branch_id",
+                  "pos_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "pos"
+                  },
+                  "branch_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                  },
+                  "pos_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "organization"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "required": [
+                  "operation_id",
+                  "query"
+                ],
+                "properties": {
+                  "operation_id": {
+                    "const": "getFiscalConfiguration"
+                  },
+                  "query": {
+                    "required": [
+                      "upload_id",
+                      "attempt_id"
+                    ],
+                    "properties": {
+                      "upload_id": {},
+                      "attempt_id": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "import_status"
+            ],
+            "properties": {
+              "import_status": {}
+            }
+          },
+          "else": {
+            "properties": {
+              "import_status": false
+            }
+          }
+        }
+      ]
+    },
+    "Authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "checked_at",
+        "valid_for_ms",
+        "authorized",
+        "claims",
+        "step_up_valid_for_ms"
+      ],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "authorized": {
+          "const": true
+        },
+        "claims": {
+          "$ref": "#/$defs/Delegation"
+        },
+        "step_up_valid_for_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "import_status": {
+          "$ref": "#/$defs/ImportGrant"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "claims": {
+                "properties": {
+                  "step_up_expires_at": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "step_up_valid_for_ms": {
+                "const": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "step_up_valid_for_ms": {
+                "minimum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claims": {
+                "properties": {
+                  "action": {
+                    "const": "getFiscalConfiguration"
+                  },
+                  "step_up_expires_at": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "import_status"
+            ],
+            "properties": {
+              "import_status": {}
+            }
+          },
+          "else": {
+            "properties": {
+              "import_status": false
+            }
+          }
+        }
+      ]
+    },
+    "CaeIntentionToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "fiscal-arca"
+        },
+        "aud": {
+          "const": "sales-pos.cae-intention.homologation"
+        },
+        "purpose": {
+          "const": "getCaeIntention"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "CaeStepToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "fiscal-arca"
+        },
+        "aud": {
+          "const": "sales-pos.cae-step.homologation"
+        },
+        "purpose": {
+          "const": "authorizeCaeStep"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "CaeResultToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "sales-pos"
+        },
+        "aud": {
+          "const": "fiscal-arca.cae-result.homologation"
+        },
+        "purpose": {
+          "const": "getCaeResult"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalDelegationToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "identity-tenancy.fiscal-delegation.homologation"
+        },
+        "purpose": {
+          "const": "createFiscalDelegation"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalCheckToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "fiscal-arca"
+        },
+        "aud": {
+          "const": "identity-tenancy.fiscal-check.homologation"
+        },
+        "purpose": {
+          "const": "checkFiscalAuthorization"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "CaeAddressToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "sales-pos"
+        },
+        "aud": {
+          "const": "identity-tenancy.cae-address.homologation"
+        },
+        "purpose": {
+          "const": "captureCommercialAddress"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "CaeBindingToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "sales-pos"
+        },
+        "aud": {
+          "const": "identity-tenancy.cae-binding.homologation"
+        },
+        "purpose": {
+          "const": "checkCaeCaptureAuthority"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "CaeTaxCheckToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "tax-compliance"
+        },
+        "aud": {
+          "const": "identity-tenancy.cae-tax-check.homologation"
+        },
+        "purpose": {
+          "const": "checkCaeCaptureAuthority"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "CaeIssuerToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "sales-pos"
+        },
+        "aud": {
+          "const": "tax-compliance.cae-issuer.homologation"
+        },
+        "purpose": {
+          "const": "captureCaeIssuer"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalGetFiscalStatusToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-get-fiscal-status.homologation"
+        },
+        "purpose": {
+          "const": "getFiscalStatus"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalGetFiscalDocumentToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-get-fiscal-document.homologation"
+        },
+        "purpose": {
+          "const": "getFiscalDocument"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalGetFiscalRepresentationToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-get-fiscal-representation.homologation"
+        },
+        "purpose": {
+          "const": "getFiscalRepresentation"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalCreateFiscalCopyToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-create-fiscal-copy.homologation"
+        },
+        "purpose": {
+          "const": "createFiscalCopy"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalGetFiscalConfigurationToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-get-fiscal-configuration.homologation"
+        },
+        "purpose": {
+          "const": "getFiscalConfiguration"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalPutFiscalConfigurationToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-put-fiscal-configuration.homologation"
+        },
+        "purpose": {
+          "const": "putFiscalConfiguration"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalPrepareFiscalCertificateUploadToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-prepare-fiscal-certificate-upload.homologation"
+        },
+        "purpose": {
+          "const": "prepareFiscalCertificateUpload"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalCreateFiscalCertificateToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-create-fiscal-certificate.homologation"
+        },
+        "purpose": {
+          "const": "createFiscalCertificate"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalReplaceFiscalCertificateToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-replace-fiscal-certificate.homologation"
+        },
+        "purpose": {
+          "const": "replaceFiscalCertificate"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "FiscalRevokeFiscalCertificateToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "type",
+        "workload_credential_version",
+        "caller",
+        "aud",
+        "purpose",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "const": "service"
+        },
+        "workload_credential_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "aud": {
+          "const": "fiscal-arca.fiscal-revoke-fiscal-certificate.homologation"
+        },
+        "purpose": {
+          "const": "revokeFiscalCertificate"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "ImportCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upload_id",
+        "attempt_id",
+        "action",
+        "status_sha256",
+        "issuer_revision_id",
+        "key_generation",
+        "expected_version"
+      ],
+      "properties": {
+        "upload_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "action": {
+          "enum": [
+            "create",
+            "replace"
+          ]
+        },
+        "status_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "key_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "ImportGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upload_id",
+        "attempt_id",
+        "action",
+        "status_sha256",
+        "permission"
+      ],
+      "properties": {
+        "upload_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "action": {
+          "enum": [
+            "create",
+            "replace"
+          ]
+        },
+        "status_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "permission": {
+          "enum": [
+            "fiscal.homologation.certificate.create",
+            "fiscal.homologation.certificate.replace"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "create"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "permission": {
+                "const": "fiscal.homologation.certificate.create"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "permission": {
+                "const": "fiscal.homologation.certificate.replace"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

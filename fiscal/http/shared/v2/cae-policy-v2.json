@@ -1,0 +1,166 @@
+{
+  "version": 2,
+  "environment": "homologation",
+  "external_authority": false,
+  "profile": "pending_profile",
+  "sales_v3": "blocked",
+  "production_enrollment": false,
+  "runtime_demonstrated": false,
+  "actions": {
+    "getFiscalStatus": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/homologation/operations/{operation_id}",
+      "permission": "fiscal.homologation.read",
+      "step_up": false,
+      "scope": "pos"
+    },
+    "getFiscalDocument": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/homologation/operations/{operation_id}/document",
+      "permission": "fiscal.homologation.read",
+      "step_up": false,
+      "scope": "pos"
+    },
+    "getFiscalRepresentation": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/homologation/operations/{operation_id}/representation",
+      "permission": "fiscal.homologation.read",
+      "step_up": false,
+      "scope": "pos"
+    },
+    "createFiscalCopy": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/homologation/operations/{operation_id}/copies",
+      "permission": "fiscal.homologation.copy",
+      "step_up": false,
+      "scope": "pos"
+    },
+    "getFiscalConfiguration": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/homologation/configuration",
+      "permission": "fiscal.homologation.configuration.manage",
+      "step_up": false,
+      "scope": "organization",
+      "import_status": {
+        "step_up": true,
+        "selectors": [
+          "upload_id",
+          "attempt_id"
+        ],
+        "additional_permission_by_action": {
+          "create": "fiscal.homologation.certificate.create",
+          "replace": "fiscal.homologation.certificate.replace"
+        }
+      }
+    },
+    "putFiscalConfiguration": {
+      "method": "PUT",
+      "path": "/api/v1/fiscal/homologation/configuration",
+      "permission": "fiscal.homologation.configuration.manage",
+      "step_up": true,
+      "scope": "organization"
+    },
+    "prepareFiscalCertificateUpload": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/homologation/certificates/uploads",
+      "permission": "fiscal.homologation.certificate.create",
+      "step_up": true,
+      "scope": "organization",
+      "replace_permission": "fiscal.homologation.certificate.replace"
+    },
+    "createFiscalCertificate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/homologation/certificates/uploads/{upload_id}/attempts/{attempt_id}",
+      "permission": "fiscal.homologation.certificate.create",
+      "step_up": true,
+      "scope": "organization"
+    },
+    "replaceFiscalCertificate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/homologation/certificates/{certificate_id}/replacements/uploads/{upload_id}/attempts/{attempt_id}",
+      "permission": "fiscal.homologation.certificate.replace",
+      "step_up": true,
+      "scope": "organization"
+    },
+    "revokeFiscalCertificate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/homologation/certificates/{certificate_id}/revocations",
+      "permission": "fiscal.homologation.certificate.revoke",
+      "step_up": true,
+      "scope": "organization"
+    }
+  },
+  "limits": {
+    "message_utf8_bytes": 131072,
+    "json_utf8_bytes": 1048576,
+    "workload_seconds": 300,
+    "delegation_seconds": 60,
+    "authority_ms": 2000,
+    "step_up_seconds": 900,
+    "upload_seconds": 300,
+    "attachment_bytes": 1048576,
+    "broker_max_receives": 5
+  },
+  "transport": [
+    "ADR-018 §§7–8 and ADR-019 §3. Count decompressed representation bytes in UTF-8 including framing JSON. Reject compressed requests, invalid UTF-8, duplicate keys, unrecognized fields, inappropriate numeric types and non-canonical identifiers before hashing. Use JSON except for the two explicit application/jose imports and the direct, separate PKCS#12 PUT. Validate independently on both sides. No logging of bodies, provider data, URLs, tokens or PII.",
+    "RFC 8785 JCS then SHA-256 lower hex for each typed content hash. Do not normalize Unicode, decimals or timestamps. original_sha256 in the Sales key instead hashes the exact retained v5 UTF-8 event bytes. Verify the immutable original, never reserialize to recover this hash. The fiscal document has a different original, held only by Fiscal.",
+    "ADR-031. Match status, code, retryable and urn:opencomerix:problem:<code> exactly. Return generic text, no detail parameters or field errors. Foreign resource maps to not found. Honor Retry-After and retain one key on authorized retry. fiscal_cae_rejected is restricted to the result envelope, never an HTTP read failure.",
+    "Strict producers. Reader accepts only optional payload.delivery_hint live or replay on asynchronous wire profiles. Strip only this hint before comparison. Never use it as authority. Reject unknown critical fields, enums and version pairs before effects or advancing the checkpoint.",
+    "ADR-018 §§3 and 5. Both facades return Idempotency-Replayed on mutations: false for the original domain result and true for an exact authorized replay, including recorded deterministic rejections. The owner compares the exact canonical request within tenant, actor, action and key before evaluating expected_version on a new mutation. Changed content yields fiscal_idempotency_key_reused. After a bounded wait the same pending request yields retryable fiscal_idempotency_request_in_progress. A stale expected_version yields fiscal_aggregate_version_conflict. All three use 409. Preserve the original status, body and version on replay; recover sensitive upload results only from protected state under fresh authority, never extend, refresh or reactivate an expired or consumed URL. Record domain changes and replay outcome atomically for seven days, without losing durable fact identity after expiry. No transient 500, 503 or 504 becomes terminal."
+  ],
+  "authority": [
+    "Identity v17 profiles are disjoint. Verify issuer, ES256, kid, generation, iat/exp, jti, caller, purpose and audience at dispatch and receipt. Require current non-reused credentials, authenticated TLS service channels and broker ACLs for the exact queue and producer. Never trust actor, resource, intent, tenant or branch solely from a token, URL, header or request hash. No fallback to ID-04 or another purpose. Each jti once. No shared secret, audience, queue or locator with laboratory or production.",
+    "ADR-011 and the existing sales entry and manual discount profiles. Browser cookie to Gateway, origin session to Identity only. Validate exact allowed Origin when present and require Origin and valid CSRF on every public mutation. Verify approved proven device, selected organization, active membership/session, MFA and versions. Authenticate Gateway separately. No client-supplied actor, tenant, permissions or time.",
+    "Canonicalize fiscal-homologation-request-v2 using public operationId, exact uppercase method and concrete validated public path, exact query including required branch_id and pos_id for POS actions (empty otherwise except the mandatory paired selectors for ImportStatus), and null body/key for GET. Mutations require independent UUIDv7 Idempotency-Key and JCS body_sha256 for JSON only. For the two protected import operations bind upload_id and attempt_id in the concrete path, media type and the single X-OC-Fiscal-Context-SHA256 header as protected_context_sha256 in the canonical body. Fiscal must compare it to the retained Upload under current authority and compare the exact bytes privately in Fiscal using HMAC. For prepareFiscalCertificateUpload also bind upload_action=create for null replaces_certificate_id, otherwise replace and require the replacement permission instead. Validate the same operation and hash again at Fiscal. Scope the idempotency record to tenant, actor, action and key. Changed content conflicts. Never renew a capability or extend expiry by replay.",
+    "Identity signs a dedicated ES256 Delegation for fiscal-arca.homologation.user-api and records issuance by jti, binding the original client signal. Fiscal verifies signature, exact recipient, signal via Identity, action, method, path and versions on every call. checkFiscalAuthorization matches the original issuance and exact resolved resource scope to the current account, organization, session, credential, membership, device, branch and POS permissions. Never forward the originating session or use a fiscal delegation outside Fiscal. Reject delegation reuse. Only rechecks for the same invocation may reuse its issuance reference. Require final Gateway release on the exact request after receiving the complete response, before disclosure. Recheck administration grants and step-up on sensitive actions.",
+    "Single invocation only. Check immediately before read, disclosure, replay and effect. Deduct all elapsed time since before the check, including network and waits, on a monotonic clock. Use the least of valid_for_ms and remaining token, delegation, state, session and step-up lifetimes. step_up_valid_for_ms <= valid_for_ms. Repeat the check if budget is exhausted. Never hold SQL locks over network. No authority by stale decision, role, device, entitlement, scope alone or cached projection.",
+    "ADR-011 §4 and its verification criteria require MFA and step-up for the listed sensitive administration actions. This covers putFiscalConfiguration and certificate custody, including preparation. Only unfiltered getFiscalConfiguration requires live MFA, permission and scope without a new step-up. ImportStatus requires fresh administration step-up and the initiating permission. For step-up actions require current Identity evidence of password reauthentication plus enrolled MFA, with expiry the earlier of session expiry and password verification + 900 seconds. Never substitute login MFA. Invalidate on revocation, expiry or changed security context. Audit changes with reason and actor atomically, including custody preparation. Authorization never upgrades a session.",
+    "POS actions require exactly one branch_id and pos_id in the public and delegated query. The pair locates the requested operation only. Identity signs that exact POS scope after checking current membership, permission and action, even for a member with multiple POS. Fiscal compares organization, both selectors and the operation against its durable owner record and requires the same fresh decision before disclosure, effect and replay. Reject mismatched, omitted or repeated selectors. Never infer POS from a device or replace it with organization scope.",
+    "createFiscalDelegation first authenticates Gateway. An invalid service credential maps internally to 401 platform_workload_invalid and at the public boundary only to generic 503 platform_dependency_unavailable. Only an invalid or expired origin session with valid workload maps to 401 identity_session_invalid_or_expired.",
+    "Configuration GET has empty query and returns Configuration. Only with both upload_id and attempt_id, each exactly once, return ImportStatus. Bind both selectors in the canonical hash. Require configuration access plus the current original create or replace permission, MFA and reauthentication, exact session, account, membership, tenant, issuer, intended action, generation and expected version. Verify again at Gateway release. Hide foreign existence. Never reissue an upload, refresh a grant or import on GET.",
+    "The paired request and the initial configuration delegation only locate an invocation. Require fresh step-up for this selection and a null step_up_expires_at on the ordinary configuration read. Only Fiscal resolves the retained upload and attempt for the authenticated actor, membership, tenant, session, issuer revision, generation, expected version and original action. Check those against live owner state before every authorization and return. Reject mismatches without disclosing existence. Send the complete ImportCheck including the JCS digest of the exact ImportStatus, never an action from Gateway or the browser.",
+    "Identity requires the current configuration permission and derives the second permission exclusively from that authenticated action using actions.getFiscalConfiguration.import_status.additional_permission_by_action. Record the first ImportCheck immutably under the issued delegation, hash and signal, plus every authorization decision_id and its budget. A changed binding requires a new invocation. Return the exact ImportGrant. Fiscal compares all fields, rechecks freshness and returns its final decision_id only in X-OC-Fiscal-Authorization-Decision. No import authority by this result. Follow the delivery release policy before disclosure."
+  ],
+  "captures": [
+    "Sales alone binds the extension once through checkCaeCaptureAuthority purpose bind while the exact accepted Identity v7 entry attempt is still available for preparation and unconsumed. Match the active finalizeOnlineSale human authority, delegation_id, request_hash, organization, branch, POS, sale and operation. Hash issuer_input (the v3 Input) to match the immutable v7 issuer_sha256. Hash the complete CaptureInput as input_sha256. Compare identity, fiscal_date, establishment_branch_id and every original field on replay. Never relink the attempt.",
+    "captureCommercialAddress requires the existing binding and current authorization. captureCaeIssuer requires Sales credentials and proof, never the human JWT. Tax recomputes both hashes and obtains a fresh check with purpose tax under its own profile against the exact existing proof. Both owners recheck before returning. Only Sales may perform the final commit check, together with the existing v7 authorization, before accepting and freezing captures. Close or expire the binding with that attempt. No ID-04 extension.",
+    "Tax owns the v3 issuer snapshot, effective fiscal address and branch establishment activity_started_on with source_ref. Match the same immutable issuer snapshot as v5 and its organization, revision, operation, zone and version. Identity independently owns the commercial address and revision for that organization and branch. Require each capture before acceptance. Fiscal civil date is distinct from business date, capture time and subsequent issuance. Check [valid_from, valid_to) with null open end, UTC bounds on the effective profile, and activity start on or before the requested date. Reject contradictions, ambiguous sources and missing values.",
+    "Freeze projection, v5 original bytes and independent decision references at Sales. Cross-check the whole v7 fiscal context against every source, including Catalog v3 classification and owner attestation over exact classification, revision, product and presentation. Match commercial and establishment copies. No transient credentials or proof. Commands require separately authorized enablement and approved evidence for the exact case. No historical, lab or synthetic sale is eligible.",
+    "Sales resolved policy v7 applies. CaptureRequest, proof, input, human attempt_id, delegation_id, request_hash, issuer_sha256 and input_sha256 are transient preparation data. Match against independent owner responses and the live commit decision before acceptance. Never persist or return them with the intention. Retain only authorized frozen business data, durable decision references and the distinct logical CAE attempt. Compare the exact ordered line ID, description, quantity, unit price text and commercial amount to the original even if every projection hash is recomputed."
+  ],
+  "issuance": [
+    "Sales owns the durable obligation (organization_id, operation_id). Keep one process, step, logical CAE attempt and command per immutable obligation, distinct from the human capture attempt. Bind sale, revision, event_id, original_sha256, snapshot_sha256 over Projection and intent_sha256 over Intention. Copy step coordinates exactly. Command cause is the completed event, correlation is the Sales process. Publish via transactional outbox only after completion of an eligible new sale.",
+    "Fiscal authenticates and checks command identity and scope before getCaeIntention. Match trusted local organization, operation, command and intention hash to the owner response, including times and digest. The GET is a read, never permission. Fiscal alone verifies case eligibility, exclusive device assignment, effective emitter, point, type, certificate and environment. Commercial POS does not determine the series.",
+    "authorizeCaeStep authenticates Fiscal against the exact durable outstanding step, command and intent. A decision covers only that operation, attempt, revision and still-live deadline. Recheck after waiting and before irreversible effect outside locks. No dependency on continued human authority after commercial commitment. Persist reservation, attempt, hash, number, state, owner and fencing generation before sending. Serialize across replicas by environment, issuer, fiscal point and type/class.",
+    "ADR-038. Persist absolute deadline_at from Sales step policy, greater than requested_at. Record transition_id, revision, changed_at and evidence_ref for each state change. The step policy must define a finite positive maximum number of technical attempts and a deadline. Reject missing budgets. Bound each lookup by both, with exponential backoff, jitter and one coordinated probe per operation and revision. Schedule next_check_at after changed_at and no later than deadline_at. On exhaustion or expiry escalate to requires_attention with alert and evidence. No implicit renewal. Broker redelivery has its separate ADR-019 five receipt ceiling.",
+    "pending -> unknown, requires_attention, authorized or rejected. unknown -> requires_attention, authorized or rejected. requires_attention -> authorized or rejected only upon conclusive reconciliation. Preserve uncertainty and block that series. Consult the same document by type, point and number. Last number alone is insufficient. Only Fiscal may retry the same logical identity, fenced and freshly authorized, after excluding both prior effect and late execution. No new invoice on timeout. Stop new sends on rollback.",
+    "Terminal result, evidence, audit and notice outbox are atomic. result_id is stable even without document_id. Only official rejection maps to failed, fiscal_cae_rejected and no document. Notices carry the exact step and hash of the retained terminal result with no fiscal details. Result cause is command_id, notice cause is result_id and aggregate is operation_id. Match transition, result and notice revision, timestamp and correlation.",
+    "Sales checks the authenticated queue and durable local step. GET getCaeResult only under the Sales workload for the exact local operation after a notice or on coordinated recovery. Compare producer, target, identity, result_sha256, version and terminal evidence before committing inbox and business transition together. Resolve gaps from durable owner history. Exact repeats have no effect. Quarantine changed repeats, regressions and contradictions before inbox acknowledgment. Missing notices do not block recovery. HTTP errors including 404 are never a rejection, proof of absence or permission to issue.",
+    "Series key is exactly environment, issuer CUIT, fiscal point and ordinary document type. Preserve the series across device, POS, profile or condition changes. Establish exclusive control, reconcile retained history and the last observed number, and require proposed_number = last_confirmed + 1 within range under fencing. No inference of number 1. The proposed number is not confirmed by reservation. Keep prior evidence immutable.",
+    "Only Sales and Fiscal exchange a single directed fiscal.issue-cae.v2 and minimal v3 notices on the matching homologation queues. Results are read privately. No SOAP, CAE, issuer, customer or amount in these messages. No network dispatch, enrollment or external authority is enabled."
+  ],
+  "custody": [
+    "ADR-018 §3 and ADR-022 §5. Explicit upload preparation binds immutable upload, attempt, issuer and revision, session, actor, tenant, purpose, action, version, target certificate or null, reason, UUID object, size, SHA-256, challenge, key generation and expiry. Return only the scoped Upload projection. protected_context_sha256 is JCS digest of the non-secret attempt context, never a digest of a password or envelope. Independently verify the exact approved HTTPS origin, UUID path, allowed query signature, expiry <=300 s and headers. No active origin in this cut. Direct PUT only, 1–1048576 bytes, credentials omitted, no referrer, redirects or cache. Require encrypted private quarantine, If-None-Match *, matching base64 SHA-256 and the single verified object version. Presigning does not prevent reuse. Check size, type, checksum, scan and version immediately before import. Atomically consume reference and challenge once across replicas and fence substitutions. Delete temporary material even after failure and handle late uploads.",
+    "Only Fiscal may import PKCS#12 from quarantine to isolated KMS protected custody and delete the temporary. SQL stores nonsecret metadata only. No private material, passwords, SOAP or WSAA tokens in application contracts. Check matching CUIT, holder, service, point, private key, validity and environment before activation. No infrastructure, provider or real certificate is enabled.",
+    "Use expected_version with zero only for creation. Fence import, renewal and selection across replicas. Validate the candidate in parallel before activating it. Keep a valid enabled predecessor on failed replacement. On success select only the new certificate for signing. Retain its predecessor only within a bounded rollback window, while still enabled, valid and unrevoked. A controlled rollback requires fresh replacement authority, revalidation, reason, audit and an atomic switch with a single signing selection. On window expiry retire the superseded certificate atomically as replaced and audit retirement. A rollback does not extend that window. Immediately exclude revoked, replaced or expired material, including cached credentials. Never restore it. Separate permissions and custody by environment.",
+    "Public status reads local Fiscal projection only. No GET emits, starts reconciliation or allocates numbers. Before authorization show NO ES COMPROBANTE FISCAL without fiscal numbering or appearance. Only scoped document reads disclose CAE. Representation metadata pins the retained original and template version. An audited copy requires explicit confirmation including uncertain prior output, same document and representation and a separate idempotency key. No automatic physical retry. Format, rendering and printing belong to F2-04E.",
+    "Only the import endpoint accepts application/jose. PWA verifies the active Fiscal import key and generation against independently pinned trust. Use compact RSA-OAEP-256 and A256GCM with no external key, compression, algorithm fallback or duplicate headers. Authenticate all preparation context including challenge, action and expected version. Fiscal alone opens the envelope. Gateway forwards exact opaque bytes over authenticated TLS under current authority. No DTO, fixture, URL query log, trace, cache, audit or database contains password or envelope. Clear volatile buffers after the operation.",
+    "Scope by same authenticated actor, session, tenant, action and idempotency key. Fiscal computes constant-time comparable HMAC-SHA-256 under an exclusive versioned idempotency key over length-prefixed method, normalized path, bound context and exact envelope bytes. Retain only protected fingerprint, key version and nonsecret result. Fail closed if key unavailable. Different bytes conflict. Authorized exact replay never reopens or renews. Never retry uncertain imports automatically. Consult state first if the envelope was lost."
+  ],
+  "document_profile": "CAE_HOMOLOGATION",
+  "evidence": [
+    "Restricted owner-only normalized observations, not transport or public responses. WSFEv1 4.8, 2026-12-01. Require authenticated endpoints, effective catalogs, request, attempt, fence, timestamps, absence of errors and separate protected raw evidence. request_sha256 covers exactly {header,detail} in the retained single request. observation_sha256 covers the exact protected observation bytes. Keep Errors and Events outside ResultGet. Preserve codes and restricted evidence references, never log details.",
+    "Use the effective DocTipo and DocNro mapping (never store CF0 adapter placeholders as customer data), CondicionIVAReceptorId for every row, exact date, currency, exchange and amounts. Normalize dates losslessly. Verify line, group and document reconciliation. For C use subtotal as ImpNeto plus ImpTrib. ImpTotConc, ImpOpEx and ImpIVA zero, Iva absent. For A/B verify exact components and Iva. Verify Tributos when applicable. Unmodeled inputs or differences block this profile.",
+    "FECAESolicitar must match authenticated issuer Cuit, PtoVta, CbteTipo, FchProceso, CantReg=1, Resultado, Reproceso and exactly one detail with matching Concepto, DocTipo, DocNro, CbteDesde=CbteHasta=proposal, CbteFch and Resultado. Compare to the unchanged retained request and authenticated response for that same attempt. No amount echo. Require A/A, CAE and CAEFchVto to authorize. Only conclusive R/R with no authorization or document and no competing effect can reject. A technical failure is never rejection.",
+    "FECompConsultar must match the authenticated issuer from the query context (not an echoed CUIT), exact PtoVta, CbteTipo, number and retained request detail including returned identity, amounts, arrays, condition, currency and exchange. Require Resultado A, EmisionTipo CAE, CodAutorizacion, FchVto and FchProceso. A missing relevant field, contradiction, partial result, uncertain timing, absent record or late effect possibility means unknown or attention. FECompUltimoAutorizado is a number observation only. Do not advance, repeat, skip, reuse or create a new obligation while uncertain."
+  ],
+  "privacy": {
+    "default": "RESTRICTED",
+    "transport": "Authenticated TLS. Never log bodies, URLs, keys, evidence, personal identifiers or authentication data. No cache. Tenant isolation, least privilege, protected audit and encrypted storage.",
+    "ephemeral": "Origin session, CSRF, service and delegation credentials, client signal, proofs, secrets, signed URL, challenge and protected import. One interaction, release on completion, cancellation or expiry. Keep only nonsecret replay barriers.",
+    "fiscal": "Issuer, recipient, addresses, establishment, capture evidence, original, request, recovery, observation and decision links. Sales and Fiscal with current purpose and scope only. Apply LEGAL_FISCAL_AR and holds in the v2 delivery policy. Correct by linked compensation only.",
+    "administrative": "Fiscal only, metadatos no secretos y auditoría del cambio, acceso por organización y finalidad. Reason never public. Apply ADR-035 to each protected copy. No disposal without owner review.",
+    "replay": "ADR-018 §3 and delivery policy RELIABILITY. Protect fingerprints and minimize after use. Technical expiry never purges obligations.",
+    "import_status": "Apply delivery v2 privacy.groups.import_status to each selector and response in transit. Apply groups.credentials and groups.authority to the distinct CAE authorization and Gateway release copies, including the private decision header. The CAE. prefix denotes cae-authority-v2 definitions. Each import_copies entry describes its entire classified field subtree without creating a second classification. The scalar header has no child fields. Do not keep any transit copy as fiscal or administrative evidence. The owner keeps only the separate nonsecret issuance binding and spent barrier under the authority lifecycle. No retained binding extends live authorization."
+  }
+}

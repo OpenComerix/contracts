@@ -1,3 +1,4 @@
+import {beforeHomologation} from '../../tools/architecture/homologation-history.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {parse} from 'yaml';
@@ -10,7 +11,8 @@ import {sourceCommit,expectedMetadata,checkInitial,revisionArgument,verifyAdmiss
   from '../../scripts/fiscal/delivery-admission-v1.mjs';
 
 const git=createGitReader(),previous=git(process.cwd(),base),immutable=git(process.cwd(),sourceCommit);
-const raw=worktreeReader(process.cwd());
+const live=worktreeReader(process.cwd());
+const raw=path=>beforeHomologation(path,live(path));
 const wf='.github/workflows/ci.yml',map='fiscal/README.md';
 const verifier='scripts/fiscal/delivery-admission-v1.mjs',sourceTest='test/sales/delivery-v1.test.mjs';
 const command='node '+verifier+' --revision "$GITHUB_SHA"';
@@ -104,7 +106,9 @@ test('source A and admission B each require one coherent projection without stal
       assert(snapshot.read(path).equals(source(path)));
     }
   }
-  const adapted=source(sourceTest).toString().replace("const source=raw;",
+  const adapted="import {beforeHomologation} from '../../tools/architecture/homologation-history.mjs';\n"+source(sourceTest).toString()
+    .replace("const raw=worktreeReader(process.cwd());","const live=worktreeReader(process.cwd());\nconst raw=path=>beforeHomologation(path,live(path));")
+    .replace("const source=raw;",
     "const source=createGitReader()(process.cwd(),'"+sourceCommit+"');");
   assert.equal(raw(sourceTest).toString(),adapted);
 });

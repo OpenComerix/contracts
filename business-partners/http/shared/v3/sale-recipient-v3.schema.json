@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/business-partners/http/shared/v3/sale-recipient-v3.schema.json",
+  "title": "Resolved sale recipient capture v3",
+  "$defs": {
+    "Input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selection",
+        "issuer_revision_id",
+        "business_date",
+        "environment",
+        "profile",
+        "fiscal_date"
+      ],
+      "properties": {
+        "selection": {
+          "$ref": "../v1/parties-v1.schema.json#/$defs/Preview"
+        },
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "business_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        },
+        "fiscal_date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proof",
+        "input"
+      ],
+      "properties": {
+        "proof": {
+          "$ref": "../../../../identity/http/shared/v7/identity-resolved-sales-v7.schema.json#/$defs/RecipientProof"
+        },
+        "input": {
+          "$ref": "#/$defs/Input"
+        }
+      }
+    },
+    "Snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference",
+        "sale",
+        "captured_at",
+        "recipient",
+        "environment",
+        "profile",
+        "accreditation",
+        "condition",
+        "issuer_revision_id",
+        "condition_evidence"
+      ],
+      "properties": {
+        "reference": {
+          "$ref": "../v1/parties-v1.schema.json#/$defs/Reference"
+        },
+        "sale": {
+          "$ref": "../v1/parties-v1.schema.json#/$defs/SaleContext"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "recipient": {
+          "$ref": "../v1/parties-v1.schema.json#/$defs/CaptureResult/properties/recipient"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        },
+        "accreditation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner",
+            "organization_id",
+            "branch_id",
+            "revision_id",
+            "source_ref",
+            "version",
+            "subject_sha256",
+            "scope",
+            "valid_from",
+            "valid_to",
+            "checked_at",
+            "verification_ref"
+          ],
+          "properties": {
+            "owner": {
+              "const": "business-partners"
+            },
+            "organization_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "source_ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "subject_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "scope": {
+              "const": "customer"
+            },
+            "valid_from": {
+              "type": "string",
+              "format": "date"
+            },
+            "valid_to": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checked_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "verification_ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "condition": {
+          "enum": [
+            "RI",
+            "MT",
+            "EX",
+            "CF0",
+            "CFI",
+            "CFG"
+          ]
+        },
+        "issuer_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "condition_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner",
+            "organization_id",
+            "branch_id",
+            "revision_id",
+            "source_ref",
+            "version",
+            "subject_sha256",
+            "scope",
+            "valid_from",
+            "valid_to",
+            "checked_at",
+            "verification_ref"
+          ],
+          "properties": {
+            "owner": {
+              "const": "business-partners"
+            },
+            "organization_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "source_ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "subject_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "scope": {
+              "const": "condition_or_anonymous_rule"
+            },
+            "valid_from": {
+              "type": "string",
+              "format": "date"
+            },
+            "valid_to": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checked_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "verification_ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        }
+      }
+    },
+    "Response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "snapshot"
+      ],
+      "properties": {
+        "decision": {
+          "$ref": "../../../../identity/http/shared/v7/identity-resolved-sales-v7.schema.json#/$defs/RecipientDecision"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/Snapshot"
+        }
+      }
+    }
+  }
+}

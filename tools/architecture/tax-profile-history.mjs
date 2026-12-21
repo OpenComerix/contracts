@@ -1,3 +1,4 @@
+import {homologationScope} from './homologation-history.mjs';
 import {discountScope} from './manual-discount-history.mjs';
 import {caeScope} from './cae-history.mjs';
 import {partiesScope} from './parties-history.mjs';
@@ -192,7 +193,8 @@ export function beforeTaxProfile(path,bytes,options) {
 }
 
 export function taxProfileScope(allowed,bytes,read,options) {
-  const delivery = deliveryScope(bytes,read,options);
+  const h1 = homologationScope(bytes,read,options);
+  const delivery = deliveryScope(h1.registry,h1.read,options);
   const cae = caeScope(delivery.registry,delivery.read,options);
   const discount = discountScope(cae.registry,cae.read,options);
   const resolved = resolvedScope(discount.registry,discount.read,options);
@@ -219,6 +221,7 @@ export function taxProfileScope(allowed,bytes,read,options) {
     if (!live.has(path)) live.set(path,read(path));
     assert.equal(digest(live.get(path),options),expected,'TAX_PROFILE_SOURCE_DRIFT:'+path);
   }
+  for (const path of h1.paths) allowed.add(path);
   for (const path of delivery.paths) allowed.add(path);
   for (const path of cae.paths) allowed.add(path);
   for (const path of discount.paths) allowed.add(path);

@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/sales/http/shared/v2/cae-intention-v2.schema.json",
+  "title": "Frozen Sales CAE intention and directed authorization",
+  "$defs": {
+    "Key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "branch_id",
+        "pos_id",
+        "sale_id",
+        "operation_id",
+        "device_id",
+        "process_id",
+        "step_id",
+        "attempt_id",
+        "revision",
+        "sale_version",
+        "source_event_id",
+        "source_event_type",
+        "source_schema_version",
+        "original_sha256",
+        "snapshot_sha256",
+        "environment",
+        "profile",
+        "purpose",
+        "calculation_policy_version",
+        "tax_snapshot_schema_version"
+      ],
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "pos_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "process_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "step_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sale_version": {
+          "const": 1
+        },
+        "source_event_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "source_event_type": {
+          "const": "sales.sale.completed.v5"
+        },
+        "source_schema_version": {
+          "const": 1
+        },
+        "original_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "snapshot_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        },
+        "purpose": {
+          "const": "issue_cae"
+        },
+        "calculation_policy_version": {
+          "const": "sales-homologation-ars-1"
+        },
+        "tax_snapshot_schema_version": {
+          "const": 3
+        }
+      }
+    },
+    "Binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "intent_sha256"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "intent_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "Projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capture_id",
+        "completed_at",
+        "operating_date",
+        "currency",
+        "lines",
+        "totals",
+        "fiscal_context",
+        "commercial",
+        "establishment",
+        "issuer_captured_at",
+        "commercial_decision_id",
+        "issuer_decision_id",
+        "commit_decision_id",
+        "recipient_decision_id",
+        "proposal_sha256",
+        "review_sha256",
+        "sources_sha256"
+      ],
+      "properties": {
+        "capture_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "operating_date": {
+          "$ref": "../v7/sales-resolved-snapshot-v7.schema.json#/$defs/Sale/properties/operating_date"
+        },
+        "currency": {
+          "const": "ARS"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "line_id",
+              "description",
+              "quantity",
+              "unit_price",
+              "commercial_total"
+            ],
+            "properties": {
+              "line_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "description": {
+                "$ref": "../../../../catalog/http/shared/v1/catalog-sale-capture-v1.schema.json#/$defs/CommercialSnapshot/properties/description"
+              },
+              "quantity": {
+                "$ref": "../v7/sales-resolved-snapshot-v7.schema.json#/$defs/Line/properties/quantity"
+              },
+              "unit_price": {
+                "$ref": "../../../../catalog/http/shared/v1/catalog-common-v1.schema.json#/$defs/PriceDecimal"
+              },
+              "commercial_total": {
+                "$ref": "../v7/sales-resolved-snapshot-v7.schema.json#/$defs/Line/properties/commercial_total"
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "totals": {
+          "$ref": "../v7/sales-resolved-snapshot-v7.schema.json#/$defs/Sale/properties/totals"
+        },
+        "fiscal_context": {
+          "$ref": "../v7/sales-resolved-snapshot-v7.schema.json#/$defs/FiscalResolved"
+        },
+        "commercial": {
+          "$ref": "../../../../identity/http/shared/v2/cae-authority-v2.schema.json#/$defs/CommercialAddress"
+        },
+        "establishment": {
+          "$ref": "../../../../tax-compliance/http/shared/v2/cae-issuer-v2.schema.json#/$defs/Snapshot/properties/establishment"
+        },
+        "issuer_captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "commercial_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "commit_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "recipient_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "proposal_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "review_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sources_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "description": "Durable fiscal facts and independent decision references only. Never retain the preparation request, delegation, human attempt or proof. The CAE attempt on Key is a separate process identity."
+    },
+    "Intention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "key",
+        "snapshot",
+        "environment",
+        "deadline_at",
+        "profile"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/Projection"
+        },
+        "environment": {
+          "const": "homologation"
+        },
+        "deadline_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "profile": {
+          "const": "CAE_HOMOLOGATION"
+        }
+      }
+    },
+    "Step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binding",
+        "command_id",
+        "correlation_id",
+        "requested_at",
+        "deadline_at"
+      ],
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "command_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "requested_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "deadline_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      }
+    },
+    "Decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "checked_at",
+        "valid_for_ms",
+        "authorized",
+        "step"
+      ],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "authorized": {
+          "const": true
+        },
+        "step": {
+          "$ref": "#/$defs/Step"
+        }
+      }
+    }
+  }
+}
