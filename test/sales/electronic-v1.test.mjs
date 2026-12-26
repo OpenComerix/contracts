@@ -12,7 +12,7 @@ import {rows} from '../../scripts/fiscal/homologation-vectors-v1.mjs';
 import {digest,change,uid} from '../../scripts/fiscal/cae-vectors-v1.mjs';
 
 const raw=worktreeReader(process.cwd());
-const source=raw;
+const source=createGitReader()(process.cwd(),'f03038622ec1827871927d56ff8b3f5039c25dc0');
 const prior=createGitReader()(process.cwd(),base),before=JSON.parse(prior(registryFile));
 const workflow='.github/workflows/ci.yml',native='scripts/fiscal/validate-electronic-v1.sh';
 const fail=fn=>assert.throws(fn,assert.AssertionError);

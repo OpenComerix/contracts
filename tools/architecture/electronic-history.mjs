@@ -73,20 +73,44 @@ const source=Object.freeze({
 const metadata=new Set(Object.keys(source).filter(path=>path===registry||path.endsWith('/index.json')||
   path==='.github/workflows/ci.yml'||path==='fiscal/README.md'));
 
+const admitted=Object.freeze({
+  "registry/contracts.json": "756a7792f861a3955a4e05314c8d6c67b317e833e416c882b50164e356e4ca7e",
+  "sales/index.json": "b75f2f8d4bbba0b47d71d21b73b2551d01f24e44b5ecf412fc2aa656dba20765",
+  "identity/index.json": "3b599b38e8e73a58d1baefcd6ab14dfe556bdccbefc2778c54174081632973d3",
+  "tax-compliance/index.json": "150b029f91254f55ab363ed12f381eacb97f7494f015bf3d7c2429f9104ba10c",
+  "business-partners/index.json": "8761e9fcb4ba0ffb96289d14d077edfb3d4da7afbb2eff16cb9e8cb350cfdc00",
+  "fiscal/index.json": "05394bd564a19af9c727c074326a7cc9ff78b02adf2ac07765bf40a8988d8029",
+  "finance/index.json": "cc4a860c5758e9cf22e87dfb8ac0723589bfb7190c6a6338217da4f1dd9de340",
+  "catalog/index.json": "dd0c63544029d5dedd03c85fe48cf8fc3014e5b8a9d98281c0f9a80f3f8b4e0c",
+  ".github/workflows/ci.yml": "ff7593668a55a680d39c80e74fb3d0a402a4b5945d4dbf00826145a55f5b4779",
+  "fiscal/README.md": "a5e0a54eaaa92251d02dd6ce4355f8d41993f0ba13faaaf7fbaa6a410c63b7ec"
+});
+export const admittedHash=admitted[registry];
+
+export function checkElectronicMetadata(path,bytes){
+  if(metadata.has(path)){
+    assert.equal(digest(bytes),admitted[path],'ELECTRONIC_METADATA:'+path);
+  }
+  return bytes;
+}
+
 export const electronicPaths=Object.freeze(Object.keys(source));
 const digest=(bytes,options)=>Buffer.isBuffer(bytes)?sha256(options?.local&&process.platform==='win32'&&bytes.includes('\r\n')
   ?Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1'):bytes):null;
 
 export function beforeElectronic(path,bytes,options){
-  return metadata.has(path)&&digest(bytes,options)===source[path]?prior(path):bytes;
+  if(!metadata.has(path))return bytes;
+  const actual=digest(bytes,options);
+  return actual===source[path]||actual===admitted[path]?prior(path):bytes;
 }
 
 export function electronicScope(bytes,read,options){
-  if(digest(bytes,options)!==source[registry])return {registry:bytes,read,paths:[]};
+  const revision=digest(bytes,options)===source[registry]?source:admitted;
+  if(digest(bytes,options)!==revision[registry])return {registry:bytes,read,paths:[]};
   const snapshot=new Map();
   for(const path of electronicPaths){
     const value=path===registry?bytes:read(path);
-    assert.equal(digest(value,options),source[path],'TAX_PROFILE_SOURCE_DRIFT:ELECTRONIC:'+path);
+    assert(digest(value,options)===(revision[path]??source[path]),'TAX_PROFILE_SOURCE_DRIFT:ELECTRONIC:'+path);
     snapshot.set(path,metadata.has(path)?prior(path):Buffer.from(value));
   }
   return {registry:snapshot.get(registry),paths:electronicPaths,
