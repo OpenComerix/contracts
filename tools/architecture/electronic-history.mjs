@@ -87,7 +87,27 @@ const admitted=Object.freeze({
 });
 export const admittedHash=admitted[registry];
 
+// UF extends the reviewed UA cut by two roots. The scope below reads
+// the union once, with one exact metadata version for the entire cut.
+const ua=createGitReader()(fileURLToPath(new URL('../../',import.meta.url)),
+  'aceae174a9623c4ed92b6360e8eee6374d717063');
+const ufSource=Object.freeze({
+  "registry/contracts.json": "2ccd928d35ffd5c8089df9c9e61b76d03ed0ae6f1dbe7114a267b320b27a63ec",
+  "identity/index.json": "c06d07ebd58e98a0a29331872faa795dbd3ff7343b1815b493f231b51fd007ce",
+  ".github/workflows/ci.yml": "967a33f52116df257c03fa4285dc5dc3adbc3a4f16ee7c9e6667ab8841be0ef5",
+  "fiscal/README.md": "ee18b2a0086055f6b9bcd542a0ad37e92d78f7c32bf75afdb4b20d07e929e9d0",
+  "identity/http/shared/v4/cae-authority-v4.schema.json": "7a6adf7f0da6d70778d9a4df18392b8f882ea90acfcf0a70303c5980dff2d401",
+  "identity/http/private/v4/cae-authority-v4.yaml": "091a95de6961b3f439aff6fd79d9c669e92e5f363a2f7eb7e91df4bfcb56e232"
+});
+export const authorityPaths=Object.freeze(Object.keys(ufSource).filter(path=>!metadata.has(path)));
+
+export function beforeAssignmentAuthority(path,bytes,options){
+  return metadata.has(path)&&Object.hasOwn(ufSource,path)&&digest(bytes,options)===ufSource[path]
+    ?ua(path):bytes;
+}
+
 export function checkElectronicMetadata(path,bytes){
+  bytes=beforeAssignmentAuthority(path,bytes);
   if(metadata.has(path)){
     assert.equal(digest(bytes),admitted[path],'ELECTRONIC_METADATA:'+path);
   }
@@ -100,19 +120,23 @@ const digest=(bytes,options)=>Buffer.isBuffer(bytes)?sha256(options?.local&&proc
 
 export function beforeElectronic(path,bytes,options){
   if(!metadata.has(path))return bytes;
+  bytes=beforeAssignmentAuthority(path,bytes,options);
   const actual=digest(bytes,options);
   return actual===source[path]||actual===admitted[path]?prior(path):bytes;
 }
 
 export function electronicScope(bytes,read,options){
-  const revision=digest(bytes,options)===source[registry]?source:admitted;
+  const current=digest(bytes,options);
+  const uf=current===ufSource[registry];
+  const revision=uf?{...admitted,...ufSource}:current===source[registry]?source:admitted;
+  const paths=uf?[...electronicPaths,...authorityPaths]:electronicPaths;
   if(digest(bytes,options)!==revision[registry])return {registry:bytes,read,paths:[]};
   const snapshot=new Map();
-  for(const path of electronicPaths){
+  for(const path of paths){
     const value=path===registry?bytes:read(path);
     assert(digest(value,options)===(revision[path]??source[path]),'TAX_PROFILE_SOURCE_DRIFT:ELECTRONIC:'+path);
     snapshot.set(path,metadata.has(path)?prior(path):Buffer.from(value));
   }
-  return {registry:snapshot.get(registry),paths:electronicPaths,
+  return {registry:snapshot.get(registry),paths,
     read:path=>snapshot.has(path)?Buffer.from(snapshot.get(path)):read(path)};
 }

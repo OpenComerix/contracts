@@ -4,7 +4,7 @@ import {parse} from 'yaml';
 import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {worktreeReader} from '../../tools/architecture/graph.mjs';
 import {sha256} from '../../tools/architecture/consumer-gate.mjs';
-import {electronicScope,electronicPaths,checkElectronicMetadata,admittedHash}
+import {beforeAssignmentAuthority,electronicScope,electronicPaths,checkElectronicMetadata,admittedHash}
   from '../../tools/architecture/electronic-history.mjs';
 import {files,domains,roots,base,registryFile,surfaces,schemas,dependencies}
   from '../../scripts/fiscal/electronic-source-v1.mjs';
@@ -13,7 +13,8 @@ import {sourceCommit,expectedMetadata,checkInitial,revisionArgument,verifyAdmiss
   from '../../scripts/fiscal/electronic-admission-v1.mjs';
 
 const git=createGitReader(),previous=git(process.cwd(),base),immutable=git(process.cwd(),sourceCommit);
-const raw=worktreeReader(process.cwd());
+const live=worktreeReader(process.cwd());
+const raw=path=>beforeAssignmentAuthority(path,live(path));
 const wf='.github/workflows/ci.yml',map='fiscal/README.md';
 const verifier='scripts/fiscal/electronic-admission-v1.mjs',sourceTest='test/sales/electronic-v1.test.mjs';
 const command='node '+verifier+' --revision "$GITHUB_SHA"';
@@ -168,7 +169,7 @@ test('one joint verifier binds the owners, semantic inputs, historical fixtures,
   assert(script.includes('verifyAdmission(revision)'));
 });
 
-test('the live 23-job workflow runs the exact admission once and retains every UA validation input',()=>{
+test('the reviewed UA 23-job workflow runs the exact admission once and retains every UA validation input',()=>{
   const prepare='node scripts/fiscal/electronic-check-v1.mjs .ci-artifacts/sales-v2-electronic-ci';
   const validate='sh scripts/fiscal/validate-electronic-v1.sh .ci-artifacts/sales-v2-electronic-ci';
   const commands=['node --test --test-reporter=tap --test-concurrency=2 test/sales/*.test.mjs',

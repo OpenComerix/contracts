@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v4/cae-authority-v4.schema.json",
+  "title": "Private authority over fiscal assignments",
+  "$defs": {
+    "CheckedRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "affected_set_sha256",
+        "authorization",
+        "assignments"
+      ],
+      "properties": {
+        "version": {
+          "const": 4
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "affected_set_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Lowercase SHA-256 of RFC 8785 JCS of the complete ordered assignments array. Include the empty array."
+        },
+        "authorization": {
+          "$ref": "../v3/cae-authority-v3.schema.json#/$defs/AuthorizationRequest"
+        },
+        "assignments": {
+          "description": "Original fiscal assignment tuples in strictly increasing assignment_id order. The fiscal assignment_id differs from the commercial binding. device_generation is the effective commercial generation.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 99999,
+          "items": {
+            "$ref": "../../../../fiscal/http/shared/v3/fiscal-operations-v3.schema.json#/$defs/AssignmentResult/allOf/0/oneOf/0/properties/assignment"
+          }
+        }
+      }
+    },
+    "CheckedDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "affected_set_sha256",
+        "authorization",
+        "origin_device_generation",
+        "request_sha256"
+      ],
+      "properties": {
+        "version": {
+          "const": 4
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "affected_set_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Lowercase SHA-256 of RFC 8785 JCS of the complete ordered assignments array. Include the empty array."
+        },
+        "authorization": {
+          "$ref": "../v3/cae-authority-v3.schema.json#/$defs/Authorization"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "Current commercial assignment generation of the proven origin session device, checked by Identity."
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Lowercase SHA-256 of RFC 8785 JCS of the entire CheckedRequest, including the challenge, ordered assignments and original v3 authorization request."
+        }
+      }
+    }
+  }
+}
