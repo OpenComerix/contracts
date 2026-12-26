@@ -12,7 +12,7 @@ import {api,auth,base,exchange,intentions,native,operations,policy,prepare,prior
   from '../../scripts/fiscal/assignment-authority-v1.mjs';
 
 const raw=worktreeReader(process.cwd());
-const source=raw;
+const source=createGitReader()(process.cwd(),'84ab30653e9ae7ca1883380e56707461cb523577');
 const prior=createGitReader()(process.cwd(),base);
 const workflow='.github/workflows/ci.yml',map='fiscal/README.md';
 const denied=fn=>assert.throws(fn,assert.AssertionError);

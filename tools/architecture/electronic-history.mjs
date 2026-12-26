@@ -99,11 +99,23 @@ const ufSource=Object.freeze({
   "identity/http/shared/v4/cae-authority-v4.schema.json": "7a6adf7f0da6d70778d9a4df18392b8f882ea90acfcf0a70303c5980dff2d401",
   "identity/http/private/v4/cae-authority-v4.yaml": "091a95de6961b3f439aff6fd79d9c669e92e5f363a2f7eb7e91df4bfcb56e232"
 });
+const ufAdmitted=Object.freeze({
+  "registry/contracts.json": "a0da09932ad4f6e07229c13fa9b703de8180e51b0a3aa3857903fef32dd0e02c",
+  "identity/index.json": "8c7031af254bc1870ad33a905808e8916cdd4558d6b21de6b1f37e0932d7e5ee",
+  ".github/workflows/ci.yml": "2f260ba062cc7c0143cee5ad00802d10f67a9dee508fd05d9c6df67daa8f30f3",
+  "fiscal/README.md": "4699c17017bbbeba24be7eff8cb59d7480286f3032cfee214d7f9310b4d6a900"
+});
+export const assignmentHash=ufAdmitted[registry];
+export function checkAssignmentMetadata(path,bytes){
+  if(Object.hasOwn(ufAdmitted,path))assert.equal(digest(bytes),ufAdmitted[path],'ASSIGNMENT_METADATA:'+path);
+  return bytes;
+}
 export const authorityPaths=Object.freeze(Object.keys(ufSource).filter(path=>!metadata.has(path)));
 
 export function beforeAssignmentAuthority(path,bytes,options){
-  return metadata.has(path)&&Object.hasOwn(ufSource,path)&&digest(bytes,options)===ufSource[path]
-    ?ua(path):bytes;
+  if(!Object.hasOwn(ufAdmitted,path))return bytes;
+  const actual=digest(bytes,options);
+  return actual===ufSource[path]||actual===ufAdmitted[path]?ua(path):bytes;
 }
 
 export function checkElectronicMetadata(path,bytes){
@@ -127,8 +139,9 @@ export function beforeElectronic(path,bytes,options){
 
 export function electronicScope(bytes,read,options){
   const current=digest(bytes,options);
-  const uf=current===ufSource[registry];
-  const revision=uf?{...admitted,...ufSource}:current===source[registry]?source:admitted;
+  const uf=current===ufSource[registry]||current===assignmentHash;
+  const revision=uf?{...admitted,...ufSource,...(current===assignmentHash?ufAdmitted:{})}
+    :current===source[registry]?source:admitted;
   const paths=uf?[...electronicPaths,...authorityPaths]:electronicPaths;
   if(digest(bytes,options)!==revision[registry])return {registry:bytes,read,paths:[]};
   const snapshot=new Map();
