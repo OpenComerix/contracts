@@ -1,3 +1,4 @@
+import {beforeElectronic} from '../../tools/architecture/electronic-history.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {parse} from 'yaml';
@@ -12,7 +13,8 @@ import {sourceCommit,expectedMetadata,checkInitial,revisionArgument,verifyAdmiss
   from '../../scripts/fiscal/homologation-admission-v1.mjs';
 
 const git=createGitReader(),previous=git(process.cwd(),base),immutable=git(process.cwd(),sourceCommit);
-const raw=worktreeReader(process.cwd());
+const live=worktreeReader(process.cwd());
+const raw=path=>beforeElectronic(path,live(path));
 const wf='.github/workflows/ci.yml',map='fiscal/README.md';
 const verifier='scripts/fiscal/homologation-admission-v1.mjs',sourceTest='test/sales/homologation-v1.test.mjs';
 const command='node '+verifier+' --revision "$GITHUB_SHA"';

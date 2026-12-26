@@ -1,0 +1,147 @@
+{
+  "synthetic": true,
+  "activation": false,
+  "environments": [
+    "homologation",
+    "production"
+  ],
+  "base": "fiscal.homologation-cases.v1",
+  "variants": [
+    {
+      "recipient": "RI",
+      "variant": "reported_cbu",
+      "legend": "Pago en CBU informada",
+      "type": "001",
+      "withholding": "not_applicable",
+      "cash": "transfer_required",
+      "defer": "F2-13"
+    },
+    {
+      "recipient": "MT",
+      "variant": "reported_cbu",
+      "legend": "Pago en CBU informada",
+      "type": "001",
+      "withholding": "not_applicable",
+      "cash": "transfer_required",
+      "defer": "F2-13"
+    },
+    {
+      "recipient": "RI",
+      "variant": "subject_to_withholding",
+      "legend": "Operación sujeta a retención",
+      "type": "051",
+      "withholding": "required",
+      "cash": "withholding_required",
+      "defer": "F2-16"
+    },
+    {
+      "recipient": "MT",
+      "variant": "subject_to_withholding",
+      "legend": "Operación sujeta a retención",
+      "type": "051",
+      "withholding": "not_applicable",
+      "cash": "conditional",
+      "defer": null
+    }
+  ],
+  "counterexamples": [
+    [
+      "RI",
+      "evidenced_exception",
+      "conditional"
+    ],
+    [
+      "RI",
+      "undetermined",
+      "blocked"
+    ],
+    [
+      "MT",
+      "required",
+      "blocked"
+    ]
+  ],
+  "on_denial": {
+    "intention": 0,
+    "sale": 0,
+    "number": 0,
+    "stock": 0,
+    "cash": 0,
+    "issue": 0,
+    "external": 0
+  },
+  "journeys": [
+    {
+      "given": "first_enrollment",
+      "steps": [
+        "prepare_without_point",
+        "import",
+        "restart",
+        "list",
+        "select",
+        "verify_live",
+        "confirm",
+        "release"
+      ],
+      "expect": "one_binding_no_invoice"
+    },
+    {
+      "given": "closed_revision",
+      "steps": [
+        "protect",
+        "choose",
+        "lose_reply",
+        "restart",
+        "resolve_same_id",
+        "release"
+      ],
+      "expect": "origin_unchanged"
+    },
+    {
+      "given": "marked",
+      "steps": [
+        "timeout",
+        "restart",
+        "same_lookup",
+        "authorization"
+      ],
+      "expect": "one_send_one_result"
+    },
+    {
+      "given": "incompatible",
+      "steps": [
+        "check_authority",
+        "evaluate_cash"
+      ],
+      "expect": "deny_without_effects"
+    }
+  ],
+  "deny": [
+    "organization",
+    "pos",
+    "branch",
+    "device",
+    "profile",
+    "environment",
+    "operation",
+    "action",
+    "credential",
+    "revision",
+    "generation",
+    "withdrawal",
+    "replay",
+    "late_response",
+    "changed_bytes",
+    "missing_authority",
+    "wrong_variant",
+    "wrong_condition",
+    "wrong_amount",
+    "expired_offer",
+    "stale_listing",
+    "unknown_shift",
+    "changed_certificate",
+    "other_purpose",
+    "partial_replacement",
+    "legacy_authority"
+  ]
+}

@@ -1022,6 +1022,7 @@ jobs:
           node scripts/fiscal/delivery-admission-v1.mjs --revision "$GITHUB_SHA"
           node scripts/fiscal/homologation-check-v1.mjs .ci-artifacts/sales-v2-homologation-ci
           node scripts/fiscal/homologation-admission-v1.mjs --revision "$GITHUB_SHA"
+          node scripts/fiscal/electronic-check-v1.mjs .ci-artifacts/sales-v2-electronic-ci
           node scripts/sales/identity-delivery-admission-v1.mjs --revision "$GITHUB_SHA"
           node scripts/sales/checkout-context-admission-v1.mjs --revision "$GITHUB_SHA"
           node scripts/sales/preparation-window-admission-v1.mjs --revision "$GITHUB_SHA"
@@ -1100,6 +1101,8 @@ jobs:
         run: docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh -v "$PWD:/workspace:ro" -w /workspace ghcr.io/sourcemeta/jsonschema:v16.10.0 -ec 'sh scripts/fiscal/validate-delivery-v1.sh .ci-artifacts/sales-v2-delivery-ci'
       - name: Validate fiscal homologation contracts and vectors
         run: docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh -v "$PWD:/workspace:ro" -w /workspace ghcr.io/sourcemeta/jsonschema:v16.10.0 -ec 'sh scripts/fiscal/validate-homologation-v1.sh .ci-artifacts/sales-v2-homologation-ci'
+      - name: Validate electronic invoicing contracts and vectors
+        run: docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh -v "$PWD:/workspace:ro" -w /workspace ghcr.io/sourcemeta/jsonschema:v16.10.0 -ec 'sh scripts/fiscal/validate-electronic-v1.sh .ci-artifacts/sales-v2-electronic-ci'
   validate_sale_flow_integration:
     name: validate:sale-flow-integration
     needs: [validation_scope]

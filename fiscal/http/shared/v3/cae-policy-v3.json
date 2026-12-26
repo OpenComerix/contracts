@@ -1,0 +1,449 @@
+{
+  "version": 3,
+  "profiles": {
+    "homologation": "CAE_HOMOLOGATION",
+    "production": "CAE_PRODUCTION"
+  },
+  "activation": false,
+  "production_enrollment": false,
+  "runtime_demonstrated": false,
+  "external_authority": false,
+  "actions": {
+    "getFiscalStatus": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.read"
+        },
+        "production": {
+          "permission": "fiscal.production.read"
+        }
+      }
+    },
+    "getFiscalDocument": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/document",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.read"
+        },
+        "production": {
+          "permission": "fiscal.production.read"
+        }
+      }
+    },
+    "getFiscalRepresentation": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/representation",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.read"
+        },
+        "production": {
+          "permission": "fiscal.production.read"
+        }
+      }
+    },
+    "createFiscalCopy": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/copies",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.copy"
+        },
+        "production": {
+          "permission": "fiscal.production.copy"
+        }
+      }
+    },
+    "getFiscalConfiguration": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/configuration",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "accreditFiscalIssuer": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/configuration/issuer-accreditations",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "prepareFiscalCertificateUpload": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/uploads",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.certificate.create",
+          "replace_permission": "fiscal.homologation.certificate.replace"
+        },
+        "production": {
+          "permission": "fiscal.production.certificate.create",
+          "replace_permission": "fiscal.production.certificate.replace"
+        }
+      }
+    },
+    "createFiscalCertificate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/uploads/{upload_id}/attempts/{attempt_id}",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.certificate.create"
+        },
+        "production": {
+          "permission": "fiscal.production.certificate.create"
+        }
+      }
+    },
+    "replaceFiscalCertificate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/{certificate_id}/replacements/uploads/{upload_id}/attempts/{attempt_id}",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.certificate.replace"
+        },
+        "production": {
+          "permission": "fiscal.production.certificate.replace"
+        }
+      }
+    },
+    "revokeFiscalCertificate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/{certificate_id}/revocations",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.certificate.revoke"
+        },
+        "production": {
+          "permission": "fiscal.production.certificate.revoke"
+        }
+      }
+    },
+    "getFiscalAttempt": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/attempts/{attempt_id}",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.homologation.certificate.create",
+            "replace": "fiscal.homologation.certificate.replace"
+          }
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.production.certificate.create",
+            "replace": "fiscal.production.certificate.replace"
+          }
+        }
+      }
+    },
+    "refreshFiscalAttempt": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/attempts/{attempt_id}/refresh",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.homologation.certificate.create",
+            "replace": "fiscal.homologation.certificate.replace"
+          }
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.production.certificate.create",
+            "replace": "fiscal.production.certificate.replace"
+          }
+        }
+      }
+    },
+    "cancelFiscalAttempt": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/attempts/{attempt_id}/cancel",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.homologation.certificate.create",
+            "replace": "fiscal.homologation.certificate.replace"
+          }
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.production.certificate.create",
+            "replace": "fiscal.production.certificate.replace"
+          }
+        }
+      }
+    },
+    "activateFiscalCandidate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/attempts/{attempt_id}/confirm",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.homologation.certificate.create",
+            "replace": "fiscal.homologation.certificate.replace"
+          }
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.production.certificate.create",
+            "replace": "fiscal.production.certificate.replace"
+          }
+        }
+      }
+    },
+    "getFiscalPoints": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/certificates/{certificate_id}/points",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "refreshFiscalPoints": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/{certificate_id}/points/refresh",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "assignFiscalPoint": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/{certificate_id}/assignments",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "releaseFiscalPoint": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/assignments/{assignment_id}/release",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "chooseFiscalEnvironment": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/selections",
+      "scope": "pos",
+      "step_up": true,
+      "owner": true,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "getFiscalChoice": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/selections/{operation_id}",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "getFiscalEnvironment": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/selection",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.issue"
+        },
+        "production": {
+          "permission": "fiscal.production.issue"
+        }
+      }
+    }
+  },
+  "limits": {
+    "message_utf8_bytes": 131072,
+    "json_utf8_bytes": 1048576,
+    "workload_seconds": 300,
+    "delegation_seconds": 60,
+    "authority_ms": 2000,
+    "step_up_seconds": 900,
+    "upload_seconds": 300,
+    "attachment_bytes": 1048576,
+    "broker_max_receives": 5,
+    "technical_attempts": 5,
+    "window_seconds": 900
+  },
+  "precedence": [
+    "Aplica solo a la selección explícita y admitida de v3. Conserva perfiles y prohibiciones de v1 y v2, incluidos lectores y custodia anterior. Ningún catálogo, contrato, fixture, TA, permiso ni admisión activa altas, transporte externo o emisión.",
+    "Las dos parejas ambiente y perfil son cerradas. Aislar credenciales, destinos, buckets, colas, generaciones y evidencia. Alta directa en producción solo con evidencia, facultades y certificado de producción. No exigir uso o certificado de homologación. Sin fallback por entorno, versión ni falla."
+  ],
+  "transport": [
+    "ADR-018 §§7–8 and ADR-019 §3. Count decompressed representation bytes in UTF-8 including framing JSON. Reject compressed requests, invalid UTF-8, duplicate keys, unrecognized fields, inappropriate numeric types and non-canonical identifiers before hashing. Use JSON except for the two explicit application/jose imports and the direct, separate PKCS#12 PUT. Validate independently on both sides. No logging of bodies, provider data, URLs, tokens or PII.",
+    "RFC 8785 JCS then SHA-256 lower hex for each typed content hash. Do not normalize Unicode, decimals or timestamps. original_sha256 in the Sales key instead hashes the exact retained v6 UTF-8 event bytes. Verify the immutable original, never reserialize to recover this hash. The fiscal document has a different original, held only by Fiscal.",
+    "ADR-031. Match status, code, retryable and urn:opencomerix:problem:<code> exactly. Return generic text, no detail parameters or field errors. Foreign resource maps to not found. Honor Retry-After and retain one key on authorized retry. fiscal_cae_rejected is restricted to the result envelope, never an HTTP read failure.",
+    "Strict producers. Reader accepts only optional payload.delivery_hint live or replay on asynchronous wire profiles. Strip only this hint before comparison. Never use it as authority. Reject unknown critical fields, enums and version pairs before effects or advancing the checkpoint.",
+    "ADR-018 §§3 and 5. Both facades return Idempotency-Replayed on mutations: false for the original domain result and true for an exact authorized replay, including recorded deterministic rejections. The owner compares the exact canonical request within tenant, actor, action and key before evaluating expected_version on a new mutation. Changed content yields fiscal_idempotency_key_reused. After a bounded wait the same pending request yields retryable fiscal_idempotency_request_in_progress. A stale expected_version yields fiscal_aggregate_version_conflict. All three use 409. Preserve the original status, body and version on replay; recover sensitive upload results only from protected state under fresh authority, never extend, refresh or reactivate an expired or consumed URL. Record domain changes and replay outcome atomically for seven days, without losing durable fact identity after expiry. No transient 500, 503 or 504 becomes terminal."
+  ],
+  "authority": [
+    "Identity v18. Credenciales ES256 de un uso sobre HTTPS privado con autenticación del dueño. Derivar y comparar emisor, kid, llamante, audiencia, acción, finalidad, versión de credencial, iat, exp, jti, ambiente y perfil al emitir, recibir y despachar. Registro atómico de uso compartido entre réplicas. Denegar claves sin generación confirmada, retiradas, vencidas o de otra audiencia. Sin elegir audiencia desde el cliente ni reutilizar v17.",
+    "X-OC-Challenge es impredecible y único por invocación. Comprobar en el mismo canal el eco, coincidencia exacta de operación, finalidad, organización, ámbito, ambiente, perfil, revisión, generación y contenido. Cerrar la invocación ante repetición, sustitución o demora. Repetir comprobaciones al salir de esperas. Ni hash ni cabecera acreditan un dueño. Sin red bajo bloqueo SQL. El reloj monotónico empieza antes de colas y credenciales. Aplicar los mínimos de vigencia y plazos de Sales v8 sin extender ID-04 a autoridad fiscal.",
+    "ADR-011 and the existing sales entry and manual discount profiles. Browser cookie to Gateway, origin session to Identity only. Validate exact allowed Origin when present and require Origin and valid CSRF on every public mutation. Verify approved proven device, selected organization, active membership/session, MFA and versions. Authenticate Gateway separately. No client-supplied actor, tenant, permissions or time.",
+    "Single invocation only. Check immediately before read, disclosure, replay and effect. Deduct all elapsed time since before the check, including network and waits, on a monotonic clock. Use the least of valid_for_ms and remaining token, delegation, state, session and step-up lifetimes. step_up_valid_for_ms <= valid_for_ms. Repeat the check if budget is exhausted. Never hold SQL locks over network. No authority by stale decision, role, device, entitlement, scope alone or cached projection.",
+    "Canonicalizar fiscal-cae-request-v3 por JCS con método, ruta pública concreta de ambiente, acción, selectores únicos branch_id y pos_id, cuerpo nulo y clave nula en GET. En mutación usar Idempotency-Key UUIDv7 independiente y body_sha256 de JSON, o tipo y X-OC-Fiscal-Context-SHA256 para JOSE. En preparación derivar upload_action del reemplazo no nulo y exigir en ese caso certificate.replace en lugar de create. Nunca usar esa indicación sin comprobar el cuerpo y sus referencias reales en Fiscal.",
+    "Antes de delegar para intentos, Identity resuelve el permiso inicial por la emisión original registrada para el actor y la sesión. Fiscal verifica autoridad con el iniciador retenido al preparar. Vincular esa emisión de forma inmutable al attempt_id y upload_id tras la preparación. Para las acciones de doble permiso exigir simultáneamente el permiso de gestión y el de iniciación en el mismo destino. Rechazar sustitución de actor, sesión, membresía, organización, CUIT, perfil, revisión, generación, clave, dispositivo, vigencia o acción. El permiso de emisión solo habilita el acceso operativo indicado y se exige además de sales.finalize en venta.",
+    "Comprobar cuenta, membresía, organización, sucursal, POS, dispositivo exclusivo, permisos y versiones efectivas. Exigir propietario en chooseFiscalEnvironment. Una acreditación de Licensing firmada, ligada a la asignación, vigente, no retirada y con acuse de generación entre réplicas acredita solo habilitación comercial, local y sin consulta por venta. Ni rol, plan o dispositivo conceden autoridad. Exigir MFA y, para step_up, contraseña reverificada, como máximo 900 s y nunca más allá de la sesión. Motivo y auditoría atómicos en cambios sensibles.",
+    "Gateway usa la sesión original y señal del cliente exclusivamente con Identity. Verificar delegación ES256 de una invocación, hash y alcance en Fiscal. Revalidar antes de leer, repetir o producir efectos. Tras construir la respuesta volver a comprobar con response_sha256 sobre los bytes exactos del cuerpo sin compresión. Identity registra y vincula el último decision_id a la delegación, invocación, señal, sesión, acción y huella. En preparación incluye los identificadores comprobados de intento y carga sin enviar capacidad alguna. Fiscal devuelve X-OC-Fiscal-Authorization-Decision privado. Gateway retiene todos los bytes y exige checkFiscalAdministrativeRelease válido de una vez para la misma tupla y autoridad actual antes de revelar. No pasar secretos a Identity. No cachear ni reenviar cabeceras privadas. Pérdida de permiso, señal, plazo o vínculo bloquea la respuesta sin repetir efectos.",
+    "createFiscalDelegation first authenticates Gateway. An invalid service credential maps internally to 401 platform_workload_invalid and at the public boundary only to generic 503 platform_dependency_unavailable. Only an invalid or expired origin session with valid workload maps to 401 identity_session_invalid_or_expired.",
+    "El cliente solicita solo el destino explícito o los ámbitos habilitados del POS en getFiscalEnvironment. Un POS sin selección confirmada no tiene ambiente operativo. Devolver exclusivamente la selección vigente que coincida con la autorización, nunca un destino alternativo. Tras cambiar, cada operación existente sigue exigiendo su autoridad de origen. La lectura operativa no concede configuración. No probar emisión como método de descubrimiento.",
+    "Usar los códigos existentes de cada superficie sin detalle privado. Denegación de permiso, autoridad retirada o step-up insuficiente produce 403. Recurso ajeno o selección no visible produce 404. Revisión, identidad de contenido o elección concurrente en conflicto produce 409. Caso no elegible produce 422. Dependencia incierta produce 503 sin interpretar ausencia ni completar la operación. Aplicar las fronteras y códigos específicos de cada catálogo.",
+    "En cada ruta privada solo se admite el bearer exterior v18 exacto de x-workload-profiles para esa operación y destino. El testigo previo de origen gateway-bff.sales-entry dentro del sobre y la delegación humana para sales-pos.user-api conservan sus ubicaciones y fines. No sirven como bearer exterior ni conceden por sí mismos acceso fiscal. El eco X-OC-Challenge de la invocación HTTP es obligatorio además del desafío interno de revelación. Si existe desafío en cuerpo y cabecera de invocación exigir igualdad. Rechazar ausencias, duplicados y sustituciones antes de aceptar bytes o usar la decisión."
+  ],
+  "choice": [
+    "Fiscal registra primero un intento durable por organización, sucursal y POS con operación única y revisión esperada (cero inicial), propietario autorizado, dispositivo, destino, generación, autoridad y huella JCS del mandato. Finance protege ese mismo mandato de forma excluyente ante aperturas, reaperturas y otros cambios. Solo primera alta sin turnos o cierre confirmado del último turno y revisión. Un GET vacío nunca acredita cierre. Rechazar apertura en curso, abierto, conteo, cierre o incertidumbre.",
+    "Con guard vigente y autoridad revalidada, Fiscal serializa por revisión. Confirmar una sola vez, incrementar una revisión y auditar, o cancelar definitivamente sin cambiarla. No confirmar después de cancelar. Sin efectos de caja. Ante pérdida de respuesta o reinicio repetir protect con el mismo contenido y consultar resolveFiscalChoice por la misma operación. Finance conserva el guard hasta corroborar la resolución terminal exacta incluso si faltó releaseFiscalChoice. Ausencia, caducidad o tiempo agotado no liberan. Repeticiones idénticas recuperan el hecho sin liberar otro guard. Mantener demás POS e historia.",
+    "En Overview, environment_revision indica la revisión esperada del POS, cero antes del alta. selected solo informa si este destino está vigente. El alta del emisor se acredita por separado antes de preparar la carga y no necesita punto. Sin configuración fiscal previa, aplicar el mismo control de identidad y autorización sobre la evidencia vigente de emisor.",
+    "Sin configuración, getFiscalConfiguration devuelve la proyección local con issuer nulo, versión cero, sin certificados ni asignaciones. Todos los GET siguen locales, sin acreditar al emisor. Usar el POST explícito accreditFiscalIssuer bajo configuration.manage, MFA, reautenticación, motivo, versión e idempotencia. Fiscal verifica Identity antes de pedir attestFiscalIssuer a Tax con credencial v18 exclusiva. Sin alta de punto, asignación, venta, certificado ni compromiso de venta.",
+    "Tax obtiene de su propia evidencia la única identidad fiscal vigente de la organización y establecimiento, titular, condición, CUIT y representación autorizada para servicio y ambiente. Derivar la sucursal y ámbito de la autoridad verificada, nunca de un CUIT propuesto. Rechazar selección ambigua, fuente retirada, cambio de sujeto o acreditación incompleta. Comprobar titular y representación con el certificado al importar. Acreditación inicial con expected nulo solo ante ausencia local y expected_accreditation_ref nulo. Actualización explícita compara la referencia previa y los hechos de origen contra la evidencia histórica y exige nueva vigencia. Los datos nuevos requieren la misma organización, CUIT, establecimiento y alcance. Nunca reasignar un certificado a otro CUIT ni acreditar vigencia por arrastre.",
+    "Para attestFiscalIssuer operation_id es el de accreditFiscalIssuer o activateFiscalCandidate, y el attempt_id en preparación e importación. request_sha256 liga la solicitud humana canónica, verification_request_sha256 el JCS del mandato privado completo. Verificar desafío, decisión vigente, invocación, ámbito, revisión, operación, acción, ambiente, perfil y vigencia antes de aceptar. Rechazar cambios de generación, CUIT, referencia o revisión ajena. Solo en accreditFiscalIssuer persistir el resultado, incrementar la versión y auditar una vez bajo exclusión. Entregar únicamente Accreditation con liberación administrativa. Fiscal conserva hechos y referencias bajo LEGAL_FISCAL_AR, nunca exponer CUIT de control, autoridad o datos del titular en la respuesta pública.",
+    "Antes de crear el intento o firmar la carga, al importar y al activar, Fiscal exige el mismo registro privado y vuelve a corroborarlo con Tax por attestFiscalIssuer ligando la acción original, toda la selección expected del registro local y las versiones. El upload liga accreditation_ref al contexto protegido y a la versión acreditada. Revalidar autoridad y vencimientos tras esperas. Una divergencia exige nueva acreditación y deniega el efecto sin publicar la capacidad ni desplazar el certificado anterior."
+  ],
+  "custody": [
+    "ADR-018 §3 and ADR-022 §5. Explicit upload preparation binds immutable upload, attempt, issuer and revision, session, actor, tenant, purpose, action, version, target certificate or null, reason, UUID object, size, SHA-256, challenge, key generation and expiry. Return only the scoped Upload projection. protected_context_sha256 is JCS digest of the non-secret attempt context, never a digest of a password or envelope. Independently verify the exact approved HTTPS origin, UUID path, allowed query signature, expiry <=300 s and headers. No active origin in this cut. Direct PUT only, 1–1048576 bytes, credentials omitted, no referrer, redirects or cache. Require private quarantine with SSE-KMS aws:kms and the exact quarantine ARN, If-None-Match *, matching base64 SHA-256 and the single verified object version. Presigning does not prevent reuse. Check size, type, checksum, scan and version immediately before import. Atomically consume reference and challenge once across replicas and fence substitutions. Delete temporary material even after failure and handle late uploads.",
+    "Only the import endpoint accepts application/jose. PWA verifies the active Fiscal import key and generation against independently pinned trust. Use compact RSA-OAEP-256 and A256GCM with no external key, compression, algorithm fallback or duplicate headers. Authenticate all preparation context including challenge, action and expected version. Fiscal alone opens the envelope. Gateway forwards exact opaque bytes over authenticated TLS under current authority. No DTO, fixture, URL query log, trace, cache, audit or database contains password or envelope. Clear volatile buffers after the operation.",
+    "Scope by same authenticated actor, session, tenant, action and idempotency key. Fiscal computes constant-time comparable HMAC-SHA-256 under an exclusive versioned idempotency key over length-prefixed method, normalized path, bound context and exact envelope bytes. Retain only protected fingerprint, key version and nonsecret result. Fail closed if key unavailable. Different bytes conflict. Authorized exact replay never reopens or renews. Never retry uncertain imports automatically. Consult state first if the envelope was lost.",
+    "Use expected_version with zero only for creation. Fence import, renewal and selection across replicas. Validate the candidate in parallel before activating it. Keep a valid enabled predecessor on failed replacement. On success select only the new certificate for signing. Retain its predecessor only within a bounded rollback window, while still enabled, valid and unrevoked. A controlled rollback requires fresh replacement authority, revalidation, reason, audit and an atomic switch with a single signing selection. On window expiry retire the superseded certificate atomically as replaced and audit retirement. A rollback does not extend that window. Immediately exclude revoked, replaced or expired material, including cached credentials. Never restore it. Separate permissions and custody by environment.",
+    "Acreditar emisor, CUIT, titular, establecimiento, representación, ambiente, clave, vencimiento y servicio sin exigir un punto previo. Tras importar validar WSAA y consultar FEParamGetPtosVenta del CUIT autorizado con ese TA. Solo tras confirmación explícita activar de forma atómica el firmante, vínculo y selección del TA. La preparación, prueba, consulta y selección jamás autorizan factura ni reservan número.",
+    "Listado ligado a organización, CUIT, ambiente, certificado, generación, intento, versión, fuente y ventana. Validar respuesta completa, errores y eventos y las reglas vigentes para Nro, EmisionTipo, Bloqueado y FchBaja. Solo CAE sin bloqueo o baja efectiva. Excluir CAEA y puntos ya asignados sin derecho. Datos contradictorios, ambiguos o incompletos impiden seleccionar. Distinguir vacío válido, pendiente, fallido y vencido. GET exclusivamente local. Actualizar solo por mandato explícito sin recargar ni renovar si el TA sirve.",
+    "Confirmar la opción opaca de esa lista incluso con una sola. Sin números libres. Volver a verificar ARCA, vigencia del intento, exclusividad local, generación del dispositivo y versiones de cada vínculo. El hash del conjunto afectado cubre por JCS las asignaciones ordenadas por assignment_id. Si cambia o no se acredita autoridad sobre cada vínculo, denegar el cambio completo. No extender permisos por CUIT. Un fallo conserva el anterior válido. Cancelación, vencimiento o fallo definitivo retiran candidato y secretos. Nunca publicar respuesta tardía.",
+    "Un firmante y un TA compartibles entre sucursales de la misma organización, CUIT, ambiente y servicio. Rechazar reimportar la misma huella. Validar cada vínculo adicional independientemente sin recarga. Retirar uno no invalida los demás. Reemplazar o revocar invalida la generación y TA en todas las réplicas y sucursales, también RAM.",
+    "Cuarentena privada versionada exige SSE-KMS con ARN de cuarentena. Custodia privada versionada de certificados y evidencia exige cifrado de aplicación por Fiscal con la clave KMS de custodia antes de cada PUT y SSE-S3 AES256 sin identificador KMS para S3. No escribir si falla. Registrar modo y versión por referencia. Versiones previas SSE-KMS solo por referencia exacta y clave original. Sin fallback.",
+    "Prohibidos en SQL PKCS#12, contraseñas, claves privadas, solicitudes y respuestas SOAP. La importación solo persiste metadatos no secretos. Única excepción interna v3 al almacenamiento de credenciales en PostgreSQL propio de Fiscal es el TA temporal cifrado. Proteger Token y Sign juntos con AWS Encryption SDK y clave de custodia, contexto autenticado sin PII con organización opaca, emisor opaco, ambiente, servicio, certificado, generación, versión, finalidad, intento si pendiente y expirationTime. Separar pendiente solo para validar servicio y puntos de activo para operación. Sin exponer en contratos, registros ni eventos.",
+    "Verificar KMS efectivo aun en RAM y ante cada uso o espera. Si hace falta descifrar el sobre en cada uso. SQL y KMS indisponibles bloquean. Comprobar generación compartida y autorización antes y después de descifrar. Limpiar buffers. Recuperar TA vigente tras reinicio. Renovación coordinada por un responsable temporal solo a demanda al vencer según expirationTime o por ausencia probada. Sin adelanto, duración fija, barrido frecuente ni doble escritor. Publicar atómicamente por generación. Ante corrupción, respuesta perdida, publicación incierta o coe.alreadyAuthenticated releer, respetar mínimos del proveedor y escalar sin bucle. Invalidar al vencer, purgar por lotes indexados y generación. Migrar versiones antiguas comprobando destino antes del retiro. Sin S3 para TA tras transición."
+  ],
+  "issuance": [
+    "Sales owns the durable obligation (organization_id, operation_id). Keep one process, step, logical CAE attempt and command per immutable obligation, distinct from the human capture attempt. Bind sale, revision, event_id, original_sha256, snapshot_sha256 over Projection and intent_sha256 over Intention. Copy step coordinates exactly. Command cause is the completed event, correlation is the Sales process. Publish via transactional outbox only after completion of an eligible new sale.",
+    "Fiscal authenticates and checks command identity and scope before getCaeIntention. Match trusted local organization, operation, command and intention hash to the owner response, including times and digest. The GET is a read, never permission. Fiscal alone verifies case eligibility, exclusive device assignment, effective emitter, point, type, certificate and environment. Commercial POS does not determine the series.",
+    "authorizeCaeStep authenticates Fiscal against the exact durable outstanding step, command and intent. A decision covers only that operation, attempt, revision and still-live deadline. Recheck after waiting and before irreversible effect outside locks. No dependency on continued human authority after commercial commitment. Persist reservation, attempt, hash, number, state, owner and fencing generation before sending. Serialize across replicas by environment, issuer, fiscal point and type/class.",
+    "ADR-038. Persist absolute deadline_at from Sales step policy, greater than requested_at. Record transition_id, revision, changed_at and evidence_ref for each state change. The step policy must define a finite positive maximum number of technical attempts and a deadline. Reject missing budgets. Bound each lookup by both, with exponential backoff, jitter and one coordinated probe per operation and revision. Schedule next_check_at after changed_at and no later than deadline_at. On exhaustion or expiry escalate to requires_attention with alert and evidence. No implicit renewal. Broker redelivery has its separate ADR-019 five receipt ceiling.",
+    "Terminal result, evidence, audit and notice outbox are atomic. result_id is stable even without document_id. Only official rejection maps to failed, fiscal_cae_rejected and no document. Notices carry the exact step and hash of the retained terminal result with no fiscal details. Result cause is command_id, notice cause is result_id and aggregate is operation_id. Match transition, result and notice revision, timestamp and correlation.",
+    "Sales checks the authenticated queue and durable local step. GET getCaeResult only under the Sales workload for the exact local operation after a notice or on coordinated recovery. Compare producer, target, identity, result_sha256, version and terminal evidence before committing inbox and business transition together. Resolve gaps from durable owner history. Exact repeats have no effect. Quarantine changed repeats, regressions and contradictions before inbox acknowledgment. Missing notices do not block recovery. HTTP errors including 404 are never a rejection, proof of absence or permission to issue.",
+    "Precondición de despacho es una venta nueva aceptada con evidencia de Sales v8 y permiso original durable. No activar por admisión. Separar getCaeIntention, authorizeCaeStep reserve y mark y getCaeResult. Exigir dos decisiones frescas distintas de Sales, desafío, etapa, mandato, generación y presupuesto exactos. Revalidar independientemente Identity, Tax, Terceros y Catálogo más evidencia local, dispositivo, certificado, TA, asignación, reglas, catálogos, cálculos, leyendas y cobro tras esperas, al reservar y antes de marcar el posible envío.",
+    "Serie global por ambiente, CUIT emisor, punto y tipo. A ordinaria y CBU comparten 001, retención usa 051. Ni POS, leyenda o certificado alteran la secuencia. Exigir exclusividad, último autorizado e historial coherentes y propuesta exactamente último confirmado + 1. Nunca empezar por defecto en 1. Sin saltar, avanzar ni reutilizar automáticamente propuestas no confirmadas, incluso en rechazo. Antes de reservar la falta de autoridad conserva venta, movimientos y obligación sin numerar. Después mantener identidad, intento, huella y número cercados por propietario, generación y vencimiento.",
+    "Persistir marca antes de red. Solo antes de marca reintentar con cinco intentos técnicos totales en quince minutos, mínimos del proveedor y presupuesto de broker independiente. Después ante posible efecto conservar unknown y bloquear serie. Consultar mismo tipo, punto y número originales, nunca reenviar por ausencia, último número, caída, reproceso, demora ni relevo. Exigir prueba concluyente para resolver. Al agotar presupuesto escalar a requires_attention. Un trabajador desplazado solo aporta evidencia.",
+    "Al consultar tras reemplazo preservar solicitud, selección e intento originales. Registrar por separado credencial y autorización vigentes, acreditar continuidad de emisor, ambiente, ámbito, asignación exclusiva y serie antes de consultar y al aplicar. Denegar respuesta de generación desplazada o reasignación. Conservar ruta histórica de cada operación incluso después de cambiar de ambiente. Alertar, suspender y reanudar con conciliación y auditoría."
+  ],
+  "evidence": [
+    "Restricted owner-only normalized observations, not transport or public responses. WSFEv1 4.8, 2026-12-01. Require authenticated endpoints, effective catalogs, request, attempt, fence, timestamps, absence of errors and separate protected raw evidence. request_sha256 covers exactly {header,detail} in the retained single request. observation_sha256 covers the exact protected observation bytes. Keep Errors and Events outside ResultGet. Preserve codes and restricted evidence references, never log details.",
+    "Use the effective DocTipo and DocNro mapping (never store CF0 adapter placeholders as customer data), CondicionIVAReceptorId for every row, exact date, currency, exchange and amounts. Normalize dates losslessly. Verify line, group and document reconciliation. For C use subtotal as ImpNeto plus ImpTrib. ImpTotConc, ImpOpEx and ImpIVA zero, Iva absent. For A/B verify exact components and Iva. Verify Tributos when applicable. Unmodeled inputs or differences block this profile.",
+    "FECAESolicitar must match authenticated issuer Cuit, PtoVta, CbteTipo, FchProceso, CantReg=1, Resultado, Reproceso and exactly one detail with matching Concepto, DocTipo, DocNro, CbteDesde=CbteHasta=proposal, CbteFch and Resultado. Compare to the unchanged retained request and authenticated response for that same attempt. No amount echo. Require A/A, CAE and CAEFchVto to authorize. Only conclusive R/R with no authorization or document and no competing effect can reject. A technical failure is never rejection.",
+    "FECompConsultar must match the authenticated issuer from the query context (not an echoed CUIT), exact PtoVta, CbteTipo, number and retained request detail including returned identity, amounts, arrays, condition, currency and exchange. Require Resultado A, EmisionTipo CAE, CodAutorizacion, FchVto and FchProceso. A missing relevant field, contradiction, partial result, uncertain timing, absent record or late effect possibility means unknown or attention. FECompUltimoAutorizado is a number observation only. Do not advance, repeat, skip, reuse or create a new obligation while uncertain."
+  ],
+  "privacy": {
+    "default": "RESTRICTED",
+    "transport": "Authenticated TLS. Never log bodies, URLs, keys, evidence, personal identifiers or authentication data. No cache. Tenant isolation, least privilege, protected audit and encrypted storage.",
+    "ephemeral": "Origin session, CSRF, service and delegation credentials, client signal, proofs, secrets, signed URL, challenge and protected import. One interaction, release on completion, cancellation or expiry. Keep only nonsecret replay barriers.",
+    "fiscal": "Issuer, recipient, addresses, establishment, capture evidence, original, request, recovery, observation and decision links. Sales and Fiscal with current purpose and scope only. Apply LEGAL_FISCAL_AR and holds in the v2 delivery policy. Correct by linked compensation only.",
+    "administrative": "Fiscal only, metadatos no secretos y auditoría del cambio, acceso por organización y finalidad. Reason never public. Apply ADR-035 to each protected copy. No disposal without owner review.",
+    "replay": "ADR-018 §3 and delivery policy RELIABILITY. Protect fingerprints and minimize after use. Technical expiry never purges obligations.",
+    "import_status": "Todos los selectores, hashes, referencias, revisiones, generación y estado administrativo se restringen a la invocación y ámbito verificados. Solo Fiscal conserva la evidencia administrativa no secreta. Identity mantiene vinculación mínima protegida, decisión y barrera de repetición. Sin capacidad, material ni cuerpo. Aplicar fiscal.delivery.policy.v3."
+  }
+}

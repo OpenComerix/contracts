@@ -359,6 +359,14 @@ export function projectReviewedDocument(revision,file,value) {
 // neither extend the allowed paths nor replace the reviewed expectations.
 const salesAuthorityBridge = 'scripts/sales/inventory-step-consumer-v1.mjs';
 const toolingPaths = Object.freeze([
+  "tools/architecture/electronic-history.mjs",
+  "tools/architecture/electronic-types.json",
+  "scripts/fiscal/electronic-source-v1.mjs",
+  "scripts/fiscal/electronic-check-v1.mjs",
+  "scripts/fiscal/electronic-http-v1.mjs",
+  "scripts/fiscal/electronic-vectors-v1.mjs",
+  "scripts/fiscal/validate-electronic-v1.sh",
+  "test/sales/electronic-v1.test.mjs",
   "tools/architecture/homologation-history.mjs",
   "tools/architecture/homologation-types.json",
   "scripts/fiscal/homologation-admission-v1.mjs",
@@ -561,7 +569,7 @@ const toolingPaths = Object.freeze([
   'scripts/licensing/prepare-cash-resumption-v1.mjs',
   'test/licensing/cash-resumption-v1.test.mjs',
 ]);
-const toolingReferenceSha256 = '2bc6e024b0a97647faece8a0139ce7edfe1177f4431779c8bfaaccb1c2226d3f';
+const toolingReferenceSha256 = '58d97dff3e8cf283e163a3ced678bd3ed9e8868ec427c39ea065260bd6cc32f2';
 const toolingHashes = Object.freeze({ ...reviewedTooling });
 const toolingReference = 'tools/architecture/validation-tooling.json';
 const toolingReferenceText = JSON.stringify(toolingHashes, null, 2) + '\n';

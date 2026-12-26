@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/catalog/http/shared/v4/catalog-sale-capture-v4.schema.json",
+  "title": "Ordered verified sale classification",
+  "$defs": {
+    "ClassificationVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binding",
+        "expected"
+      ],
+      "properties": {
+        "binding": {
+          "$ref": "../../../../fiscal/http/shared/v3/cae-verification-v3.schema.json#/$defs/Verification"
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capture_id",
+            "pricing_bundle_version",
+            "ordered_lines_sha256",
+            "capture_sha256"
+          ],
+          "properties": {
+            "capture_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pricing_bundle_version": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "ordered_lines_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "capture_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "ClassificationAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facts",
+        "decision"
+      ],
+      "properties": {
+        "facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capture_id",
+            "pricing_bundle_version",
+            "ordered_lines_sha256",
+            "capture_sha256"
+          ],
+          "properties": {
+            "capture_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pricing_bundle_version": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "ordered_lines_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "capture_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "decision": {
+          "$ref": "../../../../fiscal/http/shared/v3/cae-verification-v3.schema.json#/$defs/Attestation"
+        }
+      }
+    },
+    "ClassifiedRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "profile",
+        "request",
+        "environment_revision"
+      ],
+      "properties": {
+        "environment": {
+          "enum": [
+            "homologation",
+            "production"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "CAE_HOMOLOGATION",
+            "CAE_PRODUCTION"
+          ]
+        },
+        "request": {
+          "$ref": "../v1/catalog-sale-capture-v1.schema.json#/$defs/CaptureRequest"
+        },
+        "environment_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "profile"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "profile": {
+              "const": "CAE_HOMOLOGATION"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "profile"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "profile": {
+              "const": "CAE_PRODUCTION"
+            }
+          }
+        }
+      ]
+    },
+    "ClassifiedResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "profile",
+        "snapshot",
+        "anchor",
+        "environment_revision"
+      ],
+      "properties": {
+        "environment": {
+          "enum": [
+            "homologation",
+            "production"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "CAE_HOMOLOGATION",
+            "CAE_PRODUCTION"
+          ]
+        },
+        "snapshot": {
+          "$ref": "../v3/catalog-sale-capture-v3.schema.json#/$defs/Capture"
+        },
+        "anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner_ref",
+            "source_revision",
+            "source_generation"
+          ],
+          "properties": {
+            "owner_ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "source_revision": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "source_generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "environment_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "profile"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "profile": {
+              "const": "CAE_HOMOLOGATION"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "profile"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "profile": {
+              "const": "CAE_PRODUCTION"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

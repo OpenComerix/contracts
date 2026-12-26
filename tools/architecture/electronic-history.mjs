@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {createGitReader} from './git-source.mjs';
+import {sha256} from './consumer-gate.mjs';
+
+// Only the exact UA metadata can be projected for a historical reader.
+// In a complete scope require all new roots from the same reviewed cut.
+const prior=createGitReader()(fileURLToPath(new URL('../../',import.meta.url)),
+  'e90a512f87dc1059bd84280b073479b9115dd171');
+const registry='registry/contracts.json';
+const source=Object.freeze({
+  "registry/contracts.json": "3655df3c61dbf5bd44348db32dae3a26d0436542400cbbe40864efeace19728a",
+  "sales/index.json": "669980ea7e740e9661f2dae217913ca5d8d0c80fa9dd658ce6c8e3b6fd3143d9",
+  "identity/index.json": "e758b94b5da9c83e174bd32ce6c8ec1b2711e4e322cc8ce0921a09d33907a37a",
+  "tax-compliance/index.json": "730c873b8fbec2662d3d49473b98d4afb176b4b169b1aa48fc99297302a44145",
+  "business-partners/index.json": "338f68ff3da4ab1abe9a82c9abfd4723052f816b391b4740162a0181fd83bae2",
+  "fiscal/index.json": "a13a571ccc1d662e385604a58987e0ebf5545c76d3039c100b093448d73be3c8",
+  "finance/index.json": "d4e145fb67394362c6e5e059e1eeec02e414de5793bc4628f84d9a97172c86ff",
+  "catalog/index.json": "116bef356132154551bfa88c375aa6a8758520863a2460e5effb0daeddfb7735",
+  ".github/workflows/ci.yml": "3d1efa4d7634cb84b68e04d6d11ec84324baf3e31f4569bf90c04d21bc8b7ece",
+  "fiscal/README.md": "7e089d08822838015a02552484fbe8e60c0e08e43550da73491c64ba39c56189",
+  "sales/http/shared/v8/sales-resolved-intention-v8.schema.json": "05ff054cd9ca6fa175227f4f901afd7f313cbbcc8a06cc700028850d8cafc3c8",
+  "sales/http/shared/v8/sales-recovery-v8.schema.json": "9d9612a879a7a8ad07384277dae9932fcdd169549574481732ea1a1251d9aad7",
+  "sales/http/shared/v8/sales-resolved-snapshot-v8.schema.json": "00846c92352c718e3bf8cb48401f4e6897d4ef05daa006e7f47b1d7fbcee5468",
+  "sales/http/shared/v8/sales-resolved-policy-v8.json": "9f8e39fff705e5bf55559b59e87a9b1973801e237cb69b733cdee72b11e86215",
+  "sales/http/public/v8/pos-sale-finalization-v8.yaml": "0f0720a80ec0859693b945716edd34131294a1cddb3c582cd6464a219c24cafa",
+  "sales/http/private/v9/pos-sale-finalization-entry-v9.yaml": "9217ce0e422a323f17ab06650497d77f238570e609e980312107faa5a9a03ae4",
+  "sales/http/public/v8/pos-sales-recovery-v8.yaml": "519cf9732703047b778a9a4d07a5fec279adbcff5a134c4d6fd80d395dbe3c4f",
+  "sales/http/private/v9/pos-sales-recovery-v9.yaml": "7340dba4acd9478fa7190b67d660cb9d8fea6afc1d38a63a66788141620488d0",
+  "sales/events/v6/sales.sale.completed.v6.schema.json": "35e052c1cc73e45e3b7907ccd561a270a4f980dee4e6412d76a2b027baf46812",
+  "sales/events/v6/sales.sale.completed.v6.consumer.schema.json": "74bb7d1a41a82880577bd16a1bd3e087e43f5cb0845fb76e6b204cf1738aea2e",
+  "sales/events/v6/sales-flow-v6.asyncapi.yaml": "a4c6e19e64220946f9953546f1289d5ae56d556467db148f8e76dc6677d207c1",
+  "identity/http/shared/v8/identity-resolved-sales-v8.schema.json": "2d69ccfe5de94b26fed030ba23526e4e4c788381c25abede27c65fc3ea3bf854",
+  "identity/http/private/v8/identity-resolved-sales-v8.yaml": "79caeaeb2c5c89ece264231d27237c1845aa396ac8d7ca9c1876b21311b47cc3",
+  "tax-compliance/http/shared/v4/sale-issuer-v4.schema.json": "bf06b9dc9ffa18e4c6f94a2244b8a736aecb931d9752a5497ba45f7e32f9265f",
+  "tax-compliance/http/private/v4/sale-issuer-v4.yaml": "a5bc1c9979973c4d2ad8d34b076e989774584a732e12b30b52b69cdeaba4fd30",
+  "business-partners/http/shared/v4/sale-recipient-v4.schema.json": "9cc56e949abdb5c341828fde17fea126742826fdf563a6f920c0f78f1a506597",
+  "business-partners/http/private/v4/sale-recipient-v4.yaml": "6bfb770030ed767d4be12a770dca7731a58e70a854bbbc6c5d7fc89a62ffac30",
+  "sales/http/shared/v3/cae-intention-v3.schema.json": "2eecfe2ec4afdec685e49984f4282b8aa3d9f8322608f5a8d27db9fcf22abec6",
+  "sales/http/private/v3/cae-intention-v3.yaml": "d11a5c31239b49eed5a7c378b7b7581e97990afc1755dda20a8acd20c88f983c",
+  "tax-compliance/http/shared/v3/cae-issuer-v3.schema.json": "6e0d966522ac2216d80e75f2187a2fbd33dcc481ee2772795e38b388b8131c9c",
+  "tax-compliance/http/private/v3/cae-issuer-v3.yaml": "cbfd38fc699d4e85b88c5f228c53ea83a04044dff4f91fa8f2ec216d8883ae99",
+  "identity/http/shared/v3/cae-authority-v3.schema.json": "b0627649a8e8b9c0bb9d5a943d712c30c05f31feb17798f811b0474e8c8925eb",
+  "identity/http/private/v3/cae-authority-v3.yaml": "bb7b05ec13bed0d32e5200e6766706e74839be55102bfaf1f1db0c3c1bdeac4d",
+  "fiscal/commands/v3/fiscal.issue-cae.v3.schema.json": "a38a78749bab06c85eeb7514f04f3f98e2e3f44f3c65222213e91617b4832ae1",
+  "fiscal/commands/v3/fiscal.issue-cae.result.v3.schema.json": "a0987aecbd6f9076e942e776aaf806895ddaefc14c8b11cce247dbd09aa8998d",
+  "fiscal/events/v4/fiscal.document.authorized.v4.schema.json": "00d9ba3228b008c7a6bc03ff08b8a745a05054864fcff50456eef013704c15b8",
+  "fiscal/events/v4/fiscal.document.rejected.v4.schema.json": "fa24276bb80b0e15d2bacdf6d8722c0d0514db0b2af9fc880da173b45fabe1c6",
+  "fiscal/events/v4/cae-flow-v4.consumer.schema.json": "200492fadd97cd95afe5c52db993cfa56928743a86e0b9266e2d39f576425c74",
+  "fiscal/events/v4/cae-flow-v4.asyncapi.yaml": "0958ac3f993c9800491d0ee65bf63a9911078c41f201504ac13c3241e413a5d7",
+  "fiscal/http/shared/v3/cae-state-v3.schema.json": "31a6134629eabc0a580daccee9f31d08ad68db17d71005b1e262c3578a5b6992",
+  "fiscal/http/private/v3/cae-result-v3.yaml": "b8c9233647a55a42c715132b9cf89be1e706e4bcfee55c896e3667db0c31f34e",
+  "fiscal/http/shared/v3/fiscal-operations-v3.schema.json": "6c25e8de91d96c02b6a2791b58c7f59658d38935c22d77ae6eae67dc800cff7c",
+  "fiscal/http/public/v3/fiscal-v3.yaml": "32be545657988bf6ec7b66a2dd0db7ab7dd83898469a80b166a6a21e38bed6d2",
+  "fiscal/http/private/v3/fiscal-delegated-v3.yaml": "c582ae2886a0c5d932945805c887879cf2c60929b082ae09a78f796bc917ac1e",
+  "fiscal/http/shared/v3/cae-policy-v3.json": "db0fe6d1430a48bb131d3f6aa31e94c924957d4bc5842593d8bf74daecaf098a",
+  "identity/http/shared/v3/fiscal-delivery-authority-v3.schema.json": "d19118c57e4cf9b1e43f62957801fde6aa065f51abd283f1a4b2c4f255f35593",
+  "identity/http/private/v18/identity-internal-auth-v18.yaml": "b03bf5fe24c09a82b272fc9c94f389c49f4ea95c0e6105a19887ff55a1ee5444",
+  "identity/http/private/v3/fiscal-delivery-authority-v3.yaml": "ff5cffcd4d50935f7aea961f0ac567558157eead2edc04705e3a0d55820fc0ed",
+  "fiscal/http/shared/v3/fiscal-delivery-original-v3.schema.json": "aad2271c87aa81a7bbabff3ad68db2d57cfacc27e31e8a62bb11e9493769acd3",
+  "fiscal/http/shared/v3/fiscal-delivery-v3.schema.json": "2f1cb23ca0abf5f41d9ec77cfc074cdef497c9181d953accf47696c5ce6111f7",
+  "fiscal/http/public/v3/fiscal-delivery-v3.yaml": "cc6bdd55d980c7462b0e66900449666d47c9f51b783c9a6480e93a36eb2d38fc",
+  "fiscal/http/private/v3/fiscal-delivery-delegated-v3.yaml": "65f0cdc17ae608f1e3a22fa40226ca375a2956ecdec565dcb9f41d49a7688c6a",
+  "fiscal/http/shared/v3/fiscal-delivery-policy-v3.json": "f0e9fd1c3666dc9ab1199ed4197ce75a8d8c1094304deaaf9a4b251775352e59",
+  "fiscal/fixtures/electronic-invoicing/v1/cases.json": "ae40ec3c80a35c110d412a23dc719c017e0a45864ad4fabfc1d2ee70813b72c0",
+  "finance/http/shared/v1/finance-fiscal-interlock-v1.schema.json": "7ee769654c8dcce4622cae29608a31e5a918ac496f41bc1e7da79b01307db707",
+  "finance/http/private/v1/finance-fiscal-interlock-v1.yaml": "a0ca16e0096b7b7d9d8587f6729558ae241011f126eb320c2a856a90e6b87d9e",
+  "fiscal/http/shared/v3/cae-verification-v3.schema.json": "82d272e5278653d2763c74a31ccc9e29e7fecdb46067094c21cb5647a3539282",
+  "fiscal/http/private/v3/cae-preparation-v3.yaml": "f51e1ec9f958cce0727fdc7154399f406a79a69c2249a459e7e7909ebb00c8b2",
+  "catalog/http/private/v4/catalog-sale-capture-v4.yaml": "429b3f389cd5bd3ea56b7fe4bb01bdf2f70733694ca18b95632320870dc2f910",
+  "catalog/http/shared/v4/catalog-sale-capture-v4.schema.json": "e850d6884f4c63a52392ff88533d01d01805188fe857b587f6a31c066759ef78"
+});
+const metadata=new Set(Object.keys(source).filter(path=>path===registry||path.endsWith('/index.json')||
+  path==='.github/workflows/ci.yml'||path==='fiscal/README.md'));
+
+export const electronicPaths=Object.freeze(Object.keys(source));
+const digest=(bytes,options)=>Buffer.isBuffer(bytes)?sha256(options?.local&&process.platform==='win32'&&bytes.includes('\r\n')
+  ?Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1'):bytes):null;
+
+export function beforeElectronic(path,bytes,options){
+  return metadata.has(path)&&digest(bytes,options)===source[path]?prior(path):bytes;
+}
+
+export function electronicScope(bytes,read,options){
+  if(digest(bytes,options)!==source[registry])return {registry:bytes,read,paths:[]};
+  const snapshot=new Map();
+  for(const path of electronicPaths){
+    const value=path===registry?bytes:read(path);
+    assert.equal(digest(value,options),source[path],'TAX_PROFILE_SOURCE_DRIFT:ELECTRONIC:'+path);
+    snapshot.set(path,metadata.has(path)?prior(path):Buffer.from(value));
+  }
+  return {registry:snapshot.get(registry),paths:electronicPaths,
+    read:path=>snapshot.has(path)?Buffer.from(snapshot.get(path)):read(path)};
+}

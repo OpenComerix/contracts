@@ -1,0 +1,170 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Fiscal CAE flow",
+    "version": "4.0.0",
+    "license": {
+      "name": "Proprietary"
+    },
+    "description": "Isolated electronic invoicing profiles. Prior versions retain their authority boundaries. No activation."
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "commands_homologation": {
+      "address": "fiscal.commands.cae-v3.homologation",
+      "messages": {
+        "issue": {
+          "$ref": "#/components/messages/fiscal.issue-cae.v3"
+        }
+      },
+      "x-producer": "sales-pos",
+      "x-consumer": "fiscal-arca",
+      "x-queue": "fiscal.cae.cae-v3.homologation",
+      "x-profile": "CAE_HOMOLOGATION"
+    },
+    "events_homologation": {
+      "address": "fiscal.events.cae-v3.homologation",
+      "messages": {
+        "authorized": {
+          "$ref": "#/components/messages/fiscal.document.authorized.v4"
+        },
+        "rejected": {
+          "$ref": "#/components/messages/fiscal.document.rejected.v4"
+        }
+      },
+      "x-producer": "fiscal-arca",
+      "x-consumer": "sales-pos",
+      "x-queue": "sales.cae.cae-v3.homologation",
+      "x-profile": "CAE_HOMOLOGATION"
+    },
+    "commands_production": {
+      "address": "fiscal.commands.cae-v3.production",
+      "messages": {
+        "issue": {
+          "$ref": "#/components/messages/fiscal.issue-cae.v3"
+        }
+      },
+      "x-producer": "sales-pos",
+      "x-consumer": "fiscal-arca",
+      "x-queue": "fiscal.cae.cae-v3.production",
+      "x-profile": "CAE_PRODUCTION"
+    },
+    "events_production": {
+      "address": "fiscal.events.cae-v3.production",
+      "messages": {
+        "authorized": {
+          "$ref": "#/components/messages/fiscal.document.authorized.v4"
+        },
+        "rejected": {
+          "$ref": "#/components/messages/fiscal.document.rejected.v4"
+        }
+      },
+      "x-producer": "fiscal-arca",
+      "x-consumer": "sales-pos",
+      "x-queue": "sales.cae.cae-v3.production",
+      "x-profile": "CAE_PRODUCTION"
+    }
+  },
+  "operations": {
+    "issue_homologation": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/commands_homologation"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/commands_homologation/messages/issue"
+        }
+      ]
+    },
+    "authorized_homologation": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/events_homologation"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/events_homologation/messages/authorized"
+        }
+      ]
+    },
+    "rejected_homologation": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/events_homologation"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/events_homologation/messages/rejected"
+        }
+      ]
+    },
+    "issue_production": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/commands_production"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/commands_production/messages/issue"
+        }
+      ]
+    },
+    "authorized_production": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/events_production"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/events_production/messages/authorized"
+        }
+      ]
+    },
+    "rejected_production": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/events_production"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/events_production/messages/rejected"
+        }
+      ]
+    }
+  },
+  "components": {
+    "messages": {
+      "fiscal.issue-cae.v3": {
+        "name": "fiscal.issue-cae.v3",
+        "contentType": "application/json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "../../commands/v3/fiscal.issue-cae.v3.schema.json"
+          }
+        }
+      },
+      "fiscal.document.authorized.v4": {
+        "name": "fiscal.document.authorized.v4",
+        "contentType": "application/json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "fiscal.document.authorized.v4.schema.json"
+          }
+        }
+      },
+      "fiscal.document.rejected.v4": {
+        "name": "fiscal.document.rejected.v4",
+        "contentType": "application/json",
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft-2020-12",
+          "schema": {
+            "$ref": "fiscal.document.rejected.v4.schema.json"
+          }
+        }
+      }
+    }
+  }
+}

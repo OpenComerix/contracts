@@ -1,0 +1,1292 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Capture sale recipient",
+    "version": "4.0.0",
+    "description": "Isolated electronic invoicing profiles. Prior versions retain their authority boundaries. No activation.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative private HTTPS host."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Sales",
+      "description": "One purpose-bound capture for an exact sale attempt."
+    }
+  ],
+  "security": [
+    {
+      "workload": []
+    }
+  ],
+  "paths": {
+    "/internal/business-partners/sale-recipient-captures": {
+      "post": {
+        "tags": [
+          "Sales"
+        ],
+        "summary": "Capture sale recipient",
+        "description": "Sales only. Authenticate the exact private workload and recompute owner_sha256 before invoking checkSaleRecipientCapture with the matching proof. No ID-04, lab or preparation credential, delegate forwarding, session cookie, cache or reuse. Check the same proof and decision again before reading and returning. Consume elapsed time from before dispatch through waits and transit. Reject stale or ambiguous source, mismatch or loss. Verify actual final ARS total, selection, current revision, provenance and rules. Preserve every supplied minimal field exactly. A missing name or address stays absent. Never synthesize or downgrade identity.",
+        "operationId": "captureResolvedSaleRecipient",
+        "x-policy-file": "../../../../sales/http/shared/v8/sales-resolved-policy-v8.json",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v4/sale-recipient-v4.schema.json#/$defs/Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One exact current result. Denial, staleness or ambiguity cannot be used for acceptance.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-OC-Challenge": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "description": "Matching request challenge after verification."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v4/sale-recipient-v4.schema.json#/$defs/Response"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud de Sales fuera de la forma contractual",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "const": "sales_invalid_request"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:sales_invalid_request"
+                        },
+                        "title": {
+                          "const": "Solicitud de Sales fuera de la forma contractual"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial de workload ausente, inválida o vencida",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "code": {
+                          "const": "platform_workload_invalid"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_invalid"
+                        },
+                        "title": {
+                          "const": "Credencial de workload ausente, inválida o vencida"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La cuenta autenticada no tiene permiso vigente para esta operación",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "code": {
+                          "const": "identity_access_denied"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_access_denied"
+                        },
+                        "title": {
+                          "const": "La cuenta autenticada no tiene permiso vigente para esta operación"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sales state conflict",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "const": "sales_state_conflict"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:sales_state_conflict"
+                        },
+                        "title": {
+                          "const": "Sales state conflict"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Solicitud demasiado grande",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 413
+                        },
+                        "code": {
+                          "const": "platform_payload_too_large"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_payload_too_large"
+                        },
+                        "title": {
+                          "const": "Solicitud demasiado grande"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipo de contenido no admitido",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "const": "platform_unsupported_media_type"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_unsupported_media_type"
+                        },
+                        "title": {
+                          "const": "Tipo de contenido no admitido"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sales fiscal context invalid",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 422
+                        },
+                        "code": {
+                          "const": "sales_fiscal_context_invalid"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:sales_fiscal_context_invalid"
+                        },
+                        "title": {
+                          "const": "Sales fiscal context invalid"
+                        },
+                        "retryable": {
+                          "const": false
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependencia temporalmente no disponible",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "const": "platform_dependency_unavailable"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_dependency_unavailable"
+                        },
+                        "title": {
+                          "const": "Dependencia temporalmente no disponible"
+                        },
+                        "retryable": {
+                          "const": true
+                        },
+                        "detail": false,
+                        "errors": false
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-workload-profiles": [
+          {
+            "clientId": "sales-pos.cae-v3.homologation.capture-resolved-sale-recipient.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.homologation.capture-resolved-sale-recipient.sales-pos",
+            "operationId": "captureResolvedSaleRecipient",
+            "purpose": "captureResolvedSaleRecipient",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION"
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.capture-resolved-sale-recipient.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.production.capture-resolved-sale-recipient.sales-pos",
+            "operationId": "captureResolvedSaleRecipient",
+            "purpose": "captureResolvedSaleRecipient",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION"
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-OC-Challenge",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Single invocation, fresh unpredictable UUIDv7. Never reuse across retries."
+          }
+        ]
+      }
+    },
+    "/internal/business-partners/cae-verifications": {
+      "post": {
+        "tags": [
+          "Sales"
+        ],
+        "operationId": "verifyCaeRecipient",
+        "summary": "verifyCaeRecipient",
+        "description": "Check the exact selection and protected original independently. Return only affirmative, currently corroborated facts with the fresh challenge.",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-OC-Challenge": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "description": "Matching request challenge after verification."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v4/sale-recipient-v4.schema.json#/$defs/RecipientAttestation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v4/sale-recipient-v4.schema.json#/$defs/RecipientVerification"
+              }
+            }
+          }
+        },
+        "x-workload-profiles": [
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-recipient-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.homologation.verify-cae-recipient-pre-commit.sales-pos",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_pre_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION"
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-recipient-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.production.verify-cae-recipient-pre-commit.sales-pos",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_pre_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION"
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-recipient-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.homologation.verify-cae-recipient-post-commit.sales-pos",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_post_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION"
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-recipient-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.production.verify-cae-recipient-post-commit.sales-pos",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_post_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION"
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.verify-cae-recipient-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "business-partners.cae-v3.homologation.verify-cae-recipient-reserve.fiscal-arca",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_reserve",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION"
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.verify-cae-recipient-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "business-partners.cae-v3.production.verify-cae-recipient-reserve.fiscal-arca",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_reserve",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION"
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.verify-cae-recipient-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "business-partners.cae-v3.homologation.verify-cae-recipient-mark.fiscal-arca",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_mark",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION"
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.verify-cae-recipient-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "business-partners.cae-v3.production.verify-cae-recipient-mark.fiscal-arca",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_mark",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION"
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-OC-Challenge",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Single invocation, fresh unpredictable UUIDv7. Never reuse across retries."
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Authenticate a fresh ES256 workload with the exact profile specified on the operation. Check issuer, audience, caller, type, generation, purpose, key and lifetime."
+      }
+    },
+    "responses": {
+      "Problem400": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 400
+                    },
+                    "code": {
+                      "enum": [
+                        "fiscal_invalid_request"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:fiscal_invalid_request"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem401": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 401
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_workload_invalid"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_workload_invalid"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem403": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 403
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_workload_forbidden",
+                        "identity_access_denied",
+                        "identity_reauthentication_required"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_workload_forbidden",
+                        "urn:opencomerix:problem:identity_access_denied",
+                        "urn:opencomerix:problem:identity_reauthentication_required"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "platform_workload_forbidden"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_forbidden"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "type"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "identity_access_denied"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_access_denied"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "type"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "identity_reauthentication_required"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_reauthentication_required"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "type"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem404": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 404
+                    },
+                    "code": {
+                      "enum": [
+                        "fiscal_not_found"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:fiscal_not_found"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem406": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 406
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_not_acceptable"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_not_acceptable"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem409": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 409
+                    },
+                    "code": {
+                      "enum": [
+                        "fiscal_conflict"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:fiscal_conflict"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem413": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 413
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_payload_too_large"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_payload_too_large"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem415": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 415
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_unsupported_media_type"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_unsupported_media_type"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem422": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 422
+                    },
+                    "code": {
+                      "enum": [
+                        "fiscal_ineligible"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:fiscal_ineligible"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem429": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          },
+          "Retry-After": {
+            "required": true,
+            "description": "Seconds to wait.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 429
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_rate_limited"
+                      ]
+                    },
+                    "retryable": {
+                      "const": true
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_rate_limited"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem500": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 500
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_internal_error"
+                      ]
+                    },
+                    "retryable": {
+                      "const": false
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_internal_error"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem503": {
+        "description": "Safe problem. No provider data, credentials or identifiers of another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 503
+                    },
+                    "code": {
+                      "enum": [
+                        "platform_dependency_unavailable"
+                      ]
+                    },
+                    "retryable": {
+                      "const": true
+                    },
+                    "type": {
+                      "enum": [
+                        "urn:opencomerix:problem:platform_dependency_unavailable"
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false,
+  "x-error-catalog": "../../../../common/errors/v13/error-catalog-v13.json"
+}

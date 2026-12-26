@@ -1,3 +1,4 @@
+import {beforeElectronic,electronicScope} from './electronic-history.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {createGitReader} from './git-source.mjs';
@@ -87,17 +88,21 @@ function matches(path,bytes,options,revision=pins){
 }
 
 export function checkHomologationMetadata(path,bytes){
+  bytes=beforeElectronic(path,bytes);
   if(metadata.has(path))assert(matches(path,bytes,undefined,admitted),'HOMOLOGATION_METADATA:'+path);
   return bytes;
 }
 
 // Project only the particular metadata file whose bytes were recognized.
 export function beforeHomologation(path,bytes,options){
+  bytes=beforeElectronic(path,bytes,options);
   return metadata.has(path)&&(matches(path,bytes,options)||matches(path,bytes,options,admitted))
     ?previous(path):bytes;
 }
 
 export function homologationScope(bytes,read,options){
+  const ua=electronicScope(bytes,read,options);
+  ({registry:bytes,read}=ua);
   const revision=matches(registry,bytes,options)?pins:admitted;
   if(revision===admitted&&!matches(registry,bytes,options,admitted))return {registry:bytes,read,paths:[]};
   const seen=new Map([[registry,Buffer.from(bytes)]]);
@@ -107,6 +112,6 @@ export function homologationScope(bytes,read,options){
     assert(matches(path,value,options,revision),'TAX_PROFILE_SOURCE_DRIFT:HOMOLOGATION:'+path);
     seen.set(path,Buffer.from(value));
   }
-  return {registry:previous(registry),paths:homologationPaths,
+  return {registry:previous(registry),paths:[...ua.paths,...homologationPaths],
     read:path=>metadata.has(path)?previous(path):seen.has(path)?Buffer.from(seen.get(path)):read(path)};
 }

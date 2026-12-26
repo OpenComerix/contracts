@@ -1,0 +1,927 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/fiscal/http/shared/v3/fiscal-delivery-v3.schema.json",
+  "title": "Authenticated A4 delivery metadata",
+  "$defs": {
+    "OwnCopy": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "copy_id",
+            "state"
+          ],
+          "properties": {
+            "copy_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "state": {
+              "const": "pending"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "copy_id",
+            "state",
+            "expires_at"
+          ],
+          "properties": {
+            "copy_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "state": {
+              "const": "prepared"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "copy_id",
+            "state",
+            "accessed_at"
+          ],
+          "properties": {
+            "copy_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "state": {
+              "const": "possibly_disclosed"
+            },
+            "accessed_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        }
+      ]
+    },
+    "OutputStatus": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation_id",
+            "available",
+            "original",
+            "own_copy",
+            "environment",
+            "profile",
+            "environment_revision",
+            "document_variant"
+          ],
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "available": {
+              "const": false
+            },
+            "original": {
+              "type": "null"
+            },
+            "own_copy": {
+              "type": "null"
+            },
+            "environment": {
+              "enum": [
+                "homologation",
+                "production"
+              ]
+            },
+            "profile": {
+              "enum": [
+                "CAE_HOMOLOGATION",
+                "CAE_PRODUCTION"
+              ]
+            },
+            "environment_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "document_variant": {
+              "enum": [
+                "ordinary",
+                "reported_cbu",
+                "subject_to_withholding"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "environment",
+                    "profile"
+                  ],
+                  "properties": {
+                    "environment": {
+                      "const": "homologation"
+                    },
+                    "profile": {
+                      "const": "CAE_HOMOLOGATION"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "environment",
+                    "profile"
+                  ],
+                  "properties": {
+                    "environment": {
+                      "const": "production"
+                    },
+                    "profile": {
+                      "const": "CAE_PRODUCTION"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation_id",
+            "available",
+            "document_id",
+            "original_sha256",
+            "representation_id",
+            "representation_sha256",
+            "template_id",
+            "template_version",
+            "original",
+            "own_copy",
+            "environment",
+            "profile",
+            "environment_revision",
+            "document_variant"
+          ],
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "available": {
+              "const": true
+            },
+            "document_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "original_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "representation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "representation_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "template_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "template_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "original": {
+              "const": "available"
+            },
+            "own_copy": {
+              "type": "null"
+            },
+            "environment": {
+              "enum": [
+                "homologation",
+                "production"
+              ]
+            },
+            "profile": {
+              "enum": [
+                "CAE_HOMOLOGATION",
+                "CAE_PRODUCTION"
+              ]
+            },
+            "environment_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "document_variant": {
+              "enum": [
+                "ordinary",
+                "reported_cbu",
+                "subject_to_withholding"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "environment",
+                    "profile"
+                  ],
+                  "properties": {
+                    "environment": {
+                      "const": "homologation"
+                    },
+                    "profile": {
+                      "const": "CAE_HOMOLOGATION"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "environment",
+                    "profile"
+                  ],
+                  "properties": {
+                    "environment": {
+                      "const": "production"
+                    },
+                    "profile": {
+                      "const": "CAE_PRODUCTION"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation_id",
+            "available",
+            "document_id",
+            "original_sha256",
+            "representation_id",
+            "representation_sha256",
+            "template_id",
+            "template_version",
+            "original",
+            "own_copy",
+            "expires_at",
+            "environment",
+            "profile",
+            "environment_revision",
+            "document_variant"
+          ],
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "available": {
+              "const": true
+            },
+            "document_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "original_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "representation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "representation_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "template_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "template_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "original": {
+              "const": "prepared"
+            },
+            "own_copy": {
+              "type": "null"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "environment": {
+              "enum": [
+                "homologation",
+                "production"
+              ]
+            },
+            "profile": {
+              "enum": [
+                "CAE_HOMOLOGATION",
+                "CAE_PRODUCTION"
+              ]
+            },
+            "environment_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "document_variant": {
+              "enum": [
+                "ordinary",
+                "reported_cbu",
+                "subject_to_withholding"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "environment",
+                    "profile"
+                  ],
+                  "properties": {
+                    "environment": {
+                      "const": "homologation"
+                    },
+                    "profile": {
+                      "const": "CAE_HOMOLOGATION"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "environment",
+                    "profile"
+                  ],
+                  "properties": {
+                    "environment": {
+                      "const": "production"
+                    },
+                    "profile": {
+                      "const": "CAE_PRODUCTION"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation_id",
+            "available",
+            "document_id",
+            "original_sha256",
+            "representation_id",
+            "representation_sha256",
+            "template_id",
+            "template_version",
+            "original",
+            "own_copy",
+            "environment",
+            "profile",
+            "environment_revision",
+            "document_variant"
+          ],
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "available": {
+              "const": true
+            },
+            "document_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "original_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "representation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "representation_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "template_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "template_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "original": {
+              "const": "possibly_disclosed"
+            },
+            "own_copy": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/OwnCopy"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "environment": {
+              "enum": [
+                "homologation",
+                "production"
+              ]
+            },
+            "profile": {
+              "enum": [
+                "CAE_HOMOLOGATION",
+                "CAE_PRODUCTION"
+              ]
+            },
+            "environment_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "document_variant": {
+              "enum": [
+                "ordinary",
+                "reported_cbu",
+                "subject_to_withholding"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "environment",
+                    "profile"
+                  ],
+                  "properties": {
+                    "environment": {
+                      "const": "homologation"
+                    },
+                    "profile": {
+                      "const": "CAE_HOMOLOGATION"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "environment",
+                    "profile"
+                  ],
+                  "properties": {
+                    "environment": {
+                      "const": "production"
+                    },
+                    "profile": {
+                      "const": "CAE_PRODUCTION"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Prepare": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_id",
+        "original_sha256",
+        "representation_id",
+        "representation_sha256",
+        "template_id",
+        "template_version",
+        "variant",
+        "purpose",
+        "copy_id",
+        "environment",
+        "profile"
+      ],
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "original_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "representation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "representation_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "template_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "template_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "variant": {
+          "enum": [
+            "original",
+            "copy"
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "preview",
+            "download",
+            "print"
+          ]
+        },
+        "copy_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment": {
+          "enum": [
+            "homologation",
+            "production"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "CAE_HOMOLOGATION",
+            "CAE_PRODUCTION"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "variant": {
+              "const": "original"
+            },
+            "copy_id": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "variant",
+            "copy_id"
+          ]
+        },
+        {
+          "properties": {
+            "variant": {
+              "const": "copy"
+            },
+            "copy_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          },
+          "required": [
+            "variant",
+            "copy_id"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "homologation"
+                },
+                "profile": {
+                  "const": "CAE_HOMOLOGATION"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "production"
+                },
+                "profile": {
+                  "const": "CAE_PRODUCTION"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Prepared": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "delivery_id",
+        "document_id",
+        "original_sha256",
+        "representation_id",
+        "representation_sha256",
+        "template_id",
+        "template_version",
+        "variant",
+        "purpose",
+        "copy_id",
+        "content_type",
+        "content_bytes",
+        "content_sha256",
+        "prepared_at",
+        "expires_at",
+        "environment",
+        "profile",
+        "environment_revision",
+        "document_variant",
+        "document_type",
+        "row_sha256"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "delivery_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "document_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "original_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "representation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "representation_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "template_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "template_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "variant": {
+          "enum": [
+            "original",
+            "copy"
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "preview",
+            "download",
+            "print"
+          ]
+        },
+        "copy_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_type": {
+          "const": "application/pdf"
+        },
+        "content_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4194304
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "prepared_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "environment": {
+          "enum": [
+            "homologation",
+            "production"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "CAE_HOMOLOGATION",
+            "CAE_PRODUCTION"
+          ]
+        },
+        "environment_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document_variant": {
+          "enum": [
+            "ordinary",
+            "reported_cbu",
+            "subject_to_withholding"
+          ]
+        },
+        "document_type": {
+          "enum": [
+            "001",
+            "006",
+            "011",
+            "051"
+          ]
+        },
+        "row_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "variant": {
+              "const": "original"
+            },
+            "copy_id": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "variant",
+            "copy_id"
+          ]
+        },
+        {
+          "properties": {
+            "variant": {
+              "const": "copy"
+            },
+            "copy_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          },
+          "required": [
+            "variant",
+            "copy_id"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "homologation"
+                },
+                "profile": {
+                  "const": "CAE_HOMOLOGATION"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "production"
+                },
+                "profile": {
+                  "const": "CAE_PRODUCTION"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

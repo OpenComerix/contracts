@@ -1,0 +1,2923 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenComerix Internal Identity Authentication API",
+    "version": "18.0.0",
+    "description": "Extends v17 with closed, single-use profiles for electronic invoicing. Preserve previous credentials exclusively for their original callers and actions.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://identity-tenancy.internal.example",
+      "description": "Host interno ilustrativo, sustituido por el hostname privado del ambiente."
+    }
+  ],
+  "security": [],
+  "x-workload-token-reuse-policy": {
+    "$ref": "../../shared/v6/identity-workload-token-reuse-policy-v6.json"
+  },
+  "tags": [
+    {
+      "name": "InternalWorkloadAuth",
+      "description": "Intercambio privado de credenciales de workload y claves publicas de verificacion."
+    }
+  ],
+  "paths": {
+    "/internal/identity/oauth/token": {
+      "post": {
+        "tags": [
+          "InternalWorkloadAuth"
+        ],
+        "operationId": "issueInternalServiceToken",
+        "summary": "Emite un JWT de servicio para un workload autenticado",
+        "description": "Autentica el workload con HTTP Basic y procesa exclusivamente grant_type=client_credentials. La audiencia la deriva identity-tenancy de una allowlist del cliente; el request no puede seleccionar una audiencia. Para notifications, la unica audiencia inicial es identity-tenancy.delivery-material. El access token se firma ES256, vence como maximo a los 300 segundos y no incluye refresh_token. Exige TLS fuera del desarrollo y pruebas locales aislados. Respuestas y errores usan Cache-Control no-store y Pragma no-cache. Errores siguen JSON OAuth 2.0; nunca revelan credenciales, existencia de clientes o detalles internos. En v7, la unica excepcion adicional es el perfil fijo gateway-bff.catalog-sale-offer-delegation. Identity asigna su audiencia y firma la version opaca de la credencial Basic que autentico; la reutilizacion se limita a createCatalogSaleOfferDelegation para getCatalogSaleOffer. Una replica sin generacion efectiva confirmada no emite para ese perfil. En v8 se agregan los perfiles de caja con propósito y versión de credencial firmados. Requieren una generación efectiva confirmada para emitir y recibir. El cliente no elige audiencia ni operación. In v9 the sole additional client identity-tenancy.pos-check receives only audience licensing.pos-check and purpose checkPosAssignment. Apply the same current generation, withdrawal and fail-closed issuance rules as the v8 cash profiles. The client cannot choose purpose, version or audience. Use the existing issuer and full credential checks even for in-process issuance. Never pass a human token to Licensing. In v10 add only the two fixed POS management profiles. No reuse for check, renewal, sales or other APIs. Issue only under the current confirmed generation and preserve all earlier profiles. En v11 Identity deriva exactamente un propósito y una audiencia por credencial de Tax. Emisión fresca para cada invocación. No se admite reutilización, elección de audiencia ni delegación humana implícita. En v12 se agregan solo las cuatro combinaciones de cliente, llamante, audiencia y propósito de terceros. Emisión fresca en cada llamada con generación confirmada, sin reutilización ni autoridad humana implícita. Use exactly the matching caller, audience and purpose for each resolved capture or decision. Never reuse a preparation or laboratory credential. In v14, only the listed manual discount profiles are added. Require distinct credentials and verified effective generation at issuance, dispatch and receipt. No caller-selected audience, fallback, reuse or authority by workload alone. v18 requires the exact client and confirmed credential generation. Identity derives the single listed tuple including fiscal environment and purpose. Reject reuse, cross-profile substitutions and any caller-selected claims. Private authenticated HTTPS only. No runtime enrollment.",
+        "security": [
+          {
+            "workloadBasic": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientCredentialsRequest"
+              },
+              "examples": {
+                "valid_client_credentials": {
+                  "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-request-client-credentials.json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JWT de servicio emitido; no se emite refresh token.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                },
+                "examples": {
+                  "synthetic_service_token": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-response-success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request OAuth mal formado o grant no soportado; no se revela detalle interno.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "invalid_request": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-invalid-request.json"
+                  },
+                  "unsupported_grant_type": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-unsupported-grant-type.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial HTTP Basic invalida; respuesta indistinguible para cliente inexistente o no autorizado.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Desafio HTTP Basic del endpoint de token.",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Basic realm=\"identity-token\""
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "invalid_client": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-invalid-client.json"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno generico del servidor OAuth, sin detalles ni secretos.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "server_error": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-server-error.json"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio temporalmente no disponible; no incluye detalle operativo.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Pragma": {
+                "$ref": "#/components/headers/NoCache"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                },
+                "examples": {
+                  "temporarily_unavailable": {
+                    "externalValue": "../../../../openapi/examples/identity-internal-auth-v1/token-error-temporarily-unavailable.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-catalog-sale-offer-workload": {
+          "clientId": "gateway-bff.catalog-sale-offer-delegation",
+          "caller": "gateway-bff",
+          "audience": "identity-tenancy.catalog-sale-offer-delegation",
+          "policy": {
+            "$ref": "../../shared/v1/identity-catalog-sale-offer-delegation-policy-v1.json"
+          },
+          "claims": {
+            "$ref": "../../shared/v1/identity-catalog-sale-offer-delegation-v1.schema.json#/$defs/WorkloadClaims"
+          },
+          "operationId": "createCatalogSaleOfferDelegation",
+          "intent": "getCatalogSaleOffer"
+        },
+        "x-cash-workloads": {
+          "policy": {
+            "$ref": "../../shared/v1/identity-cash-workloads-policy-v1.json"
+          },
+          "claims": {
+            "$ref": "../../shared/v1/identity-cash-workloads-v1.schema.json"
+          }
+        },
+        "x-pos-check-workload": {
+          "clientId": "identity-tenancy.pos-check",
+          "caller": "identity-tenancy",
+          "audience": "licensing.pos-check",
+          "operationId": "checkPosAssignment",
+          "claims": {
+            "$ref": "../../shared/v1/identity-pos-check-v1.schema.json#/$defs/workload"
+          }
+        },
+        "x-pos-management-workloads": [
+          {
+            "clientId": "gateway-bff.pos-management",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.pos-management",
+            "operationId": "forwardPosManagement",
+            "claims": {
+              "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-v1.schema.json#/$defs/GatewayWorkload"
+            }
+          },
+          {
+            "clientId": "identity-tenancy.pos-management",
+            "caller": "identity-tenancy",
+            "audience": "licensing.pos-management",
+            "operationId": "managePosAssignment",
+            "claims": {
+              "$ref": "../../../../licensing/http/shared/v1/licensing-pos-management-v1.schema.json#/$defs/ManagementWorkload"
+            }
+          }
+        ],
+        "x-pos-management-security": "ES256 service JWTs only, max 300 seconds. No client selection of scope, audience or purpose. Reuse only inside the same private process, environment, profile, issuer and active credential generation under all v9 x-pos-check-workload security and generation cutover constraints with the fixed v10 caller, audience and purpose substituted. No proof reuse. Separate keys from eligibility, proof and handover. Stop issuance, use and dispatch on any uncertain or retired generation.",
+        "x-tax-profile-workloads": [
+          {
+            "clientId": "gateway-bff.tax-delegation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.tax-delegation",
+            "operationId": "createTaxProfileDelegation",
+            "claims": {
+              "$ref": "../../shared/v1/identity-tax-profile-authority-v1.schema.json#/$defs/GatewayDelegation"
+            }
+          },
+          {
+            "clientId": "gateway-bff.tax-profile",
+            "caller": "gateway-bff",
+            "audience": "tax-compliance.user-api",
+            "operationId": "forwardTaxProfile",
+            "claims": {
+              "$ref": "../../shared/v1/identity-tax-profile-authority-v1.schema.json#/$defs/GatewayTax"
+            }
+          },
+          {
+            "clientId": "tax-compliance.tax-authority",
+            "caller": "tax-compliance",
+            "audience": "identity-tenancy.tax-authority",
+            "operationId": "checkTaxProfileAuthorization",
+            "claims": {
+              "$ref": "../../shared/v1/identity-tax-profile-authority-v1.schema.json#/$defs/TaxAuthority"
+            }
+          },
+          {
+            "clientId": "gateway-bff.tax-capture",
+            "caller": "gateway-bff",
+            "audience": "tax-compliance.profile-capture",
+            "operationId": "captureTaxProfile",
+            "claims": {
+              "$ref": "../../shared/v1/identity-tax-profile-authority-v1.schema.json#/$defs/CaptureWorkload"
+            }
+          }
+        ],
+        "x-tax-profile-security": {
+          "reuse": false,
+          "algorithm": "ES256",
+          "max_seconds": 300,
+          "generation": "Reject unknown, rotated or retired credentials at issuance and dispatch. Verify the confirmed generation at the receiver before use.",
+          "capture": "Private authorized integration only. No browser route, production assignment or Sales activation."
+        },
+        "x-parties-workloads": [
+          {
+            "clientId": "gateway-bff.parties-delegation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.parties-delegation",
+            "operationId": "createPartyDelegation",
+            "claims": {
+              "$ref": "../../shared/v1/identity-parties-authority-v1.schema.json#/$defs/GatewayDelegation"
+            }
+          },
+          {
+            "clientId": "gateway-bff.parties",
+            "caller": "gateway-bff",
+            "audience": "business-partners.user-api",
+            "operationId": "forwardPartyOperation",
+            "claims": {
+              "$ref": "../../shared/v1/identity-parties-authority-v1.schema.json#/$defs/GatewayParties"
+            }
+          },
+          {
+            "clientId": "business-partners.parties-authority",
+            "caller": "business-partners",
+            "audience": "identity-tenancy.parties-authority",
+            "operationId": "checkPartyAuthorization",
+            "claims": {
+              "$ref": "../../shared/v1/identity-parties-authority-v1.schema.json#/$defs/PartyAuthority"
+            }
+          },
+          {
+            "clientId": "sales-pos.party-capture",
+            "caller": "sales-pos",
+            "audience": "business-partners.recipient-capture",
+            "operationId": "captureSaleRecipient",
+            "claims": {
+              "$ref": "../../shared/v1/identity-parties-authority-v1.schema.json#/$defs/SalesCapture"
+            }
+          }
+        ],
+        "x-parties-security": {
+          "reuse": false,
+          "algorithm": "ES256",
+          "max_seconds": 300,
+          "generation": "Rechazar generaciones desconocidas, retiradas o rotadas al emitir, despachar y recibir. Cada perfil usa un secreto distinto.",
+          "capture": "Solo integración privada de preparación, sin ventas productivas ni credenciales en navegador."
+        },
+        "x-resolved-sale-workloads": [
+          {
+            "clientId": "sales-pos.sale-issuer",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.sale-issuer",
+            "operationId": "captureResolvedSaleIssuer",
+            "claims": {
+              "$ref": "../../shared/v6/identity-resolved-sales-v6.schema.json#/$defs/IssuerCaptureToken"
+            }
+          },
+          {
+            "clientId": "tax-compliance.sale-issuer",
+            "caller": "tax-compliance",
+            "audience": "identity-tenancy.sale-issuer",
+            "operationId": "checkSaleIssuerCapture",
+            "claims": {
+              "$ref": "../../shared/v6/identity-resolved-sales-v6.schema.json#/$defs/IssuerCheckToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.sale-recipient",
+            "caller": "sales-pos",
+            "audience": "business-partners.sale-recipient",
+            "operationId": "captureResolvedSaleRecipient",
+            "claims": {
+              "$ref": "../../shared/v6/identity-resolved-sales-v6.schema.json#/$defs/RecipientCaptureToken"
+            }
+          },
+          {
+            "clientId": "business-partners.sale-recipient",
+            "caller": "business-partners",
+            "audience": "identity-tenancy.sale-recipient",
+            "operationId": "checkSaleRecipientCapture",
+            "claims": {
+              "$ref": "../../shared/v6/identity-resolved-sales-v6.schema.json#/$defs/RecipientCheckToken"
+            }
+          }
+        ],
+        "x-resolved-sale-security": {
+          "reuse": false,
+          "algorithm": "ES256",
+          "max_seconds": 300,
+          "generation": "Rechazar generaciones desconocidas, retiradas o rotadas al emitir, despachar y recibir. Cada perfil usa un secreto distinto.",
+          "capture": "One fresh ES256 token per request and purpose. Independent credentials for every profile. No token reuse or fallback, no business authority."
+        },
+        "x-manual-discount-workloads": [
+          {
+            "clientId": "gateway-bff.discount-delegation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.discount-delegation",
+            "operationId": "createManualDiscountDelegation",
+            "claims": {
+              "$ref": "../../shared/v1/manual-discount-authority-v1.schema.json#/$defs/CreateManualDiscountDelegationToken"
+            }
+          },
+          {
+            "clientId": "catalog-pricing.discount-catalog",
+            "caller": "catalog-pricing",
+            "audience": "identity-tenancy.discount-catalog",
+            "operationId": "checkManualDiscountCatalog",
+            "claims": {
+              "$ref": "../../shared/v1/manual-discount-authority-v1.schema.json#/$defs/CheckManualDiscountCatalogToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.discount-sales",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.discount-sales",
+            "operationId": "checkManualDiscountSales",
+            "claims": {
+              "$ref": "../../shared/v1/manual-discount-authority-v1.schema.json#/$defs/CheckManualDiscountSalesToken"
+            }
+          },
+          {
+            "clientId": "catalog-pricing.discount-bundle",
+            "caller": "catalog-pricing",
+            "audience": "identity-tenancy.discount-bundle",
+            "operationId": "checkManualDiscountBundle",
+            "claims": {
+              "$ref": "../../shared/v1/manual-discount-authority-v1.schema.json#/$defs/CheckManualDiscountBundleToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.discount-commit",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.discount-commit",
+            "operationId": "bindManualDiscountCommit",
+            "claims": {
+              "$ref": "../../shared/v1/manual-discount-authority-v1.schema.json#/$defs/BindManualDiscountCommitToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.discount-bundle",
+            "caller": "sales-pos",
+            "audience": "catalog-pricing.discount-bundle",
+            "operationId": "captureManualDiscountBundle",
+            "claims": {
+              "$ref": "../../shared/v1/manual-discount-authority-v1.schema.json#/$defs/CaptureManualDiscountBundleToken"
+            }
+          },
+          {
+            "clientId": "catalog-pricing.discount-capture",
+            "caller": "catalog-pricing",
+            "audience": "sales-pos.discount-capture",
+            "operationId": "authorizeManualDiscountCapture",
+            "claims": {
+              "$ref": "../../shared/v1/manual-discount-authority-v1.schema.json#/$defs/AuthorizeManualDiscountCaptureToken"
+            }
+          },
+          {
+            "clientId": "catalog-pricing.discount-binding",
+            "caller": "catalog-pricing",
+            "audience": "sales-pos.discount-binding",
+            "operationId": "bindManualDiscountCapture",
+            "claims": {
+              "$ref": "../../shared/v1/manual-discount-authority-v1.schema.json#/$defs/BindManualDiscountCaptureToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.catalog-pricing-discount-entry",
+            "caller": "gateway-bff",
+            "audience": "catalog-pricing.discount-entry",
+            "operationId": "forwardCatalogDiscount",
+            "claims": {
+              "$ref": "../../shared/v1/manual-discount-authority-v1.schema.json#/$defs/ForwardCatalogDiscountToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.sales-pos-discount-entry",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.discount-entry",
+            "operationId": "forwardSalesDiscount",
+            "claims": {
+              "$ref": "../../shared/v1/manual-discount-authority-v1.schema.json#/$defs/ForwardSalesDiscountToken"
+            }
+          }
+        ],
+        "x-manual-discount-security": {
+          "reuse": false,
+          "algorithm": "ES256",
+          "max_seconds": 300,
+          "generation": "Rechazar generaciones desconocidas, retiradas o rotadas al emitir, despachar y recibir. Cada perfil usa un secreto distinto.",
+          "capture": "One fresh ES256 token per request and purpose. Independent credentials for every profile. No token reuse or fallback, no business authority."
+        },
+        "x-cae-workloads": [
+          {
+            "clientId": "fiscal-arca.cae-intention",
+            "caller": "fiscal-arca",
+            "audience": "sales-pos.cae-intention",
+            "operationId": "getCaeIntention",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/CaeIntentionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-step",
+            "caller": "fiscal-arca",
+            "audience": "sales-pos.cae-step",
+            "operationId": "authorizeCaeStep",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/CaeStepToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-result",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-result",
+            "operationId": "getCaeResult",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/CaeResultToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-delegation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.fiscal-delegation",
+            "operationId": "createFiscalDelegation",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalDelegationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.fiscal-check",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.fiscal-check",
+            "operationId": "checkFiscalAuthorization",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalCheckToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-address",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-address",
+            "operationId": "captureCommercialAddress",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/CaeAddressToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-binding",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-binding",
+            "operationId": "checkCaeCaptureAuthority",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/CaeBindingToken"
+            }
+          },
+          {
+            "clientId": "tax-compliance.cae-tax-check",
+            "caller": "tax-compliance",
+            "audience": "identity-tenancy.cae-tax-check",
+            "operationId": "checkCaeCaptureAuthority",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/CaeTaxCheckToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-issuer",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.cae-issuer",
+            "operationId": "captureCaeIssuer",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/CaeIssuerToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-get-fiscal-status",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-get-fiscal-status",
+            "operationId": "getFiscalStatus",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalGetFiscalStatusToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-get-fiscal-document",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-get-fiscal-document",
+            "operationId": "getFiscalDocument",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalGetFiscalDocumentToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-get-fiscal-representation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-get-fiscal-representation",
+            "operationId": "getFiscalRepresentation",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalGetFiscalRepresentationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-create-fiscal-copy",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-create-fiscal-copy",
+            "operationId": "createFiscalCopy",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalCreateFiscalCopyToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-get-fiscal-configuration",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-get-fiscal-configuration",
+            "operationId": "getFiscalConfiguration",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalGetFiscalConfigurationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-put-fiscal-configuration",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-put-fiscal-configuration",
+            "operationId": "putFiscalConfiguration",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalPutFiscalConfigurationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-prepare-fiscal-certificate-upload",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-prepare-fiscal-certificate-upload",
+            "operationId": "prepareFiscalCertificateUpload",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalPrepareFiscalCertificateUploadToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-create-fiscal-certificate",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-create-fiscal-certificate",
+            "operationId": "createFiscalCertificate",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalCreateFiscalCertificateToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-replace-fiscal-certificate",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-replace-fiscal-certificate",
+            "operationId": "replaceFiscalCertificate",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalReplaceFiscalCertificateToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-revoke-fiscal-certificate",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-revoke-fiscal-certificate",
+            "operationId": "revokeFiscalCertificate",
+            "claims": {
+              "$ref": "../../shared/v1/cae-authority-v1.schema.json#/$defs/FiscalRevokeFiscalCertificateToken"
+            }
+          }
+        ],
+        "x-cae-security": {
+          "algorithm": "ES256",
+          "max_seconds": 300,
+          "reuse": false,
+          "description": "Independent credential and generation per workload. Verify every invocation against the active issuer, key, generation, caller, audience, operation and time. No ID-04, cache, bearer forwarding or implicit business authority."
+        },
+        "x-fiscal-delivery-workloads": [
+          {
+            "clientId": "gateway-bff.fiscal-delivery-delegation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.fiscal-delivery-delegation",
+            "operationId": "createFiscalDeliveryDelegation",
+            "claims": {
+              "$ref": "../../shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/CreateFiscalDeliveryDelegationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.fiscal-delivery-check",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.fiscal-delivery-check",
+            "operationId": "checkFiscalDeliveryAuthorization",
+            "claims": {
+              "$ref": "../../shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/CheckFiscalDeliveryAuthorizationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-delivery-release",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.fiscal-delivery-release",
+            "operationId": "checkFiscalDeliveryRelease",
+            "claims": {
+              "$ref": "../../shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/CheckFiscalDeliveryReleaseToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-output-status",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-output-status",
+            "operationId": "getFiscalOutputStatus",
+            "claims": {
+              "$ref": "../../shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/GetFiscalOutputStatusToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-delivery-prepare",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-delivery-prepare",
+            "operationId": "prepareFiscalDelivery",
+            "claims": {
+              "$ref": "../../shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/PrepareFiscalDeliveryToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-delivery-download",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-delivery-download",
+            "operationId": "downloadFiscalDelivery",
+            "claims": {
+              "$ref": "../../shared/v1/fiscal-delivery-authority-v1.schema.json#/$defs/DownloadFiscalDeliveryToken"
+            }
+          }
+        ],
+        "x-fiscal-delivery-security": {
+          "algorithm": "ES256",
+          "max_seconds": 300,
+          "reuse": false,
+          "description": "Independent secret and generation per profile. Single-use jti. Verify active issuer, ES256, kid, audience, caller, purpose, generation and time at every dispatch and receipt. No fallback, cache or user authority."
+        },
+        "x-fiscal-homologation-workloads": [
+          {
+            "clientId": "sales-pos.sale-issuer.homologation",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.sale-issuer.homologation",
+            "operationId": "captureResolvedSaleIssuer",
+            "claims": {
+              "$ref": "../../shared/v7/identity-resolved-sales-v7.schema.json#/$defs/IssuerCaptureToken"
+            }
+          },
+          {
+            "clientId": "tax-compliance.sale-issuer.homologation",
+            "caller": "tax-compliance",
+            "audience": "identity-tenancy.sale-issuer.homologation",
+            "operationId": "checkSaleIssuerCapture",
+            "claims": {
+              "$ref": "../../shared/v7/identity-resolved-sales-v7.schema.json#/$defs/IssuerCheckToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.sale-recipient.homologation",
+            "caller": "sales-pos",
+            "audience": "business-partners.sale-recipient.homologation",
+            "operationId": "captureResolvedSaleRecipient",
+            "claims": {
+              "$ref": "../../shared/v7/identity-resolved-sales-v7.schema.json#/$defs/RecipientCaptureToken"
+            }
+          },
+          {
+            "clientId": "business-partners.sale-recipient.homologation",
+            "caller": "business-partners",
+            "audience": "identity-tenancy.sale-recipient.homologation",
+            "operationId": "checkSaleRecipientCapture",
+            "claims": {
+              "$ref": "../../shared/v7/identity-resolved-sales-v7.schema.json#/$defs/RecipientCheckToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-intention.homologation",
+            "caller": "fiscal-arca",
+            "audience": "sales-pos.cae-intention.homologation",
+            "operationId": "getCaeIntention",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/CaeIntentionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-step.homologation",
+            "caller": "fiscal-arca",
+            "audience": "sales-pos.cae-step.homologation",
+            "operationId": "authorizeCaeStep",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/CaeStepToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-result.homologation",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-result.homologation",
+            "operationId": "getCaeResult",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/CaeResultToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-delegation.homologation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.fiscal-delegation.homologation",
+            "operationId": "createFiscalDelegation",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalDelegationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.fiscal-check.homologation",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.fiscal-check.homologation",
+            "operationId": "checkFiscalAuthorization",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalCheckToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-address.homologation",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-address.homologation",
+            "operationId": "captureCommercialAddress",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/CaeAddressToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-binding.homologation",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-binding.homologation",
+            "operationId": "checkCaeCaptureAuthority",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/CaeBindingToken"
+            }
+          },
+          {
+            "clientId": "tax-compliance.cae-tax-check.homologation",
+            "caller": "tax-compliance",
+            "audience": "identity-tenancy.cae-tax-check.homologation",
+            "operationId": "checkCaeCaptureAuthority",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/CaeTaxCheckToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-issuer.homologation",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.cae-issuer.homologation",
+            "operationId": "captureCaeIssuer",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/CaeIssuerToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-get-fiscal-status.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-get-fiscal-status.homologation",
+            "operationId": "getFiscalStatus",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalGetFiscalStatusToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-get-fiscal-document.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-get-fiscal-document.homologation",
+            "operationId": "getFiscalDocument",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalGetFiscalDocumentToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-get-fiscal-representation.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-get-fiscal-representation.homologation",
+            "operationId": "getFiscalRepresentation",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalGetFiscalRepresentationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-create-fiscal-copy.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-create-fiscal-copy.homologation",
+            "operationId": "createFiscalCopy",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalCreateFiscalCopyToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-get-fiscal-configuration.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-get-fiscal-configuration.homologation",
+            "operationId": "getFiscalConfiguration",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalGetFiscalConfigurationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-put-fiscal-configuration.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-put-fiscal-configuration.homologation",
+            "operationId": "putFiscalConfiguration",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalPutFiscalConfigurationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-prepare-fiscal-certificate-upload.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-prepare-fiscal-certificate-upload.homologation",
+            "operationId": "prepareFiscalCertificateUpload",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalPrepareFiscalCertificateUploadToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-create-fiscal-certificate.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-create-fiscal-certificate.homologation",
+            "operationId": "createFiscalCertificate",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalCreateFiscalCertificateToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-replace-fiscal-certificate.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-replace-fiscal-certificate.homologation",
+            "operationId": "replaceFiscalCertificate",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalReplaceFiscalCertificateToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-revoke-fiscal-certificate.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-revoke-fiscal-certificate.homologation",
+            "operationId": "revokeFiscalCertificate",
+            "claims": {
+              "$ref": "../../shared/v2/cae-authority-v2.schema.json#/$defs/FiscalRevokeFiscalCertificateToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-delivery-delegation.homologation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.fiscal-delivery-delegation.homologation",
+            "operationId": "createFiscalDeliveryDelegation",
+            "claims": {
+              "$ref": "../../shared/v2/fiscal-delivery-authority-v2.schema.json#/$defs/CreateFiscalDeliveryDelegationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.fiscal-delivery-check.homologation",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.fiscal-delivery-check.homologation",
+            "operationId": "checkFiscalDeliveryAuthorization",
+            "claims": {
+              "$ref": "../../shared/v2/fiscal-delivery-authority-v2.schema.json#/$defs/CheckFiscalDeliveryAuthorizationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-delivery-release.homologation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.fiscal-delivery-release.homologation",
+            "operationId": "checkFiscalDeliveryRelease",
+            "claims": {
+              "$ref": "../../shared/v2/fiscal-delivery-authority-v2.schema.json#/$defs/CheckFiscalDeliveryReleaseToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-output-status.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-output-status.homologation",
+            "operationId": "getFiscalOutputStatus",
+            "claims": {
+              "$ref": "../../shared/v2/fiscal-delivery-authority-v2.schema.json#/$defs/GetFiscalOutputStatusToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-delivery-prepare.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-delivery-prepare.homologation",
+            "operationId": "prepareFiscalDelivery",
+            "claims": {
+              "$ref": "../../shared/v2/fiscal-delivery-authority-v2.schema.json#/$defs/PrepareFiscalDeliveryToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.fiscal-delivery-download.homologation",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.fiscal-delivery-download.homologation",
+            "operationId": "downloadFiscalDelivery",
+            "claims": {
+              "$ref": "../../shared/v2/fiscal-delivery-authority-v2.schema.json#/$defs/DownloadFiscalDeliveryToken"
+            }
+          }
+        ],
+        "x-fiscal-homologation-security": {
+          "algorithm": "ES256",
+          "max_seconds": 300,
+          "reuse": false,
+          "environment": "homologation",
+          "description": "Dedicated secret and generation for each workload and environment. Verify active issuer, signature, kid, generation, iat/exp, caller, purpose and audience before dispatch and receipt. Consume jti once. No cache, ID-04, fallback or implicit user authority."
+        },
+        "x-electronic-invoicing-workloads": [
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.finalize-online-sale-with-entry-authority.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.homologation.finalize-online-sale-with-entry-authority.gateway-bff",
+            "operationId": "finalizeOnlineSaleWithEntryAuthority",
+            "purpose": "finalizeOnlineSaleWithEntryAuthority",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/FinalizeOnlineSaleWithEntryAuthorityHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.finalize-online-sale-with-entry-authority.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.production.finalize-online-sale-with-entry-authority.gateway-bff",
+            "operationId": "finalizeOnlineSaleWithEntryAuthority",
+            "purpose": "finalizeOnlineSaleWithEntryAuthority",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/FinalizeOnlineSaleWithEntryAuthorityProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-sale-finalization.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.homologation.get-sale-finalization.gateway-bff",
+            "operationId": "getSaleFinalization",
+            "purpose": "getSaleFinalization",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetSaleFinalizationHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-sale-finalization.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.production.get-sale-finalization.gateway-bff",
+            "operationId": "getSaleFinalization",
+            "purpose": "getSaleFinalization",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetSaleFinalizationProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-completed-sale.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.homologation.get-completed-sale.gateway-bff",
+            "operationId": "getCompletedSale",
+            "purpose": "getCompletedSale",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetCompletedSaleHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-completed-sale.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.production.get-completed-sale.gateway-bff",
+            "operationId": "getCompletedSale",
+            "purpose": "getCompletedSale",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetCompletedSaleProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.resume-sale-finalization.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.homologation.resume-sale-finalization.gateway-bff",
+            "operationId": "resumeSaleFinalization",
+            "purpose": "resumeSaleFinalization",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ResumeSaleFinalizationHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.resume-sale-finalization.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.production.resume-sale-finalization.gateway-bff",
+            "operationId": "resumeSaleFinalization",
+            "purpose": "resumeSaleFinalization",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ResumeSaleFinalizationProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.create-sales-history-read-session.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.homologation.create-sales-history-read-session.gateway-bff",
+            "operationId": "createSalesHistoryReadSession",
+            "purpose": "createSalesHistoryReadSession",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateSalesHistoryReadSessionHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.create-sales-history-read-session.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.production.create-sales-history-read-session.gateway-bff",
+            "operationId": "createSalesHistoryReadSession",
+            "purpose": "createSalesHistoryReadSession",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateSalesHistoryReadSessionProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.read-sales-history-facts.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.homologation.read-sales-history-facts.gateway-bff",
+            "operationId": "readSalesHistoryFacts",
+            "purpose": "readSalesHistoryFacts",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ReadSalesHistoryFactsHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.read-sales-history-facts.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "sales-pos.cae-v3.production.read-sales-history-facts.gateway-bff",
+            "operationId": "readSalesHistoryFacts",
+            "purpose": "readSalesHistoryFacts",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ReadSalesHistoryFactsProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.create-sales-delegation.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.cae-v3.homologation.create-sales-delegation.gateway-bff",
+            "operationId": "createSalesDelegation",
+            "purpose": "createSalesDelegation",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateSalesDelegationHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.create-sales-delegation.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.cae-v3.production.create-sales-delegation.gateway-bff",
+            "operationId": "createSalesDelegation",
+            "purpose": "createSalesDelegation",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateSalesDelegationProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.check-sales-authorization.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.homologation.check-sales-authorization.sales-pos",
+            "operationId": "checkSalesAuthorization",
+            "purpose": "checkSalesAuthorization",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckSalesAuthorizationHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.check-sales-authorization.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.production.check-sales-authorization.sales-pos",
+            "operationId": "checkSalesAuthorization",
+            "purpose": "checkSalesAuthorization",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckSalesAuthorizationProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.check-sales-temporal-authorization.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.homologation.check-sales-temporal-authorization.sales-pos",
+            "operationId": "checkSalesTemporalAuthorization",
+            "purpose": "checkSalesTemporalAuthorization",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckSalesTemporalAuthorizationHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.check-sales-temporal-authorization.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.production.check-sales-temporal-authorization.sales-pos",
+            "operationId": "checkSalesTemporalAuthorization",
+            "purpose": "checkSalesTemporalAuthorization",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckSalesTemporalAuthorizationProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.create-sales-entry-authorization.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.homologation.create-sales-entry-authorization.sales-pos",
+            "operationId": "createSalesEntryAuthorization",
+            "purpose": "createSalesEntryAuthorization",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateSalesEntryAuthorizationHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.create-sales-entry-authorization.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.production.create-sales-entry-authorization.sales-pos",
+            "operationId": "createSalesEntryAuthorization",
+            "purpose": "createSalesEntryAuthorization",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateSalesEntryAuthorizationProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.check-sales-continuation-authority.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.homologation.check-sales-continuation-authority.sales-pos",
+            "operationId": "checkSalesContinuationAuthority",
+            "purpose": "checkSalesContinuationAuthority",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckSalesContinuationAuthorityHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.check-sales-continuation-authority.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.production.check-sales-continuation-authority.sales-pos",
+            "operationId": "checkSalesContinuationAuthority",
+            "purpose": "checkSalesContinuationAuthority",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckSalesContinuationAuthorityProductionToken"
+            }
+          },
+          {
+            "clientId": "tax-compliance.cae-v3.homologation.check-sale-issuer-capture.tax-compliance",
+            "caller": "tax-compliance",
+            "audience": "identity-tenancy.cae-v3.homologation.check-sale-issuer-capture.tax-compliance",
+            "operationId": "checkSaleIssuerCapture",
+            "purpose": "checkSaleIssuerCapture",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckSaleIssuerCaptureHomologationToken"
+            }
+          },
+          {
+            "clientId": "tax-compliance.cae-v3.production.check-sale-issuer-capture.tax-compliance",
+            "caller": "tax-compliance",
+            "audience": "identity-tenancy.cae-v3.production.check-sale-issuer-capture.tax-compliance",
+            "operationId": "checkSaleIssuerCapture",
+            "purpose": "checkSaleIssuerCapture",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckSaleIssuerCaptureProductionToken"
+            }
+          },
+          {
+            "clientId": "business-partners.cae-v3.homologation.check-sale-recipient-capture.business-partners",
+            "caller": "business-partners",
+            "audience": "identity-tenancy.cae-v3.homologation.check-sale-recipient-capture.business-partners",
+            "operationId": "checkSaleRecipientCapture",
+            "purpose": "checkSaleRecipientCapture",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckSaleRecipientCaptureHomologationToken"
+            }
+          },
+          {
+            "clientId": "business-partners.cae-v3.production.check-sale-recipient-capture.business-partners",
+            "caller": "business-partners",
+            "audience": "identity-tenancy.cae-v3.production.check-sale-recipient-capture.business-partners",
+            "operationId": "checkSaleRecipientCapture",
+            "purpose": "checkSaleRecipientCapture",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckSaleRecipientCaptureProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-identity-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.homologation.verify-cae-identity-pre-commit.sales-pos",
+            "operationId": "verifyCaeIdentity",
+            "purpose": "verifyCaeIdentity_pre_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIdentityPreCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-identity-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.production.verify-cae-identity-pre-commit.sales-pos",
+            "operationId": "verifyCaeIdentity",
+            "purpose": "verifyCaeIdentity_pre_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIdentityPreCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-identity-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.homologation.verify-cae-identity-post-commit.sales-pos",
+            "operationId": "verifyCaeIdentity",
+            "purpose": "verifyCaeIdentity_post_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIdentityPostCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-identity-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.production.verify-cae-identity-post-commit.sales-pos",
+            "operationId": "verifyCaeIdentity",
+            "purpose": "verifyCaeIdentity_post_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIdentityPostCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.verify-cae-identity-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.cae-v3.homologation.verify-cae-identity-reserve.fiscal-arca",
+            "operationId": "verifyCaeIdentity",
+            "purpose": "verifyCaeIdentity_reserve",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIdentityReserveHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.verify-cae-identity-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.cae-v3.production.verify-cae-identity-reserve.fiscal-arca",
+            "operationId": "verifyCaeIdentity",
+            "purpose": "verifyCaeIdentity_reserve",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIdentityReserveProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.verify-cae-identity-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.cae-v3.homologation.verify-cae-identity-mark.fiscal-arca",
+            "operationId": "verifyCaeIdentity",
+            "purpose": "verifyCaeIdentity_mark",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIdentityMarkHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.verify-cae-identity-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.cae-v3.production.verify-cae-identity-mark.fiscal-arca",
+            "operationId": "verifyCaeIdentity",
+            "purpose": "verifyCaeIdentity_mark",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIdentityMarkProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.capture-resolved-sale-issuer.sales-pos",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.cae-v3.homologation.capture-resolved-sale-issuer.sales-pos",
+            "operationId": "captureResolvedSaleIssuer",
+            "purpose": "captureResolvedSaleIssuer",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CaptureResolvedSaleIssuerHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.capture-resolved-sale-issuer.sales-pos",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.cae-v3.production.capture-resolved-sale-issuer.sales-pos",
+            "operationId": "captureResolvedSaleIssuer",
+            "purpose": "captureResolvedSaleIssuer",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CaptureResolvedSaleIssuerProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.capture-resolved-sale-recipient.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.homologation.capture-resolved-sale-recipient.sales-pos",
+            "operationId": "captureResolvedSaleRecipient",
+            "purpose": "captureResolvedSaleRecipient",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CaptureResolvedSaleRecipientHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.capture-resolved-sale-recipient.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.production.capture-resolved-sale-recipient.sales-pos",
+            "operationId": "captureResolvedSaleRecipient",
+            "purpose": "captureResolvedSaleRecipient",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CaptureResolvedSaleRecipientProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-recipient-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.homologation.verify-cae-recipient-pre-commit.sales-pos",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_pre_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeRecipientPreCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-recipient-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.production.verify-cae-recipient-pre-commit.sales-pos",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_pre_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeRecipientPreCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-recipient-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.homologation.verify-cae-recipient-post-commit.sales-pos",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_post_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeRecipientPostCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-recipient-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "business-partners.cae-v3.production.verify-cae-recipient-post-commit.sales-pos",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_post_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeRecipientPostCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.verify-cae-recipient-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "business-partners.cae-v3.homologation.verify-cae-recipient-reserve.fiscal-arca",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_reserve",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeRecipientReserveHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.verify-cae-recipient-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "business-partners.cae-v3.production.verify-cae-recipient-reserve.fiscal-arca",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_reserve",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeRecipientReserveProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.verify-cae-recipient-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "business-partners.cae-v3.homologation.verify-cae-recipient-mark.fiscal-arca",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_mark",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeRecipientMarkHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.verify-cae-recipient-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "business-partners.cae-v3.production.verify-cae-recipient-mark.fiscal-arca",
+            "operationId": "verifyCaeRecipient",
+            "purpose": "verifyCaeRecipient_mark",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeRecipientMarkProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.get-cae-intention.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "sales-pos.cae-v3.homologation.get-cae-intention.fiscal-arca",
+            "operationId": "getCaeIntention",
+            "purpose": "getCaeIntention",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetCaeIntentionHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.get-cae-intention.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "sales-pos.cae-v3.production.get-cae-intention.fiscal-arca",
+            "operationId": "getCaeIntention",
+            "purpose": "getCaeIntention",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetCaeIntentionProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.authorize-cae-step-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "sales-pos.cae-v3.homologation.authorize-cae-step-reserve.fiscal-arca",
+            "operationId": "authorizeCaeStep",
+            "purpose": "authorizeCaeStep_reserve",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/AuthorizeCaeStepReserveHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.authorize-cae-step-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "sales-pos.cae-v3.production.authorize-cae-step-reserve.fiscal-arca",
+            "operationId": "authorizeCaeStep",
+            "purpose": "authorizeCaeStep_reserve",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/AuthorizeCaeStepReserveProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.authorize-cae-step-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "sales-pos.cae-v3.homologation.authorize-cae-step-mark.fiscal-arca",
+            "operationId": "authorizeCaeStep",
+            "purpose": "authorizeCaeStep_mark",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/AuthorizeCaeStepMarkHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.authorize-cae-step-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "sales-pos.cae-v3.production.authorize-cae-step-mark.fiscal-arca",
+            "operationId": "authorizeCaeStep",
+            "purpose": "authorizeCaeStep_mark",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/AuthorizeCaeStepMarkProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.capture-cae-issuer.sales-pos",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.cae-v3.homologation.capture-cae-issuer.sales-pos",
+            "operationId": "captureCaeIssuer",
+            "purpose": "captureCaeIssuer",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CaptureCaeIssuerHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.capture-cae-issuer.sales-pos",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.cae-v3.production.capture-cae-issuer.sales-pos",
+            "operationId": "captureCaeIssuer",
+            "purpose": "captureCaeIssuer",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CaptureCaeIssuerProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.attest-fiscal-issuer.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "tax-compliance.cae-v3.homologation.attest-fiscal-issuer.fiscal-arca",
+            "operationId": "attestFiscalIssuer",
+            "purpose": "attestFiscalIssuer",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/AttestFiscalIssuerHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.attest-fiscal-issuer.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "tax-compliance.cae-v3.production.attest-fiscal-issuer.fiscal-arca",
+            "operationId": "attestFiscalIssuer",
+            "purpose": "attestFiscalIssuer",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/AttestFiscalIssuerProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-issuer-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.cae-v3.homologation.verify-cae-issuer-pre-commit.sales-pos",
+            "operationId": "verifyCaeIssuer",
+            "purpose": "verifyCaeIssuer_pre_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIssuerPreCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-issuer-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.cae-v3.production.verify-cae-issuer-pre-commit.sales-pos",
+            "operationId": "verifyCaeIssuer",
+            "purpose": "verifyCaeIssuer_pre_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIssuerPreCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-issuer-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.cae-v3.homologation.verify-cae-issuer-post-commit.sales-pos",
+            "operationId": "verifyCaeIssuer",
+            "purpose": "verifyCaeIssuer_post_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIssuerPostCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-issuer-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "tax-compliance.cae-v3.production.verify-cae-issuer-post-commit.sales-pos",
+            "operationId": "verifyCaeIssuer",
+            "purpose": "verifyCaeIssuer_post_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIssuerPostCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.verify-cae-issuer-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "tax-compliance.cae-v3.homologation.verify-cae-issuer-reserve.fiscal-arca",
+            "operationId": "verifyCaeIssuer",
+            "purpose": "verifyCaeIssuer_reserve",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIssuerReserveHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.verify-cae-issuer-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "tax-compliance.cae-v3.production.verify-cae-issuer-reserve.fiscal-arca",
+            "operationId": "verifyCaeIssuer",
+            "purpose": "verifyCaeIssuer_reserve",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIssuerReserveProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.verify-cae-issuer-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "tax-compliance.cae-v3.homologation.verify-cae-issuer-mark.fiscal-arca",
+            "operationId": "verifyCaeIssuer",
+            "purpose": "verifyCaeIssuer_mark",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIssuerMarkHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.verify-cae-issuer-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "tax-compliance.cae-v3.production.verify-cae-issuer-mark.fiscal-arca",
+            "operationId": "verifyCaeIssuer",
+            "purpose": "verifyCaeIssuer_mark",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeIssuerMarkProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.create-fiscal-delegation.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.cae-v3.homologation.create-fiscal-delegation.gateway-bff",
+            "operationId": "createFiscalDelegation",
+            "purpose": "createFiscalDelegation",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateFiscalDelegationHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.create-fiscal-delegation.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.cae-v3.production.create-fiscal-delegation.gateway-bff",
+            "operationId": "createFiscalDelegation",
+            "purpose": "createFiscalDelegation",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateFiscalDelegationProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.check-fiscal-authorization.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.cae-v3.homologation.check-fiscal-authorization.fiscal-arca",
+            "operationId": "checkFiscalAuthorization",
+            "purpose": "checkFiscalAuthorization",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckFiscalAuthorizationHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.check-fiscal-authorization.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.cae-v3.production.check-fiscal-authorization.fiscal-arca",
+            "operationId": "checkFiscalAuthorization",
+            "purpose": "checkFiscalAuthorization",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckFiscalAuthorizationProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.capture-commercial-address.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.homologation.capture-commercial-address.sales-pos",
+            "operationId": "captureCommercialAddress",
+            "purpose": "captureCommercialAddress",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CaptureCommercialAddressHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.capture-commercial-address.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.production.capture-commercial-address.sales-pos",
+            "operationId": "captureCommercialAddress",
+            "purpose": "captureCommercialAddress",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CaptureCommercialAddressProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.check-cae-capture-authority-bind.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.homologation.check-cae-capture-authority-bind.sales-pos",
+            "operationId": "checkCaeCaptureAuthority",
+            "purpose": "checkCaeCaptureAuthority_bind",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckCaeCaptureAuthorityBindHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.check-cae-capture-authority-bind.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.production.check-cae-capture-authority-bind.sales-pos",
+            "operationId": "checkCaeCaptureAuthority",
+            "purpose": "checkCaeCaptureAuthority_bind",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckCaeCaptureAuthorityBindProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.check-cae-capture-authority-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.homologation.check-cae-capture-authority-commit.sales-pos",
+            "operationId": "checkCaeCaptureAuthority",
+            "purpose": "checkCaeCaptureAuthority_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckCaeCaptureAuthorityCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.check-cae-capture-authority-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.cae-v3.production.check-cae-capture-authority-commit.sales-pos",
+            "operationId": "checkCaeCaptureAuthority",
+            "purpose": "checkCaeCaptureAuthority_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckCaeCaptureAuthorityCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "tax-compliance.cae-v3.homologation.check-cae-capture-authority-tax.tax-compliance",
+            "caller": "tax-compliance",
+            "audience": "identity-tenancy.cae-v3.homologation.check-cae-capture-authority-tax.tax-compliance",
+            "operationId": "checkCaeCaptureAuthority",
+            "purpose": "checkCaeCaptureAuthority_tax",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckCaeCaptureAuthorityTaxHomologationToken"
+            }
+          },
+          {
+            "clientId": "tax-compliance.cae-v3.production.check-cae-capture-authority-tax.tax-compliance",
+            "caller": "tax-compliance",
+            "audience": "identity-tenancy.cae-v3.production.check-cae-capture-authority-tax.tax-compliance",
+            "operationId": "checkCaeCaptureAuthority",
+            "purpose": "checkCaeCaptureAuthority_tax",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckCaeCaptureAuthorityTaxProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.check-fiscal-administrative-release.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.cae-v3.homologation.check-fiscal-administrative-release.gateway-bff",
+            "operationId": "checkFiscalAdministrativeRelease",
+            "purpose": "checkFiscalAdministrativeRelease",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckFiscalAdministrativeReleaseHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.check-fiscal-administrative-release.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.cae-v3.production.check-fiscal-administrative-release.gateway-bff",
+            "operationId": "checkFiscalAdministrativeRelease",
+            "purpose": "checkFiscalAdministrativeRelease",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckFiscalAdministrativeReleaseProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.get-cae-result.sales-pos",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-v3.homologation.get-cae-result.sales-pos",
+            "operationId": "getCaeResult",
+            "purpose": "getCaeResult",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetCaeResultHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.get-cae-result.sales-pos",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-v3.production.get-cae-result.sales-pos",
+            "operationId": "getCaeResult",
+            "purpose": "getCaeResult",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetCaeResultProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-fiscal-status.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.get-fiscal-status.gateway-bff",
+            "operationId": "getFiscalStatus",
+            "purpose": "getFiscalStatus",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalStatusHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-fiscal-status.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.get-fiscal-status.gateway-bff",
+            "operationId": "getFiscalStatus",
+            "purpose": "getFiscalStatus",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalStatusProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-fiscal-document.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.get-fiscal-document.gateway-bff",
+            "operationId": "getFiscalDocument",
+            "purpose": "getFiscalDocument",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalDocumentHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-fiscal-document.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.get-fiscal-document.gateway-bff",
+            "operationId": "getFiscalDocument",
+            "purpose": "getFiscalDocument",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalDocumentProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-fiscal-representation.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.get-fiscal-representation.gateway-bff",
+            "operationId": "getFiscalRepresentation",
+            "purpose": "getFiscalRepresentation",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalRepresentationHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-fiscal-representation.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.get-fiscal-representation.gateway-bff",
+            "operationId": "getFiscalRepresentation",
+            "purpose": "getFiscalRepresentation",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalRepresentationProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.create-fiscal-copy.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.create-fiscal-copy.gateway-bff",
+            "operationId": "createFiscalCopy",
+            "purpose": "createFiscalCopy",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateFiscalCopyHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.create-fiscal-copy.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.create-fiscal-copy.gateway-bff",
+            "operationId": "createFiscalCopy",
+            "purpose": "createFiscalCopy",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateFiscalCopyProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-fiscal-configuration.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.get-fiscal-configuration.gateway-bff",
+            "operationId": "getFiscalConfiguration",
+            "purpose": "getFiscalConfiguration",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalConfigurationHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-fiscal-configuration.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.get-fiscal-configuration.gateway-bff",
+            "operationId": "getFiscalConfiguration",
+            "purpose": "getFiscalConfiguration",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalConfigurationProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.accredit-fiscal-issuer.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.accredit-fiscal-issuer.gateway-bff",
+            "operationId": "accreditFiscalIssuer",
+            "purpose": "accreditFiscalIssuer",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/AccreditFiscalIssuerHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.accredit-fiscal-issuer.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.accredit-fiscal-issuer.gateway-bff",
+            "operationId": "accreditFiscalIssuer",
+            "purpose": "accreditFiscalIssuer",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/AccreditFiscalIssuerProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.prepare-fiscal-certificate-upload.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.prepare-fiscal-certificate-upload.gateway-bff",
+            "operationId": "prepareFiscalCertificateUpload",
+            "purpose": "prepareFiscalCertificateUpload",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/PrepareFiscalCertificateUploadHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.prepare-fiscal-certificate-upload.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.prepare-fiscal-certificate-upload.gateway-bff",
+            "operationId": "prepareFiscalCertificateUpload",
+            "purpose": "prepareFiscalCertificateUpload",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/PrepareFiscalCertificateUploadProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.create-fiscal-certificate.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.create-fiscal-certificate.gateway-bff",
+            "operationId": "createFiscalCertificate",
+            "purpose": "createFiscalCertificate",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateFiscalCertificateHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.create-fiscal-certificate.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.create-fiscal-certificate.gateway-bff",
+            "operationId": "createFiscalCertificate",
+            "purpose": "createFiscalCertificate",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateFiscalCertificateProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.replace-fiscal-certificate.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.replace-fiscal-certificate.gateway-bff",
+            "operationId": "replaceFiscalCertificate",
+            "purpose": "replaceFiscalCertificate",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ReplaceFiscalCertificateHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.replace-fiscal-certificate.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.replace-fiscal-certificate.gateway-bff",
+            "operationId": "replaceFiscalCertificate",
+            "purpose": "replaceFiscalCertificate",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ReplaceFiscalCertificateProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.revoke-fiscal-certificate.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.revoke-fiscal-certificate.gateway-bff",
+            "operationId": "revokeFiscalCertificate",
+            "purpose": "revokeFiscalCertificate",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/RevokeFiscalCertificateHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.revoke-fiscal-certificate.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.revoke-fiscal-certificate.gateway-bff",
+            "operationId": "revokeFiscalCertificate",
+            "purpose": "revokeFiscalCertificate",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/RevokeFiscalCertificateProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-fiscal-attempt.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.get-fiscal-attempt.gateway-bff",
+            "operationId": "getFiscalAttempt",
+            "purpose": "getFiscalAttempt",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalAttemptHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-fiscal-attempt.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.get-fiscal-attempt.gateway-bff",
+            "operationId": "getFiscalAttempt",
+            "purpose": "getFiscalAttempt",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalAttemptProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.refresh-fiscal-attempt.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.refresh-fiscal-attempt.gateway-bff",
+            "operationId": "refreshFiscalAttempt",
+            "purpose": "refreshFiscalAttempt",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/RefreshFiscalAttemptHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.refresh-fiscal-attempt.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.refresh-fiscal-attempt.gateway-bff",
+            "operationId": "refreshFiscalAttempt",
+            "purpose": "refreshFiscalAttempt",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/RefreshFiscalAttemptProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.cancel-fiscal-attempt.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.cancel-fiscal-attempt.gateway-bff",
+            "operationId": "cancelFiscalAttempt",
+            "purpose": "cancelFiscalAttempt",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CancelFiscalAttemptHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.cancel-fiscal-attempt.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.cancel-fiscal-attempt.gateway-bff",
+            "operationId": "cancelFiscalAttempt",
+            "purpose": "cancelFiscalAttempt",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CancelFiscalAttemptProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.activate-fiscal-candidate.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.activate-fiscal-candidate.gateway-bff",
+            "operationId": "activateFiscalCandidate",
+            "purpose": "activateFiscalCandidate",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ActivateFiscalCandidateHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.activate-fiscal-candidate.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.activate-fiscal-candidate.gateway-bff",
+            "operationId": "activateFiscalCandidate",
+            "purpose": "activateFiscalCandidate",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ActivateFiscalCandidateProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-fiscal-points.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.get-fiscal-points.gateway-bff",
+            "operationId": "getFiscalPoints",
+            "purpose": "getFiscalPoints",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalPointsHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-fiscal-points.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.get-fiscal-points.gateway-bff",
+            "operationId": "getFiscalPoints",
+            "purpose": "getFiscalPoints",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalPointsProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.refresh-fiscal-points.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.refresh-fiscal-points.gateway-bff",
+            "operationId": "refreshFiscalPoints",
+            "purpose": "refreshFiscalPoints",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/RefreshFiscalPointsHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.refresh-fiscal-points.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.refresh-fiscal-points.gateway-bff",
+            "operationId": "refreshFiscalPoints",
+            "purpose": "refreshFiscalPoints",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/RefreshFiscalPointsProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.assign-fiscal-point.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.assign-fiscal-point.gateway-bff",
+            "operationId": "assignFiscalPoint",
+            "purpose": "assignFiscalPoint",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/AssignFiscalPointHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.assign-fiscal-point.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.assign-fiscal-point.gateway-bff",
+            "operationId": "assignFiscalPoint",
+            "purpose": "assignFiscalPoint",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/AssignFiscalPointProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.release-fiscal-point.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.release-fiscal-point.gateway-bff",
+            "operationId": "releaseFiscalPoint",
+            "purpose": "releaseFiscalPoint",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ReleaseFiscalPointHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.release-fiscal-point.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.release-fiscal-point.gateway-bff",
+            "operationId": "releaseFiscalPoint",
+            "purpose": "releaseFiscalPoint",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ReleaseFiscalPointProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.choose-fiscal-environment.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.choose-fiscal-environment.gateway-bff",
+            "operationId": "chooseFiscalEnvironment",
+            "purpose": "chooseFiscalEnvironment",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ChooseFiscalEnvironmentHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.choose-fiscal-environment.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.choose-fiscal-environment.gateway-bff",
+            "operationId": "chooseFiscalEnvironment",
+            "purpose": "chooseFiscalEnvironment",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ChooseFiscalEnvironmentProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-fiscal-choice.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.get-fiscal-choice.gateway-bff",
+            "operationId": "getFiscalChoice",
+            "purpose": "getFiscalChoice",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalChoiceHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-fiscal-choice.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.get-fiscal-choice.gateway-bff",
+            "operationId": "getFiscalChoice",
+            "purpose": "getFiscalChoice",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalChoiceProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-fiscal-environment.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.get-fiscal-environment.gateway-bff",
+            "operationId": "getFiscalEnvironment",
+            "purpose": "getFiscalEnvironment",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalEnvironmentHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-fiscal-environment.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.get-fiscal-environment.gateway-bff",
+            "operationId": "getFiscalEnvironment",
+            "purpose": "getFiscalEnvironment",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalEnvironmentProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.create-fiscal-delivery-delegation.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.cae-v3.homologation.create-fiscal-delivery-delegation.gateway-bff",
+            "operationId": "createFiscalDeliveryDelegation",
+            "purpose": "createFiscalDeliveryDelegation",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateFiscalDeliveryDelegationHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.create-fiscal-delivery-delegation.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.cae-v3.production.create-fiscal-delivery-delegation.gateway-bff",
+            "operationId": "createFiscalDeliveryDelegation",
+            "purpose": "createFiscalDeliveryDelegation",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CreateFiscalDeliveryDelegationProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.check-fiscal-delivery-authorization.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.cae-v3.homologation.check-fiscal-delivery-authorization.fiscal-arca",
+            "operationId": "checkFiscalDeliveryAuthorization",
+            "purpose": "checkFiscalDeliveryAuthorization",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckFiscalDeliveryAuthorizationHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.check-fiscal-delivery-authorization.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "identity-tenancy.cae-v3.production.check-fiscal-delivery-authorization.fiscal-arca",
+            "operationId": "checkFiscalDeliveryAuthorization",
+            "purpose": "checkFiscalDeliveryAuthorization",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckFiscalDeliveryAuthorizationProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.check-fiscal-delivery-release.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.cae-v3.homologation.check-fiscal-delivery-release.gateway-bff",
+            "operationId": "checkFiscalDeliveryRelease",
+            "purpose": "checkFiscalDeliveryRelease",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckFiscalDeliveryReleaseHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.check-fiscal-delivery-release.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.cae-v3.production.check-fiscal-delivery-release.gateway-bff",
+            "operationId": "checkFiscalDeliveryRelease",
+            "purpose": "checkFiscalDeliveryRelease",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CheckFiscalDeliveryReleaseProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.get-fiscal-output-status.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.get-fiscal-output-status.gateway-bff",
+            "operationId": "getFiscalOutputStatus",
+            "purpose": "getFiscalOutputStatus",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalOutputStatusHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.get-fiscal-output-status.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.get-fiscal-output-status.gateway-bff",
+            "operationId": "getFiscalOutputStatus",
+            "purpose": "getFiscalOutputStatus",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/GetFiscalOutputStatusProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.prepare-fiscal-delivery.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.prepare-fiscal-delivery.gateway-bff",
+            "operationId": "prepareFiscalDelivery",
+            "purpose": "prepareFiscalDelivery",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/PrepareFiscalDeliveryHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.prepare-fiscal-delivery.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.prepare-fiscal-delivery.gateway-bff",
+            "operationId": "prepareFiscalDelivery",
+            "purpose": "prepareFiscalDelivery",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/PrepareFiscalDeliveryProductionToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.homologation.download-fiscal-delivery.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.homologation.download-fiscal-delivery.gateway-bff",
+            "operationId": "downloadFiscalDelivery",
+            "purpose": "downloadFiscalDelivery",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/DownloadFiscalDeliveryHomologationToken"
+            }
+          },
+          {
+            "clientId": "gateway-bff.cae-v3.production.download-fiscal-delivery.gateway-bff",
+            "caller": "gateway-bff",
+            "audience": "fiscal-arca.cae-v3.production.download-fiscal-delivery.gateway-bff",
+            "operationId": "downloadFiscalDelivery",
+            "purpose": "downloadFiscalDelivery",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/DownloadFiscalDeliveryProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.protect-fiscal-choice.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "finance.cae-v3.homologation.protect-fiscal-choice.fiscal-arca",
+            "operationId": "protectFiscalChoice",
+            "purpose": "protectFiscalChoice",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ProtectFiscalChoiceHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.protect-fiscal-choice.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "finance.cae-v3.production.protect-fiscal-choice.fiscal-arca",
+            "operationId": "protectFiscalChoice",
+            "purpose": "protectFiscalChoice",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ProtectFiscalChoiceProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.release-fiscal-choice.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "finance.cae-v3.homologation.release-fiscal-choice.fiscal-arca",
+            "operationId": "releaseFiscalChoice",
+            "purpose": "releaseFiscalChoice",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ReleaseFiscalChoiceHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.release-fiscal-choice.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "finance.cae-v3.production.release-fiscal-choice.fiscal-arca",
+            "operationId": "releaseFiscalChoice",
+            "purpose": "releaseFiscalChoice",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ReleaseFiscalChoiceProductionToken"
+            }
+          },
+          {
+            "clientId": "finance.cae-v3.homologation.resolve-fiscal-choice.finance",
+            "caller": "finance",
+            "audience": "fiscal-arca.cae-v3.homologation.resolve-fiscal-choice.finance",
+            "operationId": "resolveFiscalChoice",
+            "purpose": "resolveFiscalChoice",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ResolveFiscalChoiceHomologationToken"
+            }
+          },
+          {
+            "clientId": "finance.cae-v3.production.resolve-fiscal-choice.finance",
+            "caller": "finance",
+            "audience": "fiscal-arca.cae-v3.production.resolve-fiscal-choice.finance",
+            "operationId": "resolveFiscalChoice",
+            "purpose": "resolveFiscalChoice",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/ResolveFiscalChoiceProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.prepare-cae-assignment.sales-pos",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-v3.homologation.prepare-cae-assignment.sales-pos",
+            "operationId": "prepareCaeAssignment",
+            "purpose": "prepareCaeAssignment",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/PrepareCaeAssignmentHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.prepare-cae-assignment.sales-pos",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-v3.production.prepare-cae-assignment.sales-pos",
+            "operationId": "prepareCaeAssignment",
+            "purpose": "prepareCaeAssignment",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/PrepareCaeAssignmentProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-fiscal-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-v3.homologation.verify-cae-fiscal-pre-commit.sales-pos",
+            "operationId": "verifyCaeFiscal",
+            "purpose": "verifyCaeFiscal_pre_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeFiscalPreCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-fiscal-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-v3.production.verify-cae-fiscal-pre-commit.sales-pos",
+            "operationId": "verifyCaeFiscal",
+            "purpose": "verifyCaeFiscal_pre_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeFiscalPreCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-fiscal-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-v3.homologation.verify-cae-fiscal-post-commit.sales-pos",
+            "operationId": "verifyCaeFiscal",
+            "purpose": "verifyCaeFiscal_post_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeFiscalPostCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-fiscal-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-v3.production.verify-cae-fiscal-post-commit.sales-pos",
+            "operationId": "verifyCaeFiscal",
+            "purpose": "verifyCaeFiscal_post_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeFiscalPostCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-classification-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "catalog-pricing.cae-v3.homologation.verify-cae-classification-pre-commit.sales-pos",
+            "operationId": "verifyCaeClassification",
+            "purpose": "verifyCaeClassification_pre_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeClassificationPreCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-classification-pre-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "catalog-pricing.cae-v3.production.verify-cae-classification-pre-commit.sales-pos",
+            "operationId": "verifyCaeClassification",
+            "purpose": "verifyCaeClassification_pre_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeClassificationPreCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.homologation.verify-cae-classification-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "catalog-pricing.cae-v3.homologation.verify-cae-classification-post-commit.sales-pos",
+            "operationId": "verifyCaeClassification",
+            "purpose": "verifyCaeClassification_post_commit",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeClassificationPostCommitHomologationToken"
+            }
+          },
+          {
+            "clientId": "sales-pos.cae-v3.production.verify-cae-classification-post-commit.sales-pos",
+            "caller": "sales-pos",
+            "audience": "catalog-pricing.cae-v3.production.verify-cae-classification-post-commit.sales-pos",
+            "operationId": "verifyCaeClassification",
+            "purpose": "verifyCaeClassification_post_commit",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeClassificationPostCommitProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.verify-cae-classification-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "catalog-pricing.cae-v3.homologation.verify-cae-classification-reserve.fiscal-arca",
+            "operationId": "verifyCaeClassification",
+            "purpose": "verifyCaeClassification_reserve",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeClassificationReserveHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.verify-cae-classification-reserve.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "catalog-pricing.cae-v3.production.verify-cae-classification-reserve.fiscal-arca",
+            "operationId": "verifyCaeClassification",
+            "purpose": "verifyCaeClassification_reserve",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeClassificationReserveProductionToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.homologation.verify-cae-classification-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "catalog-pricing.cae-v3.homologation.verify-cae-classification-mark.fiscal-arca",
+            "operationId": "verifyCaeClassification",
+            "purpose": "verifyCaeClassification_mark",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeClassificationMarkHomologationToken"
+            }
+          },
+          {
+            "clientId": "fiscal-arca.cae-v3.production.verify-cae-classification-mark.fiscal-arca",
+            "caller": "fiscal-arca",
+            "audience": "catalog-pricing.cae-v3.production.verify-cae-classification-mark.fiscal-arca",
+            "operationId": "verifyCaeClassification",
+            "purpose": "verifyCaeClassification_mark",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/VerifyCaeClassificationMarkProductionToken"
+            }
+          },
+          {
+            "caller": "sales-pos",
+            "clientId": "sales-pos.cae-v3.homologation.capture-cae-sale-catalog.sales-pos",
+            "audience": "catalog-pricing.cae-v3.homologation.capture-cae-sale-catalog.sales-pos",
+            "operationId": "captureCaeSaleCatalog",
+            "purpose": "captureCaeSaleCatalog",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CaptureCaeSaleCatalogHomologationToken"
+            }
+          },
+          {
+            "caller": "sales-pos",
+            "clientId": "sales-pos.cae-v3.production.capture-cae-sale-catalog.sales-pos",
+            "audience": "catalog-pricing.cae-v3.production.capture-cae-sale-catalog.sales-pos",
+            "operationId": "captureCaeSaleCatalog",
+            "purpose": "captureCaeSaleCatalog",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION",
+            "claims": {
+              "$ref": "../../shared/v3/cae-authority-v3.schema.json#/$defs/CaptureCaeSaleCatalogProductionToken"
+            }
+          }
+        ]
+      }
+    },
+    "/internal/identity/jwks.json": {
+      "get": {
+        "tags": [
+          "InternalWorkloadAuth"
+        ],
+        "operationId": "getInternalIdentityJwks",
+        "summary": "Obtiene claves publicas para verificar JWT internos",
+        "description": "Devuelve un JWKS publico limitado a claves EC P-256 para ES256. Incluye la clave actual y solo durante la ventana aprobada de rotacion la clave publica anterior; la clave anterior deja de publicarse al vencer su limite de aceptacion, que no supera 300 segundos. Nunca contiene material privado. No requiere bearer token unicamente dentro de la red privada, para evitar una dependencia circular al verificar el token. No es una ruta publica ni del gateway. Cache-Control limita el cache a 30 segundos como maximo. El consumidor valida tambien issuer, audience, type, expiry y caller; una firma valida no concede permisos de dominio.",
+        "security": [],
+        "responses": {
+          "200": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/200"
+          },
+          "400": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/400"
+          },
+          "500": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/500"
+          },
+          "503": {
+            "$ref": "../v6/identity-internal-auth-v6.yaml#/paths/~1internal~1identity~1jwks.json/get/responses/503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workloadBasic": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/securitySchemes/workloadBasic"
+      }
+    },
+    "headers": {
+      "NoStore": {
+        "description": "Impide cache HTTP o persistencia. El uso de RAM se limita a las excepciones expresas de v6 y al unico perfil y operacion de Catálogo admitidos en v7. En v8 se agrega la reutilización en memoria privada para los perfiles exclusivos de caja. In v9 only the new workload token may additionally be reused in bounded private RAM within the same issuer, instance, purpose, credential generation and audience. Never reuse the per-request proof or decision. Apply identity/http/shared/v1/identity-cash-workloads-policy-v1.json reuse and generation_cutover rules in full, substituting only the fixed POS check profile and purpose for cash_operation. One private entry and one acquisition per profile, independent deadlines and cancellation, discard late completions. Verify on each use. Use the earlier of verified exp and monotonic expires_in counted from before acquisition, require remaining budget and strictly more than 2000 ms to reuse. Invalidate on clock rollback, shutdown, configuration change, failed verification, matching invalid workload or expiry. No automatic retry or eviction on user denial.",
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      },
+      "NoCache": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/headers/NoCache"
+      }
+    },
+    "schemas": {
+      "ClientCredentialsRequest": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/ClientCredentialsRequest"
+      },
+      "TokenResponse": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/TokenResponse"
+      },
+      "OAuthError": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/OAuthError"
+      },
+      "JsonWebKeySet": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/JsonWebKeySet"
+      },
+      "VerificationJsonWebKey": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/VerificationJsonWebKey"
+      },
+      "Problem": {
+        "$ref": "../v6/identity-internal-auth-v6.yaml#/components/schemas/Problem"
+      }
+    }
+  },
+  "x-status": "candidate",
+  "x-runtime-demonstrated": false
+}

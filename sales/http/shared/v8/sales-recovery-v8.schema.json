@@ -1,0 +1,1569 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/sales/http/shared/v8/sales-recovery-v8.schema.json",
+  "title": "Minimal commercial projection and restricted recovery v8",
+  "$defs": {
+    "Stock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "movements",
+        "reconciliation_required",
+        "reconciliations"
+      ],
+      "properties": {
+        "movements": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "movement_id"
+            ],
+            "properties": {
+              "movement_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            }
+          }
+        },
+        "reconciliation_required": {
+          "type": "boolean"
+        },
+        "reconciliations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reconciliation_id"
+            ],
+            "properties": {
+              "reconciliation_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Sale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "sale_id",
+        "operation_id",
+        "process_id",
+        "sale_version",
+        "commercial_status",
+        "currency",
+        "completed_at",
+        "operating_date",
+        "commercial_number",
+        "lines",
+        "totals",
+        "payment",
+        "stock",
+        "fiscal_context"
+      ],
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "process_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_version": {
+          "const": 1
+        },
+        "commercial_status": {
+          "const": "completed"
+        },
+        "currency": {
+          "const": "ARS"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "operating_date": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/OperatingDate"
+        },
+        "commercial_number": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "display_number"
+          ],
+          "properties": {
+            "display_number": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "line_id",
+              "catalog",
+              "quantity",
+              "commercial_total"
+            ],
+            "properties": {
+              "line_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "catalog": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "description"
+                ],
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  }
+                }
+              },
+              "quantity": {
+                "$ref": "../v3/sales-types-v3.schema.json#/$defs/Quantity"
+              },
+              "commercial_total": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+              }
+            }
+          }
+        },
+        "totals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commercial_total"
+          ],
+          "properties": {
+            "commercial_total": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+              "not": {
+                "const": "0.00"
+              }
+            }
+          }
+        },
+        "payment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "method",
+            "currency",
+            "applied",
+            "received",
+            "change",
+            "movement_id"
+          ],
+          "properties": {
+            "status": {
+              "const": "paid"
+            },
+            "method": {
+              "const": "cash"
+            },
+            "currency": {
+              "const": "ARS"
+            },
+            "applied": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+              "not": {
+                "const": "0.00"
+              }
+            },
+            "received": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$",
+              "not": {
+                "const": "0.00"
+              }
+            },
+            "change": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})\\.[0-9]{2}$"
+            },
+            "movement_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "stock": {
+          "$ref": "#/$defs/Stock"
+        },
+        "fiscal_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fiscal_status",
+            "environment_revision",
+            "environment",
+            "profile",
+            "variant"
+          ],
+          "properties": {
+            "fiscal_status": {
+              "const": "pending"
+            },
+            "environment_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "environment": {
+              "enum": [
+                "homologation",
+                "production"
+              ]
+            },
+            "profile": {
+              "enum": [
+                "CAE_HOMOLOGATION",
+                "CAE_PRODUCTION"
+              ]
+            },
+            "variant": {
+              "enum": [
+                "ordinary",
+                "reported_cbu",
+                "subject_to_withholding"
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "homologation"
+                },
+                "profile": {
+                  "const": "CAE_HOMOLOGATION"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "production"
+                },
+                "profile": {
+                  "const": "CAE_PRODUCTION"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "operation_id",
+        "sale_id",
+        "process_id",
+        "version",
+        "status",
+        "accepted_at",
+        "updated_at",
+        "stock_step",
+        "payment_step",
+        "compensation_step",
+        "next_action",
+        "stock",
+        "sale",
+        "problem",
+        "payment",
+        "compensation",
+        "origin"
+      ],
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "sale_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "process_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "stock_pending",
+            "payment_pending",
+            "completion_pending",
+            "compensating",
+            "completed",
+            "rejected",
+            "requires_attention"
+          ]
+        },
+        "accepted_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "stock_step": {
+          "enum": [
+            "not_requested",
+            "pending",
+            "unknown",
+            "succeeded",
+            "rejected",
+            "compensated"
+          ]
+        },
+        "payment_step": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/StepState"
+        },
+        "compensation_step": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/StepState"
+        },
+        "next_action": {
+          "enum": [
+            "wait",
+            "completed",
+            "review_purchase",
+            "resume",
+            "reconcile"
+          ]
+        },
+        "stock": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stock"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sale": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sale"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "problem": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{1,99}$"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "payment": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Sale/properties/payment"
+            }
+          ]
+        },
+        "compensation": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Compensation"
+            }
+          ]
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "environment",
+            "profile",
+            "environment_revision"
+          ],
+          "properties": {
+            "environment": {
+              "enum": [
+                "homologation",
+                "production"
+              ]
+            },
+            "profile": {
+              "enum": [
+                "CAE_HOMOLOGATION",
+                "CAE_PRODUCTION"
+              ]
+            },
+            "environment_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "homologation"
+                },
+                "profile": {
+                  "const": "CAE_HOMOLOGATION"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "production"
+                },
+                "profile": {
+                  "const": "CAE_PRODUCTION"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sale": {
+                "$ref": "#/$defs/Sale"
+              },
+              "stock_step": {
+                "const": "succeeded"
+              },
+              "payment_step": {
+                "const": "succeeded"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "sale": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stock_step": {
+                "enum": [
+                  "succeeded",
+                  "compensated"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "stock": {
+                "$ref": "#/$defs/Stock"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "stock": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "payment_step": {
+                "const": "succeeded"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payment": {
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "payment": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "compensation_step": {
+                "const": "not_requested"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compensation": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "compensation": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "compensation_step": {
+                "const": "pending"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compensation": {
+                "properties": {
+                  "status": {
+                    "const": "pending"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "compensation_step": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compensation": {
+                "properties": {
+                  "status": {
+                    "const": "unknown"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "compensation_step": {
+                "const": "succeeded"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compensation": {
+                "properties": {
+                  "status": {
+                    "const": "succeeded"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "compensation_step": {
+                "const": "rejected"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compensation": {
+                "properties": {
+                  "status": {
+                    "const": "rejected"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "status": {
+                  "const": "accepted"
+                },
+                "stock_step": {
+                  "enum": [
+                    "not_requested",
+                    "pending"
+                  ]
+                },
+                "payment_step": {
+                  "const": "not_requested"
+                },
+                "compensation_step": {
+                  "const": "not_requested"
+                },
+                "next_action": {
+                  "const": "wait"
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "stock_pending"
+                },
+                "stock_step": {
+                  "enum": [
+                    "pending",
+                    "unknown"
+                  ]
+                },
+                "payment_step": {
+                  "const": "not_requested"
+                },
+                "compensation_step": {
+                  "const": "not_requested"
+                },
+                "next_action": {
+                  "const": "wait"
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "payment_pending"
+                },
+                "stock_step": {
+                  "const": "succeeded"
+                },
+                "payment_step": {
+                  "enum": [
+                    "pending",
+                    "unknown"
+                  ]
+                },
+                "compensation_step": {
+                  "const": "not_requested"
+                },
+                "next_action": {
+                  "const": "wait"
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "completion_pending"
+                },
+                "stock_step": {
+                  "const": "succeeded"
+                },
+                "payment_step": {
+                  "const": "succeeded"
+                },
+                "compensation_step": {
+                  "const": "not_requested"
+                },
+                "next_action": {
+                  "const": "wait"
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "completed"
+                },
+                "stock_step": {
+                  "const": "succeeded"
+                },
+                "payment_step": {
+                  "const": "succeeded"
+                },
+                "compensation_step": {
+                  "const": "not_requested"
+                },
+                "next_action": {
+                  "const": "completed"
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "compensating"
+                },
+                "stock_step": {
+                  "const": "succeeded"
+                },
+                "payment_step": {
+                  "const": "rejected"
+                },
+                "compensation_step": {
+                  "enum": [
+                    "pending",
+                    "unknown"
+                  ]
+                },
+                "next_action": {
+                  "const": "wait"
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "rejected"
+                },
+                "stock_step": {
+                  "const": "rejected"
+                },
+                "payment_step": {
+                  "const": "not_requested"
+                },
+                "compensation_step": {
+                  "const": "not_requested"
+                },
+                "next_action": {
+                  "const": "review_purchase"
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "rejected"
+                },
+                "stock_step": {
+                  "const": "compensated"
+                },
+                "payment_step": {
+                  "const": "rejected"
+                },
+                "compensation_step": {
+                  "const": "succeeded"
+                },
+                "next_action": {
+                  "const": "review_purchase"
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "requires_attention"
+                },
+                "stock_step": {
+                  "enum": [
+                    "not_requested",
+                    "pending",
+                    "unknown",
+                    "rejected"
+                  ]
+                },
+                "payment_step": {
+                  "const": "not_requested"
+                },
+                "compensation_step": {
+                  "const": "not_requested"
+                },
+                "next_action": {
+                  "enum": [
+                    "reconcile",
+                    "resume"
+                  ]
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "requires_attention"
+                },
+                "stock_step": {
+                  "const": "succeeded"
+                },
+                "payment_step": {
+                  "enum": [
+                    "not_requested",
+                    "pending",
+                    "unknown",
+                    "succeeded"
+                  ]
+                },
+                "compensation_step": {
+                  "const": "not_requested"
+                },
+                "next_action": {
+                  "enum": [
+                    "reconcile",
+                    "resume"
+                  ]
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "requires_attention"
+                },
+                "stock_step": {
+                  "const": "succeeded"
+                },
+                "payment_step": {
+                  "const": "rejected"
+                },
+                "compensation_step": {
+                  "enum": [
+                    "not_requested",
+                    "pending",
+                    "unknown",
+                    "rejected"
+                  ]
+                },
+                "next_action": {
+                  "enum": [
+                    "reconcile",
+                    "resume"
+                  ]
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "requires_attention"
+                },
+                "stock_step": {
+                  "const": "compensated"
+                },
+                "payment_step": {
+                  "const": "rejected"
+                },
+                "compensation_step": {
+                  "const": "succeeded"
+                },
+                "next_action": {
+                  "enum": [
+                    "reconcile",
+                    "resume"
+                  ]
+                }
+              },
+              "type": "object",
+              "required": [
+                "status",
+                "stock_step",
+                "payment_step",
+                "compensation_step",
+                "next_action"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "HistoryRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "organization_id",
+        "reason_code",
+        "families",
+        "from_sequence",
+        "to_sequence",
+        "limit",
+        "origin"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "reconciliation",
+            "own_data_export",
+            "reconstruction"
+          ]
+        },
+        "families": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "const": "sales.sale.completed.v6"
+          }
+        },
+        "from_sequence": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,19})$"
+        },
+        "to_sequence": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,19})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "environment",
+            "profile"
+          ],
+          "properties": {
+            "environment": {
+              "enum": [
+                "homologation",
+                "production"
+              ]
+            },
+            "profile": {
+              "enum": [
+                "CAE_HOMOLOGATION",
+                "CAE_PRODUCTION"
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "homologation"
+                },
+                "profile": {
+                  "const": "CAE_HOMOLOGATION"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "production"
+                },
+                "profile": {
+                  "const": "CAE_PRODUCTION"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "HistorySession": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read_session_id",
+        "organization_id",
+        "account_ref",
+        "request",
+        "created_at",
+        "expires_at",
+        "snapshot_high_watermark",
+        "disposition_generation",
+        "origin"
+      ],
+      "properties": {
+        "read_session_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "account_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "request": {
+          "$ref": "#/$defs/HistoryRequest"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "snapshot_high_watermark": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,19})$"
+        },
+        "disposition_generation": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,19})$"
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "environment",
+            "profile"
+          ],
+          "properties": {
+            "environment": {
+              "enum": [
+                "homologation",
+                "production"
+              ]
+            },
+            "profile": {
+              "enum": [
+                "CAE_HOMOLOGATION",
+                "CAE_PRODUCTION"
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "homologation"
+                },
+                "profile": {
+                  "const": "CAE_HOMOLOGATION"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "production"
+                },
+                "profile": {
+                  "const": "CAE_PRODUCTION"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "HistoryItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "history_sequence",
+        "event_id",
+        "event_type",
+        "schema_version",
+        "original_json",
+        "serialized_sha256"
+      ],
+      "properties": {
+        "history_sequence": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,19})$"
+        },
+        "event_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "event_type": {
+          "const": "sales.sale.completed.v6"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "original_json": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 131072
+        },
+        "serialized_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "HistoryPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read_session_id",
+        "organization_id",
+        "items",
+        "page",
+        "snapshot_high_watermark",
+        "data_as_of",
+        "disposition_generation",
+        "families",
+        "requested_range",
+        "available_range",
+        "missing_ranges",
+        "coverage",
+        "origin"
+      ],
+      "properties": {
+        "read_session_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/HistoryItem"
+          }
+        },
+        "page": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/Page"
+        },
+        "snapshot_high_watermark": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,19})$"
+        },
+        "data_as_of": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "disposition_generation": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,19})$"
+        },
+        "families": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_type",
+              "schema_version"
+            ],
+            "properties": {
+              "event_type": {
+                "const": "sales.sale.completed.v6"
+              },
+              "schema_version": {
+                "const": 1
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "requested_range": {
+          "$ref": "../v3/sales-types-v3.schema.json#/$defs/Range"
+        },
+        "available_range": {
+          "anyOf": [
+            {
+              "$ref": "../v3/sales-types-v3.schema.json#/$defs/Range"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missing_ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "../v3/sales-types-v3.schema.json#/$defs/Range"
+          },
+          "maxItems": 100
+        },
+        "coverage": {
+          "enum": [
+            "complete_for_requested_range",
+            "partial",
+            "unverifiable"
+          ]
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "environment",
+            "profile"
+          ],
+          "properties": {
+            "environment": {
+              "enum": [
+                "homologation",
+                "production"
+              ]
+            },
+            "profile": {
+              "enum": [
+                "CAE_HOMOLOGATION",
+                "CAE_PRODUCTION"
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "homologation"
+                },
+                "profile": {
+                  "const": "CAE_HOMOLOGATION"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "production"
+                },
+                "profile": {
+                  "const": "CAE_PRODUCTION"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Compensation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "original_operation_id",
+        "status",
+        "movements"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "original_operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "unknown",
+            "succeeded",
+            "rejected"
+          ]
+        },
+        "movements": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "movement_id"
+            ],
+            "properties": {
+              "movement_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            }
+          },
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "movements": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

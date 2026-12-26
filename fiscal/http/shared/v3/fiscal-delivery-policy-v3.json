@@ -1,0 +1,80 @@
+{
+  "version": 3,
+  "profiles": {
+    "homologation": "CAE_HOMOLOGATION",
+    "production": "CAE_PRODUCTION"
+  },
+  "activation": false,
+  "production_enrollment": false,
+  "runtime_demonstrated": false,
+  "external_authority": false,
+  "limits": {
+    "workload_seconds": 300,
+    "delegation_seconds": 60,
+    "authority_ms": 2000,
+    "preparation_seconds": 300,
+    "replay_days": 7,
+    "json_utf8_bytes": 1048576,
+    "pdf_bytes": 4194304
+  },
+  "actions": {
+    "getFiscalOutputStatus": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/output-status",
+      "scope": "pos",
+      "step_up": false,
+      "permissions": {
+        "homologation": {
+          "read": "fiscal.homologation.read",
+          "copy": "fiscal.homologation.copy"
+        },
+        "production": {
+          "read": "fiscal.production.read",
+          "copy": "fiscal.production.copy"
+        }
+      }
+    },
+    "prepareFiscalDelivery": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/deliveries",
+      "scope": "pos",
+      "step_up": false,
+      "permissions": {
+        "homologation": {
+          "read": "fiscal.homologation.read",
+          "copy": "fiscal.homologation.copy"
+        },
+        "production": {
+          "read": "fiscal.production.read",
+          "copy": "fiscal.production.copy"
+        }
+      }
+    },
+    "downloadFiscalDelivery": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/deliveries/{delivery_id}/content",
+      "scope": "pos",
+      "step_up": false,
+      "permissions": {
+        "homologation": {
+          "read": "fiscal.homologation.read",
+          "copy": "fiscal.homologation.copy"
+        },
+        "production": {
+          "read": "fiscal.production.read",
+          "copy": "fiscal.production.copy"
+        }
+      }
+    }
+  },
+  "rules": [
+    "Conservar fiscal.delivery.policy.v2 para integridad, salida original y copia, alertas, preparación, consumición, plazos, conservación y rectificación. Sustituir solo las parejas de ámbito, autoridad, rutas, versiones y leyenda de esta revisión. Sin liberar administración mediante entrega. Aplicar v18 y fiscal.cae-policy.v3. El último control de Gateway vincula autorización de Fiscal, digest de bytes, acción, solicitud, señal, delegación, invocación, sesión y permiso actuales. Retener bytes hasta comprobar. No reenviar cabeceras privadas.",
+    "Read exige fiscal.<ambiente>.read, copia exige además fiscal.<ambiente>.copy. Exigir origen, ambiente, revisión, documento autorizado, número, tipo, variante de factura, row_sha256, cálculo, QR aplicable, montos, leyendas y evidencia exactos en original y manifiesto. Distinguir variant de salida original o copy de document_variant de factura. Mantener original y copia A4 inmutables con sus huellas y plantilla. Reimpresión explícita auditada y sin retry físico. Prohibir redirigir por cambio de POS.",
+    "Antes de autorización mostrar NO ES COMPROBANTE FISCAL sin apariencia ni número fiscal. HOMOLOGACIÓN · SIN VALIDEZ FISCAL visible en cada página de original y copia y en todas las vistas del ambiente. En producción exigir QR vigente sin leyenda de homologación. Mostrar destino y revisión de origen. Ningún selector predeterminado.",
+    "Fiscal liga response_sha256 a los bytes completos de cada respuesta antes de liberar, incluso para PDF. Identity conserva temporalmente ese compromiso bajo la decisión final, la sesión, las generaciones y la misma invocación. Una decisión previa con huella nula jamás autoriza entrega. La liberación final exige coincidencia exacta con los bytes verificados por Gateway."
+  ],
+  "privacy": [
+    "Aplicar ADR-035 y grupos y plazos de fiscal.delivery.policy.v2 por función, con cifrado, denegación por defecto y control de ámbito. Cada nueva copia de decisión, mandato, selector, referencia, hash o cabecera es RESTRICTED. Prohibir logs, telemetría, URLs de consulta sensibles y caché. Mínimo privilegio y aislamiento por organización.",
+    "Señal, credenciales, preparación y liberación duran una invocación. Descartar al cancelar, vencer o completar. Identity registra solo decisión, vigencia, hash no secreto y barrera protegida contra replay. Gateway no retiene cuerpos. Datos fiscales y originales solo en dueños autorizados bajo LEGAL_FISCAL_AR. Preservar obligaciones, suspensiones y trazabilidad. RELIABILITY para huellas técnicas. Nunca expurgar hechos por caducidad técnica."
+  ]
+}
