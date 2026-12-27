@@ -105,14 +105,49 @@ const ufAdmitted=Object.freeze({
   ".github/workflows/ci.yml": "2f260ba062cc7c0143cee5ad00802d10f67a9dee508fd05d9c6df67daa8f30f3",
   "fiscal/README.md": "4699c17017bbbeba24be7eff8cb59d7480286f3032cfee214d7f9310b4d6a900"
 });
+// H5 reuses the same flat scope. Each projection requires an exact source
+// fingerprint and never promotes a planned intention into an admission.
+const uf=createGitReader()(fileURLToPath(new URL('../../',import.meta.url)),
+  '1162f9f15004623e383e63837024628f43bab674');
+const followUpSource=Object.freeze({
+  "registry/contracts.json": "9372b729ef0c594a4f56637f002eb36ff08abe07ef73b24b85c7d409650ca25b",
+  "fiscal/index.json": "7aee2a90fec02d87aea26655d85c8196b788c0410500604391f6075ce434fc86",
+  "identity/index.json": "9dcf06a8253990d5e99b431960a256219b56506882ed1813b9d07552f44bbd57",
+  "sales/index.json": "d4a1075b71b66c5caaeac4cd972ef48678ec333c2d3ecccb863a2919df90b1a4",
+  ".github/workflows/ci.yml": "668ea8c753a8dae4eea59dbab01381bedd61798801a78b4466a53ffac2798ae9",
+  "fiscal/README.md": "960be2f7bf1eff05ecacd304c49084b7399ee3c2104959b48f2a8d1464c6fe80",
+  "fiscal/http/shared/v4/fiscal-operations-v4.schema.json": "c7ac30e028fbb42217963fa994559c777b13095417a6cb0cc1c615dddaef11f0",
+  "fiscal/http/shared/v4/cae-policy-v4.json": "ff89d294409f35eb001b65120343fcb806fc53923b10f8319d9d13f19c632225",
+  "fiscal/http/public/v4/fiscal-v4.yaml": "ac2acafb4b09468c729de1f068d0194dc54f544b852910e92eb63dde802f84b3",
+  "fiscal/http/private/v4/fiscal-delegated-v4.yaml": "780e5402a4af6da0c29715cbc3472c01710ba61c28c7b39fd2d4a1277faff54d",
+  "fiscal/http/public/v4/fiscal-delivery-v4.yaml": "56f4063ddf69b98180cf9325f8d055b5b265d38ac6ff87ebdf00ddb9ac870d99",
+  "fiscal/http/private/v4/fiscal-delivery-delegated-v4.yaml": "d655300dba2236c0f1dc65a402f9d8df23693d433b87cacc82871495e3e7df75",
+  "identity/http/shared/v5/cae-authority-v5.schema.json": "028cf77abc555d22dde1a3d4197fc12ab5ac48cd5c56f72e505012f4dcc42844",
+  "identity/http/private/v5/cae-authority-v5.yaml": "c29063b892032892dec8b542c1d044e437df1a02d176e7c7f7a3191d64a755b5",
+  "identity/http/private/v19/identity-internal-auth-v19.yaml": "8a313b3fb4307fbb574d66354f3e0a97142c262514c016b86fb75fbd30b636ba",
+  "identity/http/shared/v19/electronic-workload-v19.schema.json": "2c3021a7033a4da37e427bb21d978d5321d0499185c64fcf74f21a57a762a0de",
+  "identity/http/shared/v1/sale-follow-up-v1.schema.json": "561a824ffdfb442a0772ed4b52c0ef31db4f483bf873b0c3fd1d491b1b46e626",
+  "identity/http/private/v1/sale-follow-up-v1.yaml": "879143d503743bce47b1eb2c498299064fb45446caa61fbd71ddb28debd3f465",
+  "sales/http/shared/v1/sale-follow-up-v1.schema.json": "f573c51bdc9a2ab0328bbb40d201e979a43445cd97addb2ef2b2bb4848d3024c",
+  "sales/http/shared/v1/sale-follow-up-policy-v1.json": "501f21fc569ab810ce977a927ba033be06baf9cb33b882623dbbedc4f9186054",
+  "sales/http/public/v1/sale-follow-up-v1.yaml": "42634d8bc550f44fdf75006d9b8a4f8138da341ac3c32ab66ebd10218849e880",
+  "sales/http/private/v1/sale-follow-up-delegated-v1.yaml": "5c050f94e68e8169c587dceed7d722091636ef06f044e14416203fe991ad0797"
+});
+export const followUpPaths=Object.freeze(Object.keys(followUpSource).filter(path=>!metadata.has(path)));
+export function beforeFollowUp(path,bytes,options){
+  if(!metadata.has(path)||!Object.hasOwn(followUpSource,path))return bytes;
+  return digest(bytes,options)===followUpSource[path]?uf(path):bytes;
+}
 export const assignmentHash=ufAdmitted[registry];
 export function checkAssignmentMetadata(path,bytes){
+  bytes=beforeFollowUp(path,bytes);
   if(Object.hasOwn(ufAdmitted,path))assert.equal(digest(bytes),ufAdmitted[path],'ASSIGNMENT_METADATA:'+path);
   return bytes;
 }
 export const authorityPaths=Object.freeze(Object.keys(ufSource).filter(path=>!metadata.has(path)));
 
 export function beforeAssignmentAuthority(path,bytes,options){
+  bytes=beforeFollowUp(path,bytes,options);
   if(!Object.hasOwn(ufAdmitted,path))return bytes;
   const actual=digest(bytes,options);
   return actual===ufSource[path]||actual===ufAdmitted[path]?ua(path):bytes;
@@ -139,10 +174,11 @@ export function beforeElectronic(path,bytes,options){
 
 export function electronicScope(bytes,read,options){
   const current=digest(bytes,options);
+  const h5=current===followUpSource[registry];
   const uf=current===ufSource[registry]||current===assignmentHash;
-  const revision=uf?{...admitted,...ufSource,...(current===assignmentHash?ufAdmitted:{})}
+  const revision=h5?{...admitted,...ufSource,...ufAdmitted,...followUpSource}:uf?{...admitted,...ufSource,...(current===assignmentHash?ufAdmitted:{})}
     :current===source[registry]?source:admitted;
-  const paths=uf?[...electronicPaths,...authorityPaths]:electronicPaths;
+  const paths=h5?[...electronicPaths,...authorityPaths,...followUpPaths]:uf?[...electronicPaths,...authorityPaths]:electronicPaths;
   if(digest(bytes,options)!==revision[registry])return {registry:bytes,read,paths:[]};
   const snapshot=new Map();
   for(const path of paths){

@@ -1,0 +1,1094 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v1/sale-follow-up-v1.schema.json",
+  "title": "Private personal origin lookup, delegation, data checks and one-use release",
+  "$defs": {
+    "OriginQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "invocation_id",
+        "client_signal",
+        "selection"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "selection": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operation_id",
+                "scope",
+                "limit",
+                "origin_cursor",
+                "public_cursor_sha256"
+              ],
+              "properties": {
+                "operation_id": {
+                  "const": "listOwnSales"
+                },
+                "scope": {
+                  "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/Scope"
+                },
+                "limit": {
+                  "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/Limit"
+                },
+                "origin_cursor": {
+                  "oneOf": [
+                    {
+                      "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/OwnerCursor"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "public_cursor_sha256": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operation_id",
+                "scope",
+                "origin",
+                "fiscal_result"
+              ],
+              "properties": {
+                "operation_id": {
+                  "const": "acknowledgeOwnSale"
+                },
+                "scope": {
+                  "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/Scope"
+                },
+                "origin": {
+                  "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/Origin"
+                },
+                "fiscal_result": {
+                  "type": "boolean",
+                  "description": "Whether the validated acknowledgement includes a fiscal component. Derived by Gateway, never proof of a result or permission."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "OriginPage": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "challenge",
+            "invocation_id",
+            "request_sha256",
+            "decision_id",
+            "authorized",
+            "checked_at",
+            "valid_for_ms",
+            "lookup_id",
+            "expires_at",
+            "origin",
+            "current_cursor",
+            "next_cursor"
+          ],
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "challenge": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "invocation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "request_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "decision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "authorized": {
+              "const": true
+            },
+            "checked_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "valid_for_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "lookup_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "origin": {
+              "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/Origin"
+            },
+            "current_cursor": {
+              "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/OwnerCursor"
+            },
+            "next_cursor": {
+              "oneOf": [
+                {
+                  "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/OwnerCursor"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "challenge",
+            "invocation_id",
+            "request_sha256",
+            "decision_id",
+            "authorized",
+            "checked_at",
+            "valid_for_ms",
+            "lookup_id",
+            "expires_at",
+            "origin",
+            "current_cursor",
+            "next_cursor"
+          ],
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "challenge": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "invocation_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "request_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "decision_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "authorized": {
+              "const": true
+            },
+            "checked_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "valid_for_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "lookup_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "origin": {
+              "type": "null"
+            },
+            "current_cursor": {
+              "type": "null"
+            },
+            "next_cursor": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "EmptyReleaseRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "invocation_id",
+        "client_signal",
+        "lookup_id",
+        "public_response_sha256"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "lookup_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "public_response_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "EmptyRelease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "invocation_id",
+        "request_sha256",
+        "decision_id",
+        "authorized",
+        "checked_at",
+        "valid_for_ms",
+        "lookup_id",
+        "public_response_sha256"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "authorized": {
+          "const": true
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "lookup_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "public_response_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "FollowUpDelegationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "invocation_id",
+        "client_signal",
+        "request"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "request": {
+          "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/Canonical"
+        }
+      }
+    },
+    "FollowUpClaims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "iat",
+        "exp",
+        "jti",
+        "caller",
+        "account_id",
+        "session_id",
+        "credential_version",
+        "security_version",
+        "device_id",
+        "membership_id",
+        "membership_version",
+        "authorization_version",
+        "organization_id",
+        "scope",
+        "mfa_verified_at",
+        "version",
+        "origin_device_generation",
+        "lookup_id",
+        "invocation_id",
+        "request_hash",
+        "signal_sha256",
+        "origin",
+        "action",
+        "permission",
+        "fiscal_permission",
+        "aud"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "account_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "credential_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "security_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "membership_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "membership_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "authorization_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "branch_id",
+            "pos_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pos"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pos_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "mfa_verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "version": {
+          "const": 1
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "lookup_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signal_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "origin": {
+          "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/Origin"
+        },
+        "action": {
+          "enum": [
+            "listOwnSales",
+            "acknowledgeOwnSale"
+          ]
+        },
+        "permission": {
+          "const": "sales.read"
+        },
+        "fiscal_permission": {
+          "oneOf": [
+            {
+              "enum": [
+                "fiscal.homologation.read",
+                "fiscal.production.read"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aud": {
+          "enum": [
+            "sales-pos.sale-follow-up-v1.homologation.user-api",
+            "sales-pos.sale-follow-up-v1.production.user-api"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "origin",
+            "aud",
+            "fiscal_permission"
+          ],
+          "properties": {
+            "origin": {
+              "type": "object",
+              "required": [
+                "environment"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "homologation"
+                }
+              }
+            },
+            "aud": {
+              "const": "sales-pos.sale-follow-up-v1.homologation.user-api"
+            },
+            "fiscal_permission": {
+              "oneOf": [
+                {
+                  "const": "fiscal.homologation.read"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "origin",
+            "aud",
+            "fiscal_permission"
+          ],
+          "properties": {
+            "origin": {
+              "type": "object",
+              "required": [
+                "environment"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "production"
+                }
+              }
+            },
+            "aud": {
+              "const": "sales-pos.sale-follow-up-v1.production.user-api"
+            },
+            "fiscal_permission": {
+              "oneOf": [
+                {
+                  "const": "fiscal.production.read"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "FollowUpDelegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "invocation_id",
+        "request_sha256",
+        "delegation"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "delegation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+$",
+          "maxLength": 8192
+        }
+      }
+    },
+    "SalesOutcome": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "code",
+            "replayed",
+            "response_sha256"
+          ],
+          "properties": {
+            "status": {
+              "const": 200
+            },
+            "code": {
+              "type": "null"
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "response_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "code",
+            "replayed",
+            "response_sha256"
+          ],
+          "properties": {
+            "status": {
+              "const": 200
+            },
+            "code": {
+              "type": "null"
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "response_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "code",
+            "replayed",
+            "response_sha256"
+          ],
+          "properties": {
+            "status": {
+              "const": 404
+            },
+            "code": {
+              "const": "sales_resource_not_found"
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "response_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "code",
+            "replayed",
+            "response_sha256"
+          ],
+          "properties": {
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "enum": [
+                "sales_version_conflict",
+                "sales_state_conflict"
+              ]
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "response_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "code",
+            "replayed",
+            "response_sha256"
+          ],
+          "properties": {
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "enum": [
+                "sales_idempotency_key_reused",
+                "sales_idempotency_request_in_progress"
+              ]
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "response_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "FollowUpCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "invocation_id",
+        "client_signal",
+        "request",
+        "delegation_id",
+        "origin_device_generation",
+        "outcome"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "request": {
+          "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/Canonical"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "outcome": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SalesOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "FollowUpDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "invocation_id",
+        "request_sha256",
+        "decision_id",
+        "authorized",
+        "checked_at",
+        "valid_for_ms",
+        "claims",
+        "outcome"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "authorized": {
+          "const": true
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "claims": {
+          "$ref": "#/$defs/FollowUpClaims"
+        },
+        "outcome": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SalesOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "FollowUpReleaseRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "invocation_id",
+        "client_signal",
+        "request",
+        "delegation_id",
+        "origin_device_generation",
+        "sales_decision_id",
+        "outcome",
+        "public_response_sha256"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "request": {
+          "$ref": "../../../../sales/http/shared/v1/sale-follow-up-v1.schema.json#/$defs/Canonical"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sales_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "outcome": {
+          "$ref": "#/$defs/SalesOutcome"
+        },
+        "public_response_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "FollowUpRelease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "invocation_id",
+        "request_sha256",
+        "decision_id",
+        "authorized",
+        "checked_at",
+        "valid_for_ms",
+        "lookup_id",
+        "public_response_sha256",
+        "delegation_id",
+        "origin_device_generation",
+        "sales_decision_id",
+        "outcome"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "authorized": {
+          "const": true
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "lookup_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "public_response_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sales_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "outcome": {
+          "$ref": "#/$defs/SalesOutcome"
+        }
+      }
+    }
+  }
+}

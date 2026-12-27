@@ -1,0 +1,4812 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/identity/http/shared/v5/cae-authority-v5.schema.json",
+  "title": "Fiscal authority v5. Distinct checks before use and over committed results.",
+  "$defs": {
+    "ReadResult": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 200
+            },
+            "code": {
+              "const": null
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 404
+            },
+            "code": {
+              "const": "fiscal_not_found"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_conflict"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 422
+            },
+            "code": {
+              "const": "fiscal_ineligible"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        }
+      ]
+    },
+    "ChangeResult": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 200
+            },
+            "code": {
+              "const": null
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_conflict"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 422
+            },
+            "code": {
+              "const": "fiscal_ineligible"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "early"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_idempotency_key_reused"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "early"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_idempotency_request_in_progress"
+            },
+            "retryable": {
+              "const": true
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_aggregate_version_conflict"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        }
+      ]
+    },
+    "StatusResult": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 200
+            },
+            "code": {
+              "const": null
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 404
+            },
+            "code": {
+              "const": "fiscal_not_found"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_conflict"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 422
+            },
+            "code": {
+              "const": "fiscal_ineligible"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_delivery_expired"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_output_already_exposed"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_output_reserved"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        }
+      ]
+    },
+    "PrepareResult": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 200
+            },
+            "code": {
+              "const": null
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 404
+            },
+            "code": {
+              "const": "fiscal_not_found"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_conflict"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 422
+            },
+            "code": {
+              "const": "fiscal_ineligible"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "early"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_idempotency_key_reused"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "early"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_idempotency_request_in_progress"
+            },
+            "retryable": {
+              "const": true
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_aggregate_version_conflict"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_delivery_expired"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_output_already_exposed"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recorded"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_output_reserved"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        }
+      ]
+    },
+    "DownloadResult": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 200
+            },
+            "code": {
+              "const": null
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/pdf"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 404
+            },
+            "code": {
+              "const": "fiscal_not_found"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_conflict"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 422
+            },
+            "code": {
+              "const": "fiscal_ineligible"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_delivery_expired"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_output_already_exposed"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "status",
+            "code",
+            "retryable",
+            "replayed",
+            "media_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "read"
+            },
+            "status": {
+              "const": 409
+            },
+            "code": {
+              "const": "fiscal_output_reserved"
+            },
+            "retryable": {
+              "const": false
+            },
+            "replayed": {
+              "type": "null"
+            },
+            "media_type": {
+              "const": "application/problem+json"
+            }
+          }
+        }
+      ]
+    },
+    "AdministrativeDelegationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "request",
+        "client_signal",
+        "invocation_id"
+      ],
+      "properties": {
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request": {
+          "$ref": "../v3/cae-authority-v3.schema.json#/$defs/CanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "AdministrativeClaims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "aud",
+        "caller",
+        "jti",
+        "iat",
+        "exp",
+        "account_id",
+        "session_id",
+        "credential_version",
+        "security_version",
+        "device_id",
+        "membership_id",
+        "membership_version",
+        "authorization_version",
+        "organization_id",
+        "scope",
+        "action",
+        "permission",
+        "request_hash",
+        "mfa_verified_at",
+        "step_up_expires_at",
+        "environment",
+        "profile",
+        "initiating_permission",
+        "invocation_id",
+        "version",
+        "origin_device_generation"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "aud": {
+          "enum": [
+            "fiscal-arca.cae-v4.homologation.user-api",
+            "fiscal-arca.cae-v4.production.user-api"
+          ]
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "account_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "credential_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "security_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "membership_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "membership_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "authorization_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "branch_id",
+            "pos_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pos"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pos_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "action": {
+          "enum": [
+            "getFiscalStatus",
+            "getFiscalDocument",
+            "getFiscalRepresentation",
+            "createFiscalCopy",
+            "getFiscalConfiguration",
+            "accreditFiscalIssuer",
+            "prepareFiscalCertificateUpload",
+            "createFiscalCertificate",
+            "replaceFiscalCertificate",
+            "revokeFiscalCertificate",
+            "getFiscalAttempt",
+            "refreshFiscalAttempt",
+            "cancelFiscalAttempt",
+            "activateFiscalCandidate",
+            "getFiscalPoints",
+            "refreshFiscalPoints",
+            "assignFiscalPoint",
+            "releaseFiscalPoint",
+            "chooseFiscalEnvironment",
+            "getFiscalChoice",
+            "getFiscalEnvironment"
+          ]
+        },
+        "permission": {
+          "enum": [
+            "fiscal.homologation.read",
+            "fiscal.production.read",
+            "fiscal.homologation.copy",
+            "fiscal.production.copy",
+            "fiscal.homologation.configuration.manage",
+            "fiscal.production.configuration.manage",
+            "fiscal.homologation.certificate.create",
+            "fiscal.homologation.certificate.replace",
+            "fiscal.production.certificate.create",
+            "fiscal.production.certificate.replace",
+            "fiscal.homologation.certificate.revoke",
+            "fiscal.production.certificate.revoke",
+            "fiscal.homologation.issue",
+            "fiscal.production.issue"
+          ]
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mfa_verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "step_up_expires_at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment": {
+          "enum": [
+            "homologation",
+            "production"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "CAE_HOMOLOGATION",
+            "CAE_PRODUCTION"
+          ]
+        },
+        "initiating_permission": {
+          "oneOf": [
+            {
+              "enum": [
+                "fiscal.homologation.read",
+                "fiscal.production.read",
+                "fiscal.homologation.copy",
+                "fiscal.production.copy",
+                "fiscal.homologation.configuration.manage",
+                "fiscal.production.configuration.manage",
+                "fiscal.homologation.certificate.create",
+                "fiscal.homologation.certificate.replace",
+                "fiscal.production.certificate.create",
+                "fiscal.production.certificate.replace",
+                "fiscal.homologation.certificate.revoke",
+                "fiscal.production.certificate.revoke",
+                "fiscal.homologation.issue",
+                "fiscal.production.issue"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "const": 5
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile",
+                "aud"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "homologation"
+                },
+                "profile": {
+                  "const": "CAE_HOMOLOGATION"
+                },
+                "aud": {
+                  "const": "fiscal-arca.cae-v4.homologation.user-api"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile",
+                "aud"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "production"
+                },
+                "profile": {
+                  "const": "CAE_PRODUCTION"
+                },
+                "aud": {
+                  "const": "fiscal-arca.cae-v4.production.user-api"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "getFiscalStatus"
+            },
+            "permission": {
+              "const": "fiscal.homologation.read"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "getFiscalStatus"
+            },
+            "permission": {
+              "const": "fiscal.production.read"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "getFiscalDocument"
+            },
+            "permission": {
+              "const": "fiscal.homologation.read"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "getFiscalDocument"
+            },
+            "permission": {
+              "const": "fiscal.production.read"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "getFiscalRepresentation"
+            },
+            "permission": {
+              "const": "fiscal.homologation.read"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "getFiscalRepresentation"
+            },
+            "permission": {
+              "const": "fiscal.production.read"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "createFiscalCopy"
+            },
+            "permission": {
+              "const": "fiscal.homologation.copy"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "createFiscalCopy"
+            },
+            "permission": {
+              "const": "fiscal.production.copy"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "getFiscalConfiguration"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "getFiscalConfiguration"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "accreditFiscalIssuer"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "accreditFiscalIssuer"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "prepareFiscalCertificateUpload"
+            },
+            "permission": {
+              "enum": [
+                "fiscal.homologation.certificate.create",
+                "fiscal.homologation.certificate.replace"
+              ]
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "prepareFiscalCertificateUpload"
+            },
+            "permission": {
+              "enum": [
+                "fiscal.production.certificate.create",
+                "fiscal.production.certificate.replace"
+              ]
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "createFiscalCertificate"
+            },
+            "permission": {
+              "const": "fiscal.homologation.certificate.create"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "createFiscalCertificate"
+            },
+            "permission": {
+              "const": "fiscal.production.certificate.create"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "replaceFiscalCertificate"
+            },
+            "permission": {
+              "const": "fiscal.homologation.certificate.replace"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "replaceFiscalCertificate"
+            },
+            "permission": {
+              "const": "fiscal.production.certificate.replace"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "revokeFiscalCertificate"
+            },
+            "permission": {
+              "const": "fiscal.homologation.certificate.revoke"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "revokeFiscalCertificate"
+            },
+            "permission": {
+              "const": "fiscal.production.certificate.revoke"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "getFiscalAttempt"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "enum": [
+                "fiscal.homologation.certificate.create",
+                "fiscal.homologation.certificate.replace"
+              ]
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "getFiscalAttempt"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "enum": [
+                "fiscal.production.certificate.create",
+                "fiscal.production.certificate.replace"
+              ]
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "refreshFiscalAttempt"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "enum": [
+                "fiscal.homologation.certificate.create",
+                "fiscal.homologation.certificate.replace"
+              ]
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "refreshFiscalAttempt"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "enum": [
+                "fiscal.production.certificate.create",
+                "fiscal.production.certificate.replace"
+              ]
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "cancelFiscalAttempt"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "enum": [
+                "fiscal.homologation.certificate.create",
+                "fiscal.homologation.certificate.replace"
+              ]
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "cancelFiscalAttempt"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "enum": [
+                "fiscal.production.certificate.create",
+                "fiscal.production.certificate.replace"
+              ]
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "activateFiscalCandidate"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "enum": [
+                "fiscal.homologation.certificate.create",
+                "fiscal.homologation.certificate.replace"
+              ]
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "activateFiscalCandidate"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "enum": [
+                "fiscal.production.certificate.create",
+                "fiscal.production.certificate.replace"
+              ]
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "getFiscalPoints"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "getFiscalPoints"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "refreshFiscalPoints"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "refreshFiscalPoints"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "assignFiscalPoint"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "assignFiscalPoint"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "releaseFiscalPoint"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "releaseFiscalPoint"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "chooseFiscalEnvironment"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "chooseFiscalEnvironment"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "getFiscalChoice"
+            },
+            "permission": {
+              "const": "fiscal.homologation.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "getFiscalChoice"
+            },
+            "permission": {
+              "const": "fiscal.production.configuration.manage"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "action": {
+              "const": "getFiscalEnvironment"
+            },
+            "permission": {
+              "const": "fiscal.homologation.issue"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "action",
+            "permission",
+            "initiating_permission",
+            "step_up_expires_at"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "action": {
+              "const": "getFiscalEnvironment"
+            },
+            "permission": {
+              "const": "fiscal.production.issue"
+            },
+            "initiating_permission": {
+              "type": "null"
+            },
+            "step_up_expires_at": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "AdministrativeDelegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "delegation",
+        "request_sha256"
+      ],
+      "properties": {
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "delegation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+$",
+          "maxLength": 8192
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "AdministrativeCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "delegation_id",
+        "organization_id",
+        "scope",
+        "invocation_id",
+        "initiator",
+        "response_sha256",
+        "preparation",
+        "version",
+        "challenge",
+        "origin_device_generation",
+        "outcome",
+        "assignments",
+        "affected_set_sha256"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../v3/cae-authority-v3.schema.json#/$defs/CanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "branch_id",
+            "pos_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pos"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pos_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "initiator": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "upload_id",
+                "attempt_id",
+                "action",
+                "account_id",
+                "session_id",
+                "membership_id",
+                "issuer_profile_id",
+                "issuer_revision_id",
+                "issuer_profile_version",
+                "expected_version",
+                "generation",
+                "attempt_revision"
+              ],
+              "properties": {
+                "upload_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "attempt_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "action": {
+                  "enum": [
+                    "create",
+                    "replace"
+                  ]
+                },
+                "account_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "session_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "membership_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_profile_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_revision_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_profile_version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "expected_version": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "attempt_revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "response_sha256": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preparation": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "attempt_id",
+                "upload_id",
+                "action"
+              ],
+              "properties": {
+                "attempt_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "upload_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "action": {
+                  "enum": [
+                    "create",
+                    "replace"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "outcome": {
+          "oneOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ReadResult"
+                },
+                {
+                  "$ref": "#/$defs/ChangeResult"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "assignments": {
+          "description": "Original fiscal assignment tuples in strictly increasing assignment_id order. The fiscal assignment_id differs from the commercial binding. device_generation is the effective commercial generation.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 99999,
+          "items": {
+            "$ref": "../../../../fiscal/http/shared/v3/fiscal-operations-v3.schema.json#/$defs/AssignmentResult/allOf/0/oneOf/0/properties/assignment"
+          }
+        },
+        "affected_set_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "request",
+            "initiator"
+          ],
+          "properties": {
+            "request": {
+              "type": "object",
+              "required": [
+                "operation_id"
+              ],
+              "properties": {
+                "operation_id": {
+                  "enum": [
+                    "getFiscalAttempt",
+                    "refreshFiscalAttempt",
+                    "cancelFiscalAttempt",
+                    "activateFiscalCandidate"
+                  ]
+                }
+              }
+            },
+            "initiator": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "upload_id",
+                "attempt_id",
+                "action",
+                "account_id",
+                "session_id",
+                "membership_id",
+                "issuer_profile_id",
+                "issuer_revision_id",
+                "issuer_profile_version",
+                "expected_version",
+                "generation",
+                "attempt_revision"
+              ],
+              "properties": {
+                "upload_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "attempt_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "action": {
+                  "enum": [
+                    "create",
+                    "replace"
+                  ]
+                },
+                "account_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "session_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "membership_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_profile_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_revision_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_profile_version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "expected_version": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "attempt_revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "request",
+            "initiator"
+          ],
+          "properties": {
+            "request": {
+              "type": "object",
+              "required": [
+                "operation_id"
+              ],
+              "properties": {
+                "operation_id": {
+                  "enum": [
+                    "getFiscalStatus",
+                    "getFiscalDocument",
+                    "getFiscalRepresentation",
+                    "createFiscalCopy",
+                    "getFiscalConfiguration",
+                    "accreditFiscalIssuer",
+                    "prepareFiscalCertificateUpload",
+                    "createFiscalCertificate",
+                    "replaceFiscalCertificate",
+                    "revokeFiscalCertificate",
+                    "getFiscalPoints",
+                    "refreshFiscalPoints",
+                    "assignFiscalPoint",
+                    "releaseFiscalPoint",
+                    "chooseFiscalEnvironment",
+                    "getFiscalChoice",
+                    "getFiscalEnvironment"
+                  ]
+                }
+              }
+            },
+            "initiator": {
+              "type": "null"
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "null"
+                },
+                "response_sha256": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "request",
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "operation_id"
+                  ],
+                  "properties": {
+                    "operation_id": {
+                      "enum": [
+                        "getFiscalStatus",
+                        "getFiscalDocument",
+                        "getFiscalRepresentation",
+                        "getFiscalConfiguration",
+                        "getFiscalAttempt",
+                        "getFiscalPoints",
+                        "getFiscalChoice",
+                        "getFiscalEnvironment"
+                      ]
+                    }
+                  }
+                },
+                "outcome": {
+                  "$ref": "#/$defs/ReadResult"
+                },
+                "response_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "request",
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "operation_id"
+                  ],
+                  "properties": {
+                    "operation_id": {
+                      "enum": [
+                        "createFiscalCopy",
+                        "accreditFiscalIssuer",
+                        "prepareFiscalCertificateUpload",
+                        "createFiscalCertificate",
+                        "replaceFiscalCertificate",
+                        "revokeFiscalCertificate",
+                        "refreshFiscalAttempt",
+                        "cancelFiscalAttempt",
+                        "activateFiscalCandidate",
+                        "refreshFiscalPoints",
+                        "assignFiscalPoint",
+                        "releaseFiscalPoint",
+                        "chooseFiscalEnvironment"
+                      ]
+                    }
+                  }
+                },
+                "outcome": {
+                  "$ref": "#/$defs/ChangeResult"
+                },
+                "response_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "request",
+              "outcome"
+            ],
+            "properties": {
+              "request": {
+                "type": "object",
+                "required": [
+                  "operation_id"
+                ],
+                "properties": {
+                  "operation_id": {
+                    "const": "prepareFiscalCertificateUpload"
+                  }
+                }
+              },
+              "outcome": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "const": 200
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "preparation"
+            ],
+            "properties": {
+              "preparation": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "attempt_id",
+                  "upload_id",
+                  "action"
+                ],
+                "properties": {
+                  "attempt_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                  },
+                  "upload_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                  },
+                  "action": {
+                    "enum": [
+                      "create",
+                      "replace"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "required": [
+              "preparation"
+            ],
+            "properties": {
+              "preparation": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AdministrativeDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "authorized",
+        "checked_at",
+        "valid_for_ms",
+        "claims",
+        "step_up_valid_for_ms",
+        "response_sha256",
+        "initiator",
+        "version",
+        "challenge",
+        "origin_device_generation",
+        "request_sha256",
+        "affected_set_sha256",
+        "outcome"
+      ],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "authorized": {
+          "const": true
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "claims": {
+          "$ref": "#/$defs/AdministrativeClaims"
+        },
+        "step_up_valid_for_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "response_sha256": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "initiator": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "upload_id",
+                "attempt_id",
+                "action",
+                "account_id",
+                "session_id",
+                "membership_id",
+                "issuer_profile_id",
+                "issuer_revision_id",
+                "issuer_profile_version",
+                "expected_version",
+                "generation",
+                "attempt_revision"
+              ],
+              "properties": {
+                "upload_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "attempt_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "action": {
+                  "enum": [
+                    "create",
+                    "replace"
+                  ]
+                },
+                "account_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "session_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "membership_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_profile_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_revision_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_profile_version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "expected_version": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "attempt_revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "affected_set_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "outcome": {
+          "oneOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ReadResult"
+                },
+                {
+                  "$ref": "#/$defs/ChangeResult"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "claims"
+            ],
+            "properties": {
+              "claims": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "accreditFiscalIssuer",
+                      "prepareFiscalCertificateUpload",
+                      "createFiscalCertificate",
+                      "replaceFiscalCertificate",
+                      "revokeFiscalCertificate",
+                      "getFiscalAttempt",
+                      "refreshFiscalAttempt",
+                      "cancelFiscalAttempt",
+                      "activateFiscalCandidate",
+                      "refreshFiscalPoints",
+                      "assignFiscalPoint",
+                      "releaseFiscalPoint",
+                      "chooseFiscalEnvironment"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "step_up_valid_for_ms"
+            ],
+            "properties": {
+              "step_up_valid_for_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2000
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "required": [
+              "step_up_valid_for_ms"
+            ],
+            "properties": {
+              "step_up_valid_for_ms": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "null"
+                },
+                "response_sha256": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "claims",
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "claims": {
+                  "type": "object",
+                  "required": [
+                    "action"
+                  ],
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "getFiscalStatus",
+                        "getFiscalDocument",
+                        "getFiscalRepresentation",
+                        "getFiscalConfiguration",
+                        "getFiscalAttempt",
+                        "getFiscalPoints",
+                        "getFiscalChoice",
+                        "getFiscalEnvironment"
+                      ]
+                    }
+                  }
+                },
+                "outcome": {
+                  "$ref": "#/$defs/ReadResult"
+                },
+                "response_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "claims",
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "claims": {
+                  "type": "object",
+                  "required": [
+                    "action"
+                  ],
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "createFiscalCopy",
+                        "accreditFiscalIssuer",
+                        "prepareFiscalCertificateUpload",
+                        "createFiscalCertificate",
+                        "replaceFiscalCertificate",
+                        "revokeFiscalCertificate",
+                        "refreshFiscalAttempt",
+                        "cancelFiscalAttempt",
+                        "activateFiscalCandidate",
+                        "refreshFiscalPoints",
+                        "assignFiscalPoint",
+                        "releaseFiscalPoint",
+                        "chooseFiscalEnvironment"
+                      ]
+                    }
+                  }
+                },
+                "outcome": {
+                  "$ref": "#/$defs/ChangeResult"
+                },
+                "response_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "AdministrativeReleaseRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "delegation_id",
+        "invocation_id",
+        "fiscal_decision_id",
+        "response_sha256",
+        "version",
+        "challenge",
+        "origin_device_generation",
+        "outcome"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../v3/cae-authority-v3.schema.json#/$defs/CanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "fiscal_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "response_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReadResult"
+            },
+            {
+              "$ref": "#/$defs/ChangeResult"
+            }
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "request",
+            "outcome"
+          ],
+          "properties": {
+            "request": {
+              "type": "object",
+              "required": [
+                "operation_id"
+              ],
+              "properties": {
+                "operation_id": {
+                  "enum": [
+                    "getFiscalStatus",
+                    "getFiscalDocument",
+                    "getFiscalRepresentation",
+                    "getFiscalConfiguration",
+                    "getFiscalAttempt",
+                    "getFiscalPoints",
+                    "getFiscalChoice",
+                    "getFiscalEnvironment"
+                  ]
+                }
+              }
+            },
+            "outcome": {
+              "$ref": "#/$defs/ReadResult"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "request",
+            "outcome"
+          ],
+          "properties": {
+            "request": {
+              "type": "object",
+              "required": [
+                "operation_id"
+              ],
+              "properties": {
+                "operation_id": {
+                  "enum": [
+                    "createFiscalCopy",
+                    "accreditFiscalIssuer",
+                    "prepareFiscalCertificateUpload",
+                    "createFiscalCertificate",
+                    "replaceFiscalCertificate",
+                    "revokeFiscalCertificate",
+                    "refreshFiscalAttempt",
+                    "cancelFiscalAttempt",
+                    "activateFiscalCandidate",
+                    "refreshFiscalPoints",
+                    "assignFiscalPoint",
+                    "releaseFiscalPoint",
+                    "chooseFiscalEnvironment"
+                  ]
+                }
+              }
+            },
+            "outcome": {
+              "$ref": "#/$defs/ChangeResult"
+            }
+          }
+        }
+      ]
+    },
+    "AdministrativeRelease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "authorized",
+        "checked_at",
+        "valid_for_ms",
+        "delegation_id",
+        "request_hash",
+        "invocation_id",
+        "fiscal_decision_id",
+        "response_sha256",
+        "version",
+        "challenge",
+        "origin_device_generation",
+        "outcome",
+        "request_sha256"
+      ],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "authorized": {
+          "const": true
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "fiscal_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "response_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReadResult"
+            },
+            {
+              "$ref": "#/$defs/ChangeResult"
+            }
+          ]
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "DeliveryDelegationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "request",
+        "client_signal",
+        "invocation_id"
+      ],
+      "properties": {
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request": {
+          "$ref": "../v3/fiscal-delivery-authority-v3.schema.json#/$defs/DeliveryCanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "DeliveryClaims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "aud",
+        "caller",
+        "jti",
+        "iat",
+        "exp",
+        "account_id",
+        "session_id",
+        "credential_version",
+        "security_version",
+        "device_id",
+        "membership_id",
+        "membership_version",
+        "authorization_version",
+        "organization_id",
+        "scope",
+        "action",
+        "request_hash",
+        "mfa_verified_at",
+        "permission",
+        "copy_authorized",
+        "grant_version",
+        "environment",
+        "profile",
+        "invocation_id",
+        "version",
+        "origin_device_generation"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "format": "uri"
+        },
+        "aud": {
+          "enum": [
+            "fiscal-arca.cae-v4.homologation.delivery-api",
+            "fiscal-arca.cae-v4.production.delivery-api"
+          ]
+        },
+        "caller": {
+          "const": "gateway-bff"
+        },
+        "jti": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "account_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "credential_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "security_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "membership_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "membership_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "authorization_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "branch_id",
+            "pos_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pos"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pos_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "action": {
+          "enum": [
+            "getFiscalOutputStatus",
+            "prepareFiscalDelivery",
+            "downloadFiscalDelivery"
+          ]
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mfa_verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "permission": {
+          "enum": [
+            "fiscal.homologation.read",
+            "fiscal.production.read"
+          ]
+        },
+        "copy_authorized": {
+          "type": "boolean"
+        },
+        "grant_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "environment": {
+          "enum": [
+            "homologation",
+            "production"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "CAE_HOMOLOGATION",
+            "CAE_PRODUCTION"
+          ]
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "const": 5
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "homologation"
+                },
+                "profile": {
+                  "const": "CAE_HOMOLOGATION"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "environment",
+                "profile"
+              ],
+              "properties": {
+                "environment": {
+                  "const": "production"
+                },
+                "profile": {
+                  "const": "CAE_PRODUCTION"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "permission",
+            "aud"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "permission": {
+              "const": "fiscal.homologation.read"
+            },
+            "aud": {
+              "const": "fiscal-arca.cae-v4.homologation.delivery-api"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "permission",
+            "aud"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "permission": {
+              "const": "fiscal.production.read"
+            },
+            "aud": {
+              "const": "fiscal-arca.cae-v4.production.delivery-api"
+            }
+          }
+        }
+      ]
+    },
+    "DeliveryDelegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "challenge",
+        "delegation",
+        "request_sha256"
+      ],
+      "properties": {
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "delegation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+$",
+          "maxLength": 8192
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "DeliveryCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "delegation_id",
+        "organization_id",
+        "scope",
+        "invocation_id",
+        "response_sha256",
+        "version",
+        "challenge",
+        "origin_device_generation",
+        "outcome"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../v3/fiscal-delivery-authority-v3.schema.json#/$defs/DeliveryCanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "branch_id",
+            "pos_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pos"
+            },
+            "branch_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "pos_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "response_sha256": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "outcome": {
+          "oneOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StatusResult"
+                },
+                {
+                  "$ref": "#/$defs/PrepareResult"
+                },
+                {
+                  "$ref": "#/$defs/DownloadResult"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "null"
+                },
+                "response_sha256": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "request",
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "operation_id"
+                  ],
+                  "properties": {
+                    "operation_id": {
+                      "enum": [
+                        "getFiscalOutputStatus"
+                      ]
+                    }
+                  }
+                },
+                "outcome": {
+                  "$ref": "#/$defs/StatusResult"
+                },
+                "response_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "request",
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "operation_id"
+                  ],
+                  "properties": {
+                    "operation_id": {
+                      "enum": [
+                        "prepareFiscalDelivery"
+                      ]
+                    }
+                  }
+                },
+                "outcome": {
+                  "$ref": "#/$defs/PrepareResult"
+                },
+                "response_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "request",
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "operation_id"
+                  ],
+                  "properties": {
+                    "operation_id": {
+                      "enum": [
+                        "downloadFiscalDelivery"
+                      ]
+                    }
+                  }
+                },
+                "outcome": {
+                  "$ref": "#/$defs/DownloadResult"
+                },
+                "response_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "DeliveryDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "checked_at",
+        "valid_for_ms",
+        "authorized",
+        "claims",
+        "response_sha256",
+        "version",
+        "challenge",
+        "origin_device_generation",
+        "request_sha256",
+        "outcome"
+      ],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "authorized": {
+          "const": true
+        },
+        "claims": {
+          "$ref": "#/$defs/DeliveryClaims"
+        },
+        "response_sha256": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "outcome": {
+          "oneOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StatusResult"
+                },
+                {
+                  "$ref": "#/$defs/PrepareResult"
+                },
+                {
+                  "$ref": "#/$defs/DownloadResult"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "null"
+                },
+                "response_sha256": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "claims",
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "claims": {
+                  "type": "object",
+                  "required": [
+                    "action"
+                  ],
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "getFiscalOutputStatus"
+                      ]
+                    }
+                  }
+                },
+                "outcome": {
+                  "$ref": "#/$defs/StatusResult"
+                },
+                "response_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "claims",
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "claims": {
+                  "type": "object",
+                  "required": [
+                    "action"
+                  ],
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "prepareFiscalDelivery"
+                      ]
+                    }
+                  }
+                },
+                "outcome": {
+                  "$ref": "#/$defs/PrepareResult"
+                },
+                "response_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "claims",
+                "outcome",
+                "response_sha256"
+              ],
+              "properties": {
+                "claims": {
+                  "type": "object",
+                  "required": [
+                    "action"
+                  ],
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "downloadFiscalDelivery"
+                      ]
+                    }
+                  }
+                },
+                "outcome": {
+                  "$ref": "#/$defs/DownloadResult"
+                },
+                "response_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "DeliveryReleaseRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "client_signal",
+        "delegation_id",
+        "invocation_id",
+        "fiscal_decision_id",
+        "response_sha256",
+        "version",
+        "challenge",
+        "origin_device_generation",
+        "outcome"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../v3/fiscal-delivery-authority-v3.schema.json#/$defs/DeliveryCanonicalRequest"
+        },
+        "client_signal": {
+          "$ref": "../v2/identity-sales-authority-v2.schema.json#/$defs/ClientSignal"
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "fiscal_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "response_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatusResult"
+            },
+            {
+              "$ref": "#/$defs/PrepareResult"
+            },
+            {
+              "$ref": "#/$defs/DownloadResult"
+            }
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "request",
+            "outcome"
+          ],
+          "properties": {
+            "request": {
+              "type": "object",
+              "required": [
+                "operation_id"
+              ],
+              "properties": {
+                "operation_id": {
+                  "enum": [
+                    "getFiscalOutputStatus"
+                  ]
+                }
+              }
+            },
+            "outcome": {
+              "$ref": "#/$defs/StatusResult"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "request",
+            "outcome"
+          ],
+          "properties": {
+            "request": {
+              "type": "object",
+              "required": [
+                "operation_id"
+              ],
+              "properties": {
+                "operation_id": {
+                  "enum": [
+                    "prepareFiscalDelivery"
+                  ]
+                }
+              }
+            },
+            "outcome": {
+              "$ref": "#/$defs/PrepareResult"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "request",
+            "outcome"
+          ],
+          "properties": {
+            "request": {
+              "type": "object",
+              "required": [
+                "operation_id"
+              ],
+              "properties": {
+                "operation_id": {
+                  "enum": [
+                    "downloadFiscalDelivery"
+                  ]
+                }
+              }
+            },
+            "outcome": {
+              "$ref": "#/$defs/DownloadResult"
+            }
+          }
+        }
+      ]
+    },
+    "DeliveryRelease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "checked_at",
+        "valid_for_ms",
+        "authorized",
+        "delegation_id",
+        "request_hash",
+        "copy_authorized",
+        "invocation_id",
+        "fiscal_decision_id",
+        "response_sha256",
+        "version",
+        "challenge",
+        "origin_device_generation",
+        "outcome",
+        "request_sha256"
+      ],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "valid_for_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "authorized": {
+          "const": true
+        },
+        "delegation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "request_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "copy_authorized": {
+          "type": "boolean"
+        },
+        "invocation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "fiscal_decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "response_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "version": {
+          "const": 5
+        },
+        "challenge": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatusResult"
+            },
+            {
+              "$ref": "#/$defs/PrepareResult"
+            },
+            {
+              "$ref": "#/$defs/DownloadResult"
+            }
+          ]
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,952 @@
+{
+  "version": 4,
+  "profiles": {
+    "homologation": "CAE_HOMOLOGATION",
+    "production": "CAE_PRODUCTION"
+  },
+  "activation": false,
+  "production_enrollment": false,
+  "runtime_demonstrated": false,
+  "external_authority": false,
+  "inherits": [
+    "fiscal.cae-policy.v3",
+    "fiscal.delivery.policy.v3",
+    "fiscal.delivery.policy.v2",
+    "sales.resolved-sale.policy.v8"
+  ],
+  "limits": {
+    "message_utf8_bytes": 131072,
+    "json_utf8_bytes": 1048576,
+    "workload_seconds": 300,
+    "delegation_seconds": 60,
+    "authority_ms": 2000,
+    "step_up_seconds": 900,
+    "upload_seconds": 300,
+    "attachment_bytes": 1048576,
+    "broker_max_receives": 5,
+    "technical_attempts": 5,
+    "window_seconds": 900,
+    "preparation_seconds": 300,
+    "replay_days": 7,
+    "pdf_bytes": 4194304,
+    "body_bytes": 1048576,
+    "message_bytes": 131072,
+    "page_bytes": 1048576,
+    "gateway_ms": 10000,
+    "private_ms": 3000,
+    "authority_call_ms": 1000,
+    "owner_ms": 5000,
+    "lock_ms": 1000,
+    "decision_ms": 2000,
+    "exchange_ms": 8000
+  },
+  "actions": {
+    "getFiscalStatus": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.read"
+        },
+        "production": {
+          "permission": "fiscal.production.read"
+        }
+      }
+    },
+    "getFiscalDocument": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/document",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.read"
+        },
+        "production": {
+          "permission": "fiscal.production.read"
+        }
+      }
+    },
+    "getFiscalRepresentation": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/representation",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.read"
+        },
+        "production": {
+          "permission": "fiscal.production.read"
+        }
+      }
+    },
+    "createFiscalCopy": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/copies",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.copy"
+        },
+        "production": {
+          "permission": "fiscal.production.copy"
+        }
+      }
+    },
+    "getFiscalConfiguration": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/configuration",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "accreditFiscalIssuer": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/configuration/issuer-accreditations",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "prepareFiscalCertificateUpload": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/uploads",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.certificate.create",
+          "replace_permission": "fiscal.homologation.certificate.replace"
+        },
+        "production": {
+          "permission": "fiscal.production.certificate.create",
+          "replace_permission": "fiscal.production.certificate.replace"
+        }
+      }
+    },
+    "createFiscalCertificate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/uploads/{upload_id}/attempts/{attempt_id}",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.certificate.create"
+        },
+        "production": {
+          "permission": "fiscal.production.certificate.create"
+        }
+      }
+    },
+    "replaceFiscalCertificate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/{certificate_id}/replacements/uploads/{upload_id}/attempts/{attempt_id}",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.certificate.replace"
+        },
+        "production": {
+          "permission": "fiscal.production.certificate.replace"
+        }
+      }
+    },
+    "revokeFiscalCertificate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/{certificate_id}/revocations",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.certificate.revoke"
+        },
+        "production": {
+          "permission": "fiscal.production.certificate.revoke"
+        }
+      }
+    },
+    "getFiscalAttempt": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/attempts/{attempt_id}",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.homologation.certificate.create",
+            "replace": "fiscal.homologation.certificate.replace"
+          }
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.production.certificate.create",
+            "replace": "fiscal.production.certificate.replace"
+          }
+        }
+      }
+    },
+    "refreshFiscalAttempt": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/attempts/{attempt_id}/refresh",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.homologation.certificate.create",
+            "replace": "fiscal.homologation.certificate.replace"
+          }
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.production.certificate.create",
+            "replace": "fiscal.production.certificate.replace"
+          }
+        }
+      }
+    },
+    "cancelFiscalAttempt": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/attempts/{attempt_id}/cancel",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.homologation.certificate.create",
+            "replace": "fiscal.homologation.certificate.replace"
+          }
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.production.certificate.create",
+            "replace": "fiscal.production.certificate.replace"
+          }
+        }
+      }
+    },
+    "activateFiscalCandidate": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/attempts/{attempt_id}/confirm",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.homologation.certificate.create",
+            "replace": "fiscal.homologation.certificate.replace"
+          }
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage",
+          "initiator_permission": {
+            "create": "fiscal.production.certificate.create",
+            "replace": "fiscal.production.certificate.replace"
+          }
+        }
+      }
+    },
+    "getFiscalPoints": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/certificates/{certificate_id}/points",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "refreshFiscalPoints": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/{certificate_id}/points/refresh",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "assignFiscalPoint": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/certificates/{certificate_id}/assignments",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "releaseFiscalPoint": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/assignments/{assignment_id}/release",
+      "scope": "pos",
+      "step_up": true,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "chooseFiscalEnvironment": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/selections",
+      "scope": "pos",
+      "step_up": true,
+      "owner": true,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "getFiscalChoice": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/selections/{operation_id}",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.configuration.manage"
+        },
+        "production": {
+          "permission": "fiscal.production.configuration.manage"
+        }
+      }
+    },
+    "getFiscalEnvironment": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/selection",
+      "scope": "pos",
+      "step_up": false,
+      "owner": false,
+      "permissions": {
+        "homologation": {
+          "permission": "fiscal.homologation.issue"
+        },
+        "production": {
+          "permission": "fiscal.production.issue"
+        }
+      }
+    },
+    "getFiscalOutputStatus": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/output-status",
+      "scope": "pos",
+      "step_up": false,
+      "permissions": {
+        "homologation": {
+          "read": "fiscal.homologation.read",
+          "copy": "fiscal.homologation.copy"
+        },
+        "production": {
+          "read": "fiscal.production.read",
+          "copy": "fiscal.production.copy"
+        }
+      }
+    },
+    "prepareFiscalDelivery": {
+      "method": "POST",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/deliveries",
+      "scope": "pos",
+      "step_up": false,
+      "permissions": {
+        "homologation": {
+          "read": "fiscal.homologation.read",
+          "copy": "fiscal.homologation.copy"
+        },
+        "production": {
+          "read": "fiscal.production.read",
+          "copy": "fiscal.production.copy"
+        }
+      }
+    },
+    "downloadFiscalDelivery": {
+      "method": "GET",
+      "path": "/api/v1/fiscal/{environment}/operations/{operation_id}/deliveries/{delivery_id}/content",
+      "scope": "pos",
+      "step_up": false,
+      "permissions": {
+        "homologation": {
+          "read": "fiscal.homologation.read",
+          "copy": "fiscal.homologation.copy"
+        },
+        "production": {
+          "read": "fiscal.production.read",
+          "copy": "fiscal.production.copy"
+        }
+      }
+    }
+  },
+  "errors": {
+    "fiscal_invalid_request": {
+      "status": 400,
+      "retryable": false
+    },
+    "fiscal_not_found": {
+      "status": 404,
+      "retryable": false
+    },
+    "fiscal_conflict": {
+      "status": 409,
+      "retryable": false
+    },
+    "fiscal_ineligible": {
+      "status": 422,
+      "retryable": false
+    },
+    "fiscal_idempotency_key_reused": {
+      "status": 409,
+      "retryable": false
+    },
+    "fiscal_idempotency_request_in_progress": {
+      "status": 409,
+      "retryable": true
+    },
+    "fiscal_aggregate_version_conflict": {
+      "status": 409,
+      "retryable": false
+    },
+    "fiscal_delivery_expired": {
+      "status": 409,
+      "retryable": false
+    },
+    "fiscal_output_already_exposed": {
+      "status": 409,
+      "retryable": false
+    },
+    "fiscal_output_reserved": {
+      "status": 409,
+      "retryable": false
+    }
+  },
+  "responses": {
+    "getFiscalStatus": {
+      "method": "GET",
+      "authority": "administrative",
+      "success": "read",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [
+        "fiscal_not_found",
+        "fiscal_conflict",
+        "fiscal_ineligible"
+      ],
+      "early": [],
+      "recorded": []
+    },
+    "getFiscalDocument": {
+      "method": "GET",
+      "authority": "administrative",
+      "success": "read",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [
+        "fiscal_not_found",
+        "fiscal_conflict",
+        "fiscal_ineligible"
+      ],
+      "early": [],
+      "recorded": []
+    },
+    "getFiscalRepresentation": {
+      "method": "GET",
+      "authority": "administrative",
+      "success": "read",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [
+        "fiscal_not_found",
+        "fiscal_conflict",
+        "fiscal_ineligible"
+      ],
+      "early": [],
+      "recorded": []
+    },
+    "createFiscalCopy": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "getFiscalConfiguration": {
+      "method": "GET",
+      "authority": "administrative",
+      "success": "read",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [
+        "fiscal_not_found",
+        "fiscal_conflict",
+        "fiscal_ineligible"
+      ],
+      "early": [],
+      "recorded": []
+    },
+    "accreditFiscalIssuer": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "prepareFiscalCertificateUpload": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "createFiscalCertificate": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "replaceFiscalCertificate": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "revokeFiscalCertificate": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "getFiscalAttempt": {
+      "method": "GET",
+      "authority": "administrative",
+      "success": "read",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [
+        "fiscal_not_found",
+        "fiscal_conflict",
+        "fiscal_ineligible"
+      ],
+      "early": [],
+      "recorded": []
+    },
+    "refreshFiscalAttempt": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "cancelFiscalAttempt": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "activateFiscalCandidate": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "getFiscalPoints": {
+      "method": "GET",
+      "authority": "administrative",
+      "success": "read",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [
+        "fiscal_not_found",
+        "fiscal_conflict",
+        "fiscal_ineligible"
+      ],
+      "early": [],
+      "recorded": []
+    },
+    "refreshFiscalPoints": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "assignFiscalPoint": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "releaseFiscalPoint": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "chooseFiscalEnvironment": {
+      "method": "POST",
+      "authority": "administrative",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_aggregate_version_conflict"
+      ]
+    },
+    "getFiscalChoice": {
+      "method": "GET",
+      "authority": "administrative",
+      "success": "read",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [
+        "fiscal_not_found",
+        "fiscal_conflict",
+        "fiscal_ineligible"
+      ],
+      "early": [],
+      "recorded": []
+    },
+    "getFiscalEnvironment": {
+      "method": "GET",
+      "authority": "administrative",
+      "success": "read",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [
+        "fiscal_not_found",
+        "fiscal_conflict",
+        "fiscal_ineligible"
+      ],
+      "early": [],
+      "recorded": []
+    },
+    "getFiscalOutputStatus": {
+      "method": "GET",
+      "authority": "delivery",
+      "success": "read",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [
+        "fiscal_not_found",
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_delivery_expired",
+        "fiscal_output_already_exposed",
+        "fiscal_output_reserved"
+      ],
+      "early": [],
+      "recorded": []
+    },
+    "prepareFiscalDelivery": {
+      "method": "POST",
+      "authority": "delivery",
+      "success": "recorded",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [],
+      "early": [
+        "fiscal_idempotency_key_reused",
+        "fiscal_idempotency_request_in_progress"
+      ],
+      "recorded": [
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_delivery_expired",
+        "fiscal_output_already_exposed",
+        "fiscal_output_reserved",
+        "fiscal_aggregate_version_conflict",
+        "fiscal_not_found"
+      ]
+    },
+    "downloadFiscalDelivery": {
+      "method": "GET",
+      "authority": "delivery",
+      "success": "read",
+      "ingress": [
+        "fiscal_not_found"
+      ],
+      "read": [
+        "fiscal_not_found",
+        "fiscal_conflict",
+        "fiscal_ineligible",
+        "fiscal_delivery_expired",
+        "fiscal_output_already_exposed",
+        "fiscal_output_reserved"
+      ],
+      "early": [],
+      "recorded": []
+    }
+  },
+  "headers": {
+    "ingress": {
+      "echo": false,
+      "decision": false,
+      "release": false,
+      "replayed": null
+    },
+    "read": {
+      "echo": true,
+      "decision": true,
+      "release": true,
+      "replayed": null
+    },
+    "early": {
+      "echo": true,
+      "decision": true,
+      "release": true,
+      "replayed": null
+    },
+    "recorded": {
+      "echo": true,
+      "decision": true,
+      "release": true,
+      "replayed": [
+        false,
+        true
+      ]
+    }
+  },
+  "transport": [
+    "Conservar los límites, plazos, controles, perfiles, permisos y políticas anteriores. Aplicar v4 a ambas fachadas y salidas, Identity v5 y perfiles v19 exclusivos de esa revisión en la misma invocación. Las referencias a formas v3 inmutables son estructura, nunca autorización para negociar otro protocolo. El lector de resultados, las intenciones, los originales y los comandos conservan sus versiones.",
+    "Usar únicamente el origen fiscal acreditado y la operación elegida. No enviar sesión fuera de Identity. Exigir señal exacta, autenticación de canal, workload exclusivo verificado de un uso y desafío nuevo por salto. Iniciar reloj monotónico antes de colas y OAuth, comprobar al recibir y validar hasta entregar. Máximos por salto y ventana global de venta v8, acotados por toda vigencia aplicable. Una espera consumida no autoriza reintentar. Sin bloqueo SQL durante esperas de red.",
+    "En ambas fachadas exigir Cache-Control no-store y aplicar la tabla responses por operación y errors por código. Un valor nulo en headers prohíbe la cabecera. Ingreso sin compromiso incluye todos los 400/401/403/406/413/415/429/500/503 documentados y el 404 de recurso ajeno o inaccesible antes de resolver. Sin eco, decisión ni replay. No revelar sus bytes privados. Proyectar solo el fallo genérico permitido, preservar Retry-After en 429. Credencial privada inválida o prohibida, respuestas mezcladas, inesperadas o inciertas producen 503 genérico. Solo sesión humana inválida comprobada justifica 401 público. Vencimiento de Gateway produce 504 sin afirmar el efecto.",
+    "Cada 200 y cada problema read, early o recorded exige en privado X-OC-Challenge idéntico y X-OC-Fiscal-Authorization-Decision único. GET no lleva replay. En 404 de lectura exigir ambas pruebas para un resultado protegido. Un 404 de preparación PDF registrado exige ambas pruebas e Idempotency-Replayed. Rechazar cabeceras parciales, duplicadas o fuera de la matriz. No rebajar una respuesta sin prueba a una confirmación del propietario.",
+    "En POST comparar la clave y solicitud antes de versión. Reutilización con contenido diferente da 409 fiscal_idempotency_key_reused. Igual solicitud aún en curso después de la espera acotada da 409 fiscal_idempotency_request_in_progress. Solo este conflicto admite reconsulta y reintento autorizado con la misma clave. Ambos son early, sin registro nuevo ni cabecera de replay. No tomar ni modificar el resultado, pareja de preparación o capacidad del original.",
+    "Registrar atómicamente con el efecto su 200 o la denegación determinista, incluidos 409 de revisión obsoleta o dominio, 422 y 404 registrado de preparación PDF. Conservar siete días estado HTTP, bytes exactos y versión. Idempotency-Replayed es false al registrar y true al devolver el mismo resultado bajo nueva autoridad. Incluir el booleano actual en el nuevo compromiso. Una capacidad vencida, retirada o consumida no se devuelve ni renueva. Suprimir la divulgación y consultar estado, sin reemplazar el resultado. Ningún error transitorio se registra como terminal.",
+    "Problema comprometido de siete campos exactos type, code, title, trace_id, instance, status y retryable. Exigir title igual a Solicitud fiscal no completada, type igual a urn:opencomerix:problem:<code>, trace_id UUID y instance urn:uuid:<trace_id> del resultado original. Sin identificadores de negocio, campos libres ni detalle. El código fiscal_cae_rejected pertenece solo al resultado fiscal. Retener todos los bytes, validar media type y esquema, liberar exactamente esos bytes sin comprimir, convertir ni recomponer. Nunca trasladar el eco, decisión, preparación privada, sesión, señal, tokens ni otra cabecera privada a la superficie pública."
+  ],
+  "authority": [
+    "Delegación, comprobación y liberación v5 de administración y salida son circuitos separados, con audiencias humanas cae-v4 y permisos de actions. Mantener la proyección canónica v3 exacta para cada cuerpo y ruta. request_hash es SHA-256 hexadecimal minúsculo de JCS RFC 8785 de request. challenge de cada cuerpo privado coincide con X-OC-Challenge y es nuevo en cada salto. request_sha256 vincula el cuerpo íntegro de ese salto por JCS. Comprobar firma ES256, identidad, versiones, vigencia, audiencia, acción, permiso, MFA, señal, ámbito POS, ambiente, revisión y propósito antes de usar. Una firma no sustituye la consulta.",
+    "Identity emite una delegación exclusiva por invocación y fija la generación efectiva comercial del dispositivo de sesión. Exigirla idéntica en cada comprobación y liberación. Revalidar los permisos de iniciador, administración, reemplazo y copia según proceda. Para la emisión del permiso inicial de preparación derivar create o replace del cuerpo y contrastar los selectores con Fiscal. Conservar la acreditación de actor, sesión y permiso del iniciador en cada operación posterior del intento.",
+    "Fiscal deriva de su estado la lista original íntegra de asignaciones afectadas y la comprueba bajo exclusión antes del efecto. affected_set_sha256 es el digest JCS de todas las tuplas ordenadas estrictamente por assignment_id. Identity comprueba el conjunto y cada generación y permiso de esa membresía también en replay y release. Para revocación o reemplazo común nunca basta la vista local de un POS. No derivar el digest de assignments de Overview. En configuración exponer origin_device_generation de la decisión incluso sin asignación fiscal. Revalidar cada vínculo, sucursal, POS y dispositivo devueltos. Retiro, cambio de generación o reasignación invalidan el intercambio.",
+    "Comprobar antes de leer, repetir o cambiar. outcome null exige response_sha256 y preparation nulos y no autoriza divulgación. Para el resultado vincular outcome y response_sha256 de los bytes crudos exactos del cuerpo a la última decisión sobre el mismo request, identidad completa, generación, señal, acción, delegación, invocación y conjunto verificado. Mapear replayed null a cabecera ausente. Exigir igualdad entre método, código, status, retryable, clase, media type y replayed según la tabla. Conservar la evidencia protegida hasta liberación o caducidad.",
+    "Únicamente el 200 de prepareFiscalCertificateUpload incluye en el control final preparation con la pareja attempt_id y upload_id comprobada y su acción. Identity liga esa pareja al actor, sesión, ámbito, acción y solicitud inmutables. En replay verificar el vínculo sin duplicarlo. Ante cualquier problema, incluso 409, exigir preparation null, sin pareja nueva ni capacidad, sin consultar, reservar, modificar ni impedir el vínculo del original. Los datos de iniciador requeridos para acciones posteriores siguen siendo obligatorios. Una comprobación previa no basta para confirmar el problema.",
+    "Antes de publicar, Gateway vuelve a comprobar la autoridad vigente contra Identity con el cuerpo, resultado y digest exactos. Exigir coincidencia del desafío, invocación, decisión final, solicitud, origen, generación, conjunto de vínculos, señal, permisos y bytes íntegros incluida la descarga. Consumo atómico de una única liberación entre réplicas. checked_at entre emisión y hora actual. Presupuesto mínimo de vigencia y tiempo monotónico restante. Revalidar tras esperas, antes del efecto y antes del primer byte. Si vence una comprobación previa, solo repetir ese control bajo delegación aún válida. Si ya hubo efecto revalidar solo divulgación. Ante retiro, desconexión o incertidumbre bloquear sin repetir efectos.",
+    "Los controles de esta API son documentos JSON de hasta 1048576 bytes sin compresión dentro de la ventana de cada salto. El límite de 1024 bytes del payload de control de la venta v8 sigue rigiendo solo dentro del protocolo de continuación de la venta. No sustituye el límite del documento ni el del cursor. No fragmentar cuerpos, ampliar plazos ni truncar el conjunto de asignaciones al superar un límite."
+  ],
+  "import": [
+    "Exigir UploadRequest y Upload de las revisiones referidas. protected_context_sha256 es SHA-256 hexadecimal minúsculo sobre UTF-8 de JCS de PreparationContext. request incluye el motivo y todos los campos originales. Fiscal y Gateway reconstruyen la preimagen privada con los identificadores verificados de la delegación. No transmitirla a Web POS. Web POS contrasta cada campo público con el pedido salvo motivo, acción inferida, ambiente, perfil y revisiones, reloj y desafío vigentes. Vincular esa huella opaca exacta al encabezado protegido y a X-OC-Fiscal-Context-SHA256. No tomar la clave de la respuesta como raíz de confianza.",
+    "Exigir JWE compacto ASCII application/jose de cinco segmentos no vacíos canónicos base64url sin relleno. Primero JCS exacto de ImportHeader codificado en UTF-8, único AAD en su forma ASCII codificada. Después clave de contenido cifrada con RSA-OAEP-256, IV de 12 bytes, ciphertext A256GCM y tag de 16 bytes. Sin cabeceras duplicadas, claves externas, compresión ni alternativas. Usar aleatoriedad nueva, clave pública de importación y generación activa cotejadas independientemente. Rechazar sustitución de kid, generación, desafío o contexto. Comprobar clave y generación antes y después de abrir. Texto plano UTF-8 crudo válido de 1 a 1022 bytes sin NUL, CR ni LF. Sin JSON, normalización ni terminador. Solo Fiscal abre. Limpiar buffers y referencias volátiles al terminar, sin persistir ni registrar secretos, capacidad o sobre.",
+    "Exigir un destino HTTPS regional exacto de cuarentena S3 por ambiente, bucket y región de confianza independiente. Sin puerto alternativo, usuario, fragmentos, redirección, credenciales de navegador, referer ni caché. Ruta /<object_id> literal sin segmentos o codificación alternativa. IDs de intento, objeto, carga y desafío distintos. En laboratorio únicamente restricted-test-<environment>.s3.us-east-1.amazonaws.com resuelto dentro del banco a 127.0.0.1, sin red ni DNS externo, cuenta sintética 000000000000. Sin destino externo habilitado.",
+    "Consulta con nueve campos únicos de SigV4, codificación RFC 3986 y sin añadidos. X-Amz-Algorithm AWS4-HMAC-SHA256, X-Amz-Content-Sha256 UNSIGNED-PAYLOAD, X-Amz-Date igual a created_at UTC en segundos básicos, X-Amz-Expires igual al plazo entero entre fechas de 1 a 300 segundos, X-Amz-Credential con alcance de esa fecha, región y s3/aws4_request, X-Amz-Security-Token temporal, X-Amz-Signature de 64 dígitos hexadecimales minúsculos, x-id PutObject y X-Amz-SignedHeaders exactamente content-length;content-type;host;if-none-match;x-amz-checksum-sha256;x-amz-server-side-encryption;x-amz-server-side-encryption-aws-kms-key-id. Verificar la firma en destino.",
+    "PUT directo del archivo exacto de 1 a 1048576 bytes. Cotejar los cinco encabezados cerrados de Upload, checksum SHA-256 base64, KMS de cuarentena de ese ambiente y Content-Type. Host y Content-Length los fija el transporte. Sin reutilizar, cambiar objeto ni sobreescribir. Verificar reloj y retiro antes de liberar, subir e importar. Solo importar una versión comprobada en cuarentena tras análisis, validación y consumo atómico de desafío y referencia. Mantener HMAC de idempotencia y limpieza de temporales de la política v3, incluso al fallar o llegar tarde. Ante acuse perdido consultar primero el intento. No repetir automáticamente PUT ni importación."
+  ]
+}

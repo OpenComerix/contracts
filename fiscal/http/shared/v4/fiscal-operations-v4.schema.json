@@ -1,0 +1,489 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/fiscal/http/shared/v4/fiscal-operations-v4.schema.json",
+  "title": "Fiscal CAE v4. Retain v3 representations except the checked device generation and import constraints.",
+  "$defs": {
+    "Overview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "profile",
+        "branch_id",
+        "pos_id",
+        "issuer",
+        "certificates",
+        "assignments",
+        "affected_set_sha256",
+        "version",
+        "environment_revision",
+        "selected",
+        "origin_device_generation"
+      ],
+      "properties": {
+        "environment": {
+          "enum": [
+            "homologation",
+            "production"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "CAE_HOMOLOGATION",
+            "CAE_PRODUCTION"
+          ]
+        },
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "pos_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "issuer": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "issuer_profile_id",
+                "issuer_revision_id",
+                "issuer_profile_version",
+                "issuer_condition",
+                "accreditation_ref",
+                "establishment_ref",
+                "representation_ref",
+                "valid_until"
+              ],
+              "properties": {
+                "issuer_profile_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_revision_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "issuer_profile_version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "issuer_condition": {
+                  "enum": [
+                    "RI",
+                    "MT",
+                    "EX"
+                  ]
+                },
+                "accreditation_ref": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "establishment_ref": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "representation_ref": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "valid_until": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "certificates": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 256,
+          "items": {
+            "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Certificate"
+          }
+        },
+        "assignments": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "branch_id",
+              "pos_id",
+              "certificate_id",
+              "generation",
+              "assignment_id",
+              "assignment_revision",
+              "device_id",
+              "device_generation",
+              "fiscal_point"
+            ],
+            "properties": {
+              "branch_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "pos_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "certificate_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "assignment_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "assignment_revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "device_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "device_generation": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "fiscal_point": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99999
+              }
+            }
+          }
+        },
+        "affected_set_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "environment_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "origin_device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "profile"
+          ],
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "profile": {
+              "const": "CAE_HOMOLOGATION"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "environment",
+            "profile"
+          ],
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "profile": {
+              "const": "CAE_PRODUCTION"
+            }
+          }
+        }
+      ]
+    },
+    "ImportHeader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alg",
+        "enc",
+        "kid",
+        "key_generation",
+        "challenge_id",
+        "protected_context_sha256"
+      ],
+      "properties": {
+        "alg": {
+          "const": "RSA-OAEP-256"
+        },
+        "enc": {
+          "const": "A256GCM"
+        },
+        "kid": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "key_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "challenge_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "protected_context_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "PreparationContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "account_id",
+        "session_id",
+        "organization_id",
+        "action",
+        "upload_id",
+        "object_id",
+        "kid",
+        "key_generation",
+        "challenge_id",
+        "created_at",
+        "expires_at"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/UploadRequest"
+        },
+        "account_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "action": {
+          "enum": [
+            "create",
+            "replace"
+          ]
+        },
+        "upload_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "object_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "kid": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "key_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "challenge_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "action",
+            "request"
+          ],
+          "properties": {
+            "action": {
+              "const": "create"
+            },
+            "request": {
+              "type": "object",
+              "required": [
+                "replaces_certificate_id"
+              ],
+              "properties": {
+                "replaces_certificate_id": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "action",
+            "request"
+          ],
+          "properties": {
+            "action": {
+              "const": "replace"
+            },
+            "request": {
+              "type": "object",
+              "required": [
+                "replaces_certificate_id"
+              ],
+              "properties": {
+                "replaces_certificate_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "Private JCS preimage in Fiscal and Gateway memory only. Never serialize into any HTTP response or send to a browser."
+    },
+    "ProtectedImport": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]{16}[.][A-Za-z0-9_-]{2,1363}[.][A-Za-z0-9_-]{22}$",
+      "description": "Five canonical unpadded base64url segments, exact JCS ImportHeader as protected bytes, UTF-8 plaintext 1..1022 bytes excluding NUL CR LF. Validate the full v4 policy in memory. No persisted examples or external key resolution."
+    },
+    "Status": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Status"
+    },
+    "Document": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Document"
+    },
+    "Representation": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Representation"
+    },
+    "CopyRequest": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/CopyRequest"
+    },
+    "Copy": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Copy"
+    },
+    "Change": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Change"
+    },
+    "Certificate": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Certificate"
+    },
+    "UploadRequest": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/UploadRequest"
+    },
+    "Upload": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Upload"
+    },
+    "Listing": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Listing"
+    },
+    "Attempt": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Attempt"
+    },
+    "PointOptions": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/PointOptions"
+    },
+    "RefreshAttempt": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/RefreshAttempt"
+    },
+    "CancelAttempt": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/CancelAttempt"
+    },
+    "Activate": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Activate"
+    },
+    "RefreshPoints": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/RefreshPoints"
+    },
+    "Assign": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Assign"
+    },
+    "Unassign": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Unassign"
+    },
+    "AssignmentResult": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/AssignmentResult"
+    },
+    "Choose": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Choose"
+    },
+    "Selection": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Selection"
+    },
+    "Choice": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Choice"
+    },
+    "Accredit": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Accredit"
+    },
+    "Accreditation": {
+      "$ref": "../v3/fiscal-operations-v3.schema.json#/$defs/Accreditation"
+    }
+  }
+}

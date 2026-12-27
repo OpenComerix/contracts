@@ -4,7 +4,7 @@ import {parse} from 'yaml';
 import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {worktreeReader} from '../../tools/architecture/graph.mjs';
 import {sha256} from '../../tools/architecture/consumer-gate.mjs';
-import {electronicScope,authorityPaths,electronicPaths,beforeAssignmentAuthority,assignmentHash,
+import {beforeFollowUp,electronicScope,authorityPaths,electronicPaths,beforeAssignmentAuthority,assignmentHash,
   checkAssignmentMetadata} from '../../tools/architecture/electronic-history.mjs';
 import {api,auth,base,native,policy,prepare,priorApi,priorSchema,registry,schema,semanticPaths,types}
   from '../../scripts/fiscal/assignment-authority-v1.mjs';
@@ -12,7 +12,8 @@ import {sourceCommit,expectedMetadata,checkInitial,revisionArgument,verifyAdmiss
   from '../../scripts/fiscal/assignment-authority-admission-v1.mjs';
 
 const git=createGitReader(),prior=git(process.cwd(),base),source=git(process.cwd(),sourceCommit);
-const raw=worktreeReader(process.cwd());
+const live=worktreeReader(process.cwd());
+const raw=path=>beforeFollowUp(path,live(path));
 const wf='.github/workflows/ci.yml',map='fiscal/README.md',index='identity/index.json';
 const metadata=[registry,index,wf,map];
 const verifier='scripts/fiscal/assignment-authority-admission-v1.mjs';
@@ -136,7 +137,7 @@ test('the verifier binds one shared semantic closure, without recursive admissio
   assert(script.includes('[verified.closureFiles,verified.currentReads,verified.sourceReads],[70,95,82]'));
 });
 
-test('the live workflow requires exact UF preparation, admission, artifacts and schema validation',()=>{
+test('the reviewed UF workflow requires exact UF preparation, admission, artifacts and schema validation',()=>{
   const out='.ci-artifacts/sales-v2-assignment-authority-ci';
   const make='node '+prepare+' '+out,validate='sh '+native+' '+out;
   const command='node '+verifier+' --revision "$GITHUB_SHA"';

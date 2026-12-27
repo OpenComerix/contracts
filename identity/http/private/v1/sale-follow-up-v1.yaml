@@ -1,0 +1,1103 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Identity authority for personal electronic follow-up",
+    "version": "1.0.0",
+    "description": "Private origin discovery and personal electronic references. No implicit authority, mark or activation. Apply the complete sale-follow-up policy.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://owner.internal.example/api/v1",
+      "description": "Illustrative HTTPS base."
+    }
+  ],
+  "tags": [
+    {
+      "name": "FollowUp",
+      "description": "Own electronic sale follow-up only."
+    }
+  ],
+  "security": [
+    {
+      "workload": []
+    }
+  ],
+  "paths": {
+    "/internal/identity/sale-origins": {
+      "post": {
+        "operationId": "resolveOwnSaleOrigins",
+        "tags": [
+          "FollowUp"
+        ],
+        "summary": "resolveOwnSaleOrigins",
+        "description": "Resolve at most one origin of the current account and membership under sales.read. Before searching for any acknowledgement origin, also require current fiscal.<origin environment>.read if selection.fiscal_result is true. Bind that flag to lookup_id. A commercial rejection alone needs only sales.read. Never expose operations, sessions or proof of acceptance. Fresh matching challenge and one-use v19 workload required.",
+        "parameters": [
+          {
+            "name": "X-OC-Challenge",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/sale-follow-up-v1.schema.json#/$defs/OriginQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current scoped response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-OC-Challenge": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "description": "Matching request challenge after verification."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/sale-follow-up-v1.schema.json#/$defs/OriginPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401Session"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          }
+        },
+        "security": [
+          {
+            "workload": [],
+            "originSession": []
+          }
+        ],
+        "x-workload-profiles": [
+          {
+            "clientId": "gateway-bff.sale-follow-up-v1.resolve-own-sale-origins",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.sale-follow-up-v1.resolve-own-sale-origins",
+            "operationId": "resolveOwnSaleOrigins",
+            "purpose": "resolveOwnSaleOrigins"
+          }
+        ]
+      }
+    },
+    "/internal/identity/sale-origins/empty-releases": {
+      "post": {
+        "operationId": "releaseEmptySaleOrigins",
+        "tags": [
+          "FollowUp"
+        ],
+        "summary": "releaseEmptySaleOrigins",
+        "description": "Release only the exact empty public page from a fresh, empty, authorized list lookup. Fresh matching challenge and one-use v19 workload required.",
+        "parameters": [
+          {
+            "name": "X-OC-Challenge",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/sale-follow-up-v1.schema.json#/$defs/EmptyReleaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current scoped response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-OC-Challenge": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "description": "Matching request challenge after verification."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/sale-follow-up-v1.schema.json#/$defs/EmptyRelease"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401Session"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          }
+        },
+        "security": [
+          {
+            "workload": [],
+            "originSession": []
+          }
+        ],
+        "x-workload-profiles": [
+          {
+            "clientId": "gateway-bff.sale-follow-up-v1.release-empty-sale-origins",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.sale-follow-up-v1.release-empty-sale-origins",
+            "operationId": "releaseEmptySaleOrigins",
+            "purpose": "releaseEmptySaleOrigins"
+          }
+        ]
+      }
+    },
+    "/internal/identity/sale-follow-up/delegations": {
+      "post": {
+        "operationId": "createSaleFollowUpDelegation",
+        "tags": [
+          "FollowUp"
+        ],
+        "summary": "createSaleFollowUpDelegation",
+        "description": "Recheck current permissions and the exact prior lookup, including agreement of fiscal_result with the presence of a fiscal component in the validated terminal, before issuing FollowUpClaims to the exact destination. Fresh matching challenge and one-use v19 workload required.",
+        "parameters": [
+          {
+            "name": "X-OC-Challenge",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/sale-follow-up-v1.schema.json#/$defs/FollowUpDelegationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current scoped response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-OC-Challenge": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "description": "Matching request challenge after verification."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/sale-follow-up-v1.schema.json#/$defs/FollowUpDelegation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401Session"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          }
+        },
+        "security": [
+          {
+            "workload": [],
+            "originSession": []
+          }
+        ],
+        "x-workload-profiles": [
+          {
+            "clientId": "gateway-bff.sale-follow-up-v1.homologation.create-sale-follow-up-delegation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.sale-follow-up-v1.homologation.create-sale-follow-up-delegation",
+            "operationId": "createSaleFollowUpDelegation",
+            "purpose": "createSaleFollowUpDelegation",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION"
+          },
+          {
+            "clientId": "gateway-bff.sale-follow-up-v1.production.create-sale-follow-up-delegation",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.sale-follow-up-v1.production.create-sale-follow-up-delegation",
+            "operationId": "createSaleFollowUpDelegation",
+            "purpose": "createSaleFollowUpDelegation",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION"
+          }
+        ]
+      }
+    },
+    "/internal/identity/sale-follow-up/decisions": {
+      "post": {
+        "operationId": "checkSaleFollowUpAuthorization",
+        "tags": [
+          "FollowUp"
+        ],
+        "summary": "checkSaleFollowUpAuthorization",
+        "description": "Sales checks before reading, changing or replaying and again on the exact completed response. Fresh matching challenge and one-use v19 workload required.",
+        "parameters": [
+          {
+            "name": "X-OC-Challenge",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/sale-follow-up-v1.schema.json#/$defs/FollowUpCheck"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current scoped response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-OC-Challenge": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "description": "Matching request challenge after verification."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/sale-follow-up-v1.schema.json#/$defs/FollowUpDecision"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          }
+        },
+        "x-workload-profiles": [
+          {
+            "clientId": "sales-pos.sale-follow-up-v1.homologation.check-sale-follow-up-authorization",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.sale-follow-up-v1.homologation.check-sale-follow-up-authorization",
+            "operationId": "checkSaleFollowUpAuthorization",
+            "purpose": "checkSaleFollowUpAuthorization",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION"
+          },
+          {
+            "clientId": "sales-pos.sale-follow-up-v1.production.check-sale-follow-up-authorization",
+            "caller": "sales-pos",
+            "audience": "identity-tenancy.sale-follow-up-v1.production.check-sale-follow-up-authorization",
+            "operationId": "checkSaleFollowUpAuthorization",
+            "purpose": "checkSaleFollowUpAuthorization",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION"
+          }
+        ]
+      }
+    },
+    "/internal/identity/sale-follow-up/releases": {
+      "post": {
+        "operationId": "releaseSaleFollowUp",
+        "tags": [
+          "FollowUp"
+        ],
+        "summary": "releaseSaleFollowUp",
+        "description": "Verify the final Sales decision, both response digests and current authority before releasing once. Fresh matching challenge and one-use v19 workload required.",
+        "parameters": [
+          {
+            "name": "X-OC-Challenge",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../shared/v1/sale-follow-up-v1.schema.json#/$defs/FollowUpReleaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current scoped response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-OC-Challenge": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "description": "Matching request challenge after verification."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/sale-follow-up-v1.schema.json#/$defs/FollowUpRelease"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401Session"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "406": {
+            "$ref": "#/components/responses/Problem406"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          }
+        },
+        "security": [
+          {
+            "workload": [],
+            "originSession": []
+          }
+        ],
+        "x-workload-profiles": [
+          {
+            "clientId": "gateway-bff.sale-follow-up-v1.homologation.release-sale-follow-up",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.sale-follow-up-v1.homologation.release-sale-follow-up",
+            "operationId": "releaseSaleFollowUp",
+            "purpose": "releaseSaleFollowUp",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION"
+          },
+          {
+            "clientId": "gateway-bff.sale-follow-up-v1.production.release-sale-follow-up",
+            "caller": "gateway-bff",
+            "audience": "identity-tenancy.sale-follow-up-v1.production.release-sale-follow-up",
+            "operationId": "releaseSaleFollowUp",
+            "purpose": "releaseSaleFollowUp",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Authenticate a fresh ES256 workload with the exact profile specified on the operation. Check issuer, audience, caller, type, generation, purpose, key and lifetime."
+      },
+      "originSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-oc_session",
+        "description": "Current approved device and session selected by Identity."
+      }
+    },
+    "responses": {
+      "Problem400": {
+        "description": "Safe ingress error. No owner result, release or replay.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 400
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "correlation_id": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:sales_online_invalid_request"
+                    },
+                    "code": {
+                      "const": "sales_online_invalid_request"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem401Session": {
+        "description": "Safe ingress error. No owner result, release or replay.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 401
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "correlation_id": false
+                  },
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_invalid"
+                        },
+                        "code": {
+                          "const": "platform_workload_invalid"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_session_invalid_or_expired"
+                        },
+                        "code": {
+                          "const": "identity_session_invalid_or_expired"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem403": {
+        "description": "Safe ingress error. No owner result, release or replay.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 403
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "correlation_id": false
+                  },
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_forbidden"
+                        },
+                        "code": {
+                          "const": "platform_workload_forbidden"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "code",
+                        "retryable"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "urn:opencomerix:problem:identity_access_denied"
+                        },
+                        "code": {
+                          "const": "identity_access_denied"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem406": {
+        "description": "Safe ingress error. No owner result, release or replay.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 406
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "correlation_id": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_not_acceptable"
+                    },
+                    "code": {
+                      "const": "platform_not_acceptable"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem413": {
+        "description": "Safe ingress error. No owner result, release or replay.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 413
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "correlation_id": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_payload_too_large"
+                    },
+                    "code": {
+                      "const": "platform_payload_too_large"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem415": {
+        "description": "Safe ingress error. No owner result, release or replay.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 415
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "correlation_id": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_unsupported_media_type"
+                    },
+                    "code": {
+                      "const": "platform_unsupported_media_type"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem429": {
+        "description": "Safe ingress error. No owner result, release or replay.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          },
+          "Retry-After": {
+            "required": true,
+            "description": "Seconds to wait.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 429
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "correlation_id": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_rate_limited"
+                    },
+                    "code": {
+                      "const": "platform_rate_limited"
+                    },
+                    "retryable": {
+                      "const": true
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem500": {
+        "description": "Safe ingress error. No owner result, release or replay.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 500
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "correlation_id": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_internal_error"
+                    },
+                    "code": {
+                      "const": "platform_internal_error"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem503": {
+        "description": "Safe ingress error. No owner result, release or replay.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 503
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "correlation_id": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_dependency_unavailable"
+                    },
+                    "code": {
+                      "const": "platform_dependency_unavailable"
+                    },
+                    "retryable": {
+                      "const": true
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Problem401": {
+        "description": "Safe ingress error. No owner result, release or replay.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "description": "Forbid storage.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": 401
+                    },
+                    "detail": false,
+                    "errors": false,
+                    "correlation_id": false,
+                    "type": {
+                      "const": "urn:opencomerix:problem:platform_workload_invalid"
+                    },
+                    "code": {
+                      "const": "platform_workload_invalid"
+                    },
+                    "retryable": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-policy-file": "../../../../sales/http/shared/v1/sale-follow-up-policy-v1.json",
+  "x-error-catalog": "../../../../common/errors/v13/error-catalog-v13.json"
+}

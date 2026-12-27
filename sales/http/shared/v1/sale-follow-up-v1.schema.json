@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/sales/http/shared/v1/sale-follow-up-v1.schema.json",
+  "title": "Personal electronic sale references, canonical routing and explicit receipt",
+  "$defs": {
+    "Origin": {
+      "$ref": "../v8/sales-recovery-v8.schema.json#/$defs/Operation/properties/origin"
+    },
+    "Scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "pos_id"
+      ],
+      "properties": {
+        "branch_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "pos_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "Cursor": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{32,4096}$",
+      "maxLength": 4096
+    },
+    "Limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "Terminal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commercial_version",
+            "commercial_state",
+            "fiscal"
+          ],
+          "properties": {
+            "commercial_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "commercial_state": {
+              "const": "rejected"
+            },
+            "fiscal": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commercial_version",
+            "commercial_state",
+            "fiscal"
+          ],
+          "properties": {
+            "commercial_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "commercial_state": {
+              "const": "completed"
+            },
+            "fiscal": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "revision",
+                "state"
+              ],
+              "properties": {
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "state": {
+                  "enum": [
+                    "authorized",
+                    "rejected"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Locator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "origin"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        }
+      }
+    },
+    "Page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/Locator"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Acknowledgement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "terminal"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        },
+        "terminal": {
+          "$ref": "#/$defs/Terminal"
+        }
+      }
+    },
+    "Receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "origin",
+        "terminal",
+        "seen"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        },
+        "terminal": {
+          "$ref": "#/$defs/Terminal"
+        },
+        "seen": {
+          "const": true
+        }
+      }
+    },
+    "Canonical": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "origin",
+            "lookup_id",
+            "operation_id",
+            "method",
+            "path",
+            "limit",
+            "cursor",
+            "public_cursor_sha256"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "#/$defs/Scope"
+            },
+            "origin": {
+              "$ref": "#/$defs/Origin"
+            },
+            "lookup_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "operation_id": {
+              "const": "listOwnSales"
+            },
+            "method": {
+              "const": "GET"
+            },
+            "path": {
+              "const": "/api/v1/sales/electronic/operations"
+            },
+            "limit": {
+              "$ref": "#/$defs/Limit"
+            },
+            "cursor": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/OwnerCursor"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "public_cursor_sha256": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "origin",
+            "lookup_id",
+            "operation_id",
+            "method",
+            "path",
+            "idempotency_key",
+            "terminal"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "#/$defs/Scope"
+            },
+            "origin": {
+              "$ref": "#/$defs/Origin"
+            },
+            "lookup_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "operation_id": {
+              "const": "acknowledgeOwnSale"
+            },
+            "method": {
+              "const": "POST"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/api/v1/sales/electronic/operations/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/acknowledgements$"
+            },
+            "idempotency_key": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "terminal": {
+              "$ref": "#/$defs/Terminal"
+            }
+          }
+        }
+      ]
+    },
+    "OwnerCursor": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{32,1024}$",
+      "maxLength": 1024
+    },
+    "OwnerPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/Locator"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OwnerCursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
