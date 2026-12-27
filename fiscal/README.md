@@ -96,7 +96,7 @@ La [admisión](../scripts/fiscal/assignment-authority-admission-v1.mjs) comprueb
 
 ## H5 · Problemas comprometidos y seguimiento personal
 
-Fuente A candidata de F2-04F sobre UF. Las dieciséis intenciones del registro no habilitan consumo. Requieren la admisión de A en una hija directa y la CI completa de la entrega conjunta. No activan perfiles, credenciales, destinos externos ni emisión. Cada invocación usa un protocolo completo. Se conservan los lectores y exportaciones anteriores.
+F2-04F sobre UF. Las dieciséis raíces de la fuente A requieren admisión en una hija directa y CI completa de la entrega conjunta antes del consumo. No activan perfiles, credenciales, destinos externos ni emisión. Cada invocación usa un protocolo completo. Se conservan los lectores y exportaciones anteriores.
 
 | Propietario y frontera | Contratos y alcance |
 | --- | --- |
@@ -106,3 +106,9 @@ Fuente A candidata de F2-04F sobre UF. Las dieciséis intenciones del registro n
 | Sales → Gateway → Web POS | [Seguimiento personal](../sales/http/public/v1/sale-follow-up-v1.yaml), [espejo privado](../sales/http/private/v1/sale-follow-up-delegated-v1.yaml), [mensajes](../sales/http/shared/v1/sale-follow-up-v1.schema.json) y [política de autorización, cursores y conservación](../sales/http/shared/v1/sale-follow-up-policy-v1.json). Listar referencias desde la aceptación. «Marcar como visto» solo por POST explícito sobre la versión terminal propia corroborada. Exigir permiso fiscal por separado. |
 
 Los [vectores](../scripts/fiscal/follow-up-vectors-v1.mjs) y [pruebas externas](../test/sales/follow-up-v1.test.mjs) cubren perfiles sintéticos, integridad de intercambio, límites, versiones y retiro de autoridad. [Preparación](../scripts/fiscal/follow-up-check-v1.mjs) comprueba tipos, lint y bundle OpenAPI antes de [Sourcemeta](../scripts/fiscal/validate-follow-up-v1.sh). El ensayo local de JWE usa material efímero en memoria. Corresponde a cada servicio acreditar su autorización efectiva, transacciones y exclusión entre réplicas. La conexión de extremo a extremo y el navegador requieren el banco de H5.
+
+### Verificación conjunta de H5
+
+La [admisión](../scripts/fiscal/follow-up-admission-v1.mjs) verifica la fuente `4be32bbba0e7b4942121428695af5d9636de6aa2`, las 65 operaciones y 32 correspondencias de URI. Ejecutar `node scripts/fiscal/follow-up-admission-v1.mjs` con A en HEAD y el candidato B fuera del índice. La comprobación conjunta reúne 134 archivos y contrasta 159 lecturas actuales y 146 de fuente. Las [pruebas](../test/sales/follow-up-admission-v1.test.mjs) cubren procedencia, índices, preservación de consumidores, vistas históricas y controles técnicos obligatorios.
+
+El resultado local acredita el candidato. En CI se exige la historia completa con `--revision "$GITHUB_SHA"` de la revisión final de B. Mantener bloqueado el consumo hasta comprobar esa revisión exacta en `dev` con CI completa y `sales_only=false`.

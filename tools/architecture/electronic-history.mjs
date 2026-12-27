@@ -133,10 +133,24 @@ const followUpSource=Object.freeze({
   "sales/http/public/v1/sale-follow-up-v1.yaml": "42634d8bc550f44fdf75006d9b8a4f8138da341ac3c32ab66ebd10218849e880",
   "sales/http/private/v1/sale-follow-up-delegated-v1.yaml": "5c050f94e68e8169c587dceed7d722091636ef06f044e14416203fe991ad0797"
 });
+const followUpAdmitted=Object.freeze({
+  "registry/contracts.json": "2656fb108e30eafaa7932abb4d8caab7d8490c0b7ed1a4587f1fdae61445061b",
+  "fiscal/index.json": "622533ad4fc390c3ebf2091abd0d893587890e0b438a9cc3d6543b9d9cd3f54b",
+  "identity/index.json": "e6367156273eff951667d01565ee67e1b41260a6a2a20e27d454733e229e2eac",
+  "sales/index.json": "4050e6958cea3db9b8f0c051640e731dee2f81e82b8d9e88824e29cf8edf51e2",
+  ".github/workflows/ci.yml": "4389a3228743ab3a98225f116a06295c5fcd3eb77ed0114d68e6cf8a0bcb78df",
+  "fiscal/README.md": "d4e2fcf62a7d3ec5f92e2944f016df1f5c9eae2efe718decf693db1209b7bb63"
+});
+export const followUpHash=followUpAdmitted[registry];
+export function checkFollowUpMetadata(path,bytes){
+  if(Object.hasOwn(followUpAdmitted,path))assert.equal(digest(bytes),followUpAdmitted[path],'FOLLOW_UP_METADATA:'+path);
+  return bytes;
+}
 export const followUpPaths=Object.freeze(Object.keys(followUpSource).filter(path=>!metadata.has(path)));
 export function beforeFollowUp(path,bytes,options){
   if(!metadata.has(path)||!Object.hasOwn(followUpSource,path))return bytes;
-  return digest(bytes,options)===followUpSource[path]?uf(path):bytes;
+  const actual=digest(bytes,options);
+  return actual===followUpSource[path]||actual===followUpAdmitted[path]?uf(path):bytes;
 }
 export const assignmentHash=ufAdmitted[registry];
 export function checkAssignmentMetadata(path,bytes){
@@ -174,9 +188,10 @@ export function beforeElectronic(path,bytes,options){
 
 export function electronicScope(bytes,read,options){
   const current=digest(bytes,options);
-  const h5=current===followUpSource[registry];
+  const h5=current===followUpSource[registry]||current===followUpHash;
   const uf=current===ufSource[registry]||current===assignmentHash;
-  const revision=h5?{...admitted,...ufSource,...ufAdmitted,...followUpSource}:uf?{...admitted,...ufSource,...(current===assignmentHash?ufAdmitted:{})}
+  const revision=h5?{...admitted,...ufSource,...ufAdmitted,...followUpSource,...(current===followUpHash?followUpAdmitted:{})}
+    :uf?{...admitted,...ufSource,...(current===assignmentHash?ufAdmitted:{})}
     :current===source[registry]?source:admitted;
   const paths=h5?[...electronicPaths,...authorityPaths,...followUpPaths]:uf?[...electronicPaths,...authorityPaths]:electronicPaths;
   if(digest(bytes,options)!==revision[registry])return {registry:bytes,read,paths:[]};

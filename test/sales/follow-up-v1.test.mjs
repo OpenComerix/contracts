@@ -15,7 +15,7 @@ import {environments,fiscal,follow,policy,preparation,profiles,suites} from '../
 import {authorizeOrigin,disclosed,open,seal,verifyTracking} from '../../scripts/fiscal/follow-up-exchange-v1.mjs';
 
 const raw=worktreeReader(process.cwd());
-const source=raw;
+const source=createGitReader()(process.cwd(),'4be32bbba0e7b4942121428695af5d9636de6aa2');
 const prior=createGitReader()(process.cwd(),base);
 const docs=new Map();
 const read=path=>{if(!docs.has(path))docs.set(path,JSON.parse(source(path)));return docs.get(path);};
