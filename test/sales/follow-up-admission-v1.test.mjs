@@ -4,7 +4,7 @@ import {parse} from 'yaml';
 import {createGitReader} from '../../tools/architecture/git-source.mjs';
 import {worktreeReader} from '../../tools/architecture/graph.mjs';
 import {sha256} from '../../tools/architecture/consumer-gate.mjs';
-import {beforeFollowUp,electronicScope,authorityPaths,electronicPaths,followUpPaths,followUpHash,
+import {beforeIngress,beforeFollowUp,electronicScope,authorityPaths,electronicPaths,followUpPaths,followUpHash,
   checkFollowUpMetadata} from '../../tools/architecture/electronic-history.mjs';
 import {base,dependencies,domains,files,helpers,map,native,prepare,registry,roots,semanticPaths,
   sourceTest,types,workflow} from '../../scripts/fiscal/follow-up-source-v1.mjs';
@@ -12,7 +12,8 @@ import {sourceCommit,expectedMetadata,checkInitial,revisionArgument,verifyAdmiss
   from '../../scripts/fiscal/follow-up-admission-v1.mjs';
 
 const git=createGitReader(),prior=git(process.cwd(),base),source=git(process.cwd(),sourceCommit);
-const raw=worktreeReader(process.cwd());
+const live=worktreeReader(process.cwd());
+const raw=path=>beforeIngress(path,live(path));
 const metadata=[registry,...domains.map(d=>d+'/index.json'),workflow,map];
 const verifier='scripts/fiscal/follow-up-admission-v1.mjs';
 const encode=v=>Buffer.from(JSON.stringify(v,null,2)+'\n');

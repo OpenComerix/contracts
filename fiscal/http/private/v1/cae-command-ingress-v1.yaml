@@ -1,0 +1,919 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Private CAE Command ingress",
+    "version": "1.0.0",
+    "description": "Private durable delivery. No public route, polling, activation or authority to issue.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "contact": {
+      "name": "OpenComerix"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://fiscal-arca.internal.example/api/v1",
+      "description": "Illustrative only. Require the exact trusted destination for the environment."
+    }
+  ],
+  "tags": [
+    {
+      "name": "CAE",
+      "description": "Purpose-bound fiscal operations."
+    }
+  ],
+  "security": [
+    {
+      "workload": [],
+      "mutualTLS": []
+    }
+  ],
+  "paths": {
+    "/internal/fiscal/{environment}/cae/commands": {
+      "post": {
+        "tags": [
+          "CAE"
+        ],
+        "operationId": "deliverCaeCommand",
+        "summary": "Record a durable CAE command in fiscal-arca",
+        "description": "Only the matching Identity v20 workload and verified mTLS peer may deliver. Require one value for each header and no query. The unchanged message is the body, up to 131072 bytes. Persist receipt and work atomically before returning. Revalidate authority for replay. Apply fiscal.cae-policy.v5.",
+        "x-workload-profiles": [
+          {
+            "clientId": "sales-pos.cae-v5.homologation.deliver-cae-command.sales-pos",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-v5.homologation.deliver-cae-command.sales-pos",
+            "operationId": "deliverCaeCommand",
+            "purpose": "deliverCaeCommand",
+            "environment": "homologation",
+            "profile": "CAE_HOMOLOGATION"
+          },
+          {
+            "clientId": "sales-pos.cae-v5.production.deliver-cae-command.sales-pos",
+            "caller": "sales-pos",
+            "audience": "fiscal-arca.cae-v5.production.deliver-cae-command.sales-pos",
+            "operationId": "deliverCaeCommand",
+            "purpose": "deliverCaeCommand",
+            "environment": "production",
+            "profile": "CAE_PRODUCTION"
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environment",
+            "required": true,
+            "schema": {
+              "enum": [
+                "homologation",
+                "production"
+              ]
+            },
+            "description": "Exact fiscal destination. Match the immutable origin for reads."
+          },
+          {
+            "in": "header",
+            "name": "X-OC-Challenge",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "description": "Single invocation, fresh unpredictable UUIDv7. Never reuse across retries."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "description": "Original command_id.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-OC-Message-SHA256",
+            "required": true,
+            "description": "SHA-256 of UTF-8 JCS over the validated envelope excluding only payload.delivery_hint.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../../../events/v4/cae-flow-v4.consumer.schema.json#/$defs/Command"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Durable receipt from fiscal-arca after commit, never a fiscal result or final acknowledgement.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-OC-Challenge": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "description": "Matching request challenge after verification."
+              },
+              "Idempotency-Replayed": {
+                "required": true,
+                "description": "False at durable receipt. True only on a verified exact redelivery.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../../shared/v1/cae-ingress-v1.schema.json#/$defs/CommandReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "fiscal_invalid_request"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:fiscal_invalid_request"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Service authentication required.",
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 401
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "platform_workload_invalid"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_invalid"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 403
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "platform_workload_forbidden"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_workload_forbidden"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "fiscal_not_found"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:fiscal_not_found"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 406
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "platform_not_acceptable"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_not_acceptable"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "fiscal_idempotency_key_reused"
+                            },
+                            "type": {
+                              "const": "urn:opencomerix:problem:fiscal_idempotency_key_reused"
+                            },
+                            "retryable": {
+                              "const": false
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "type",
+                            "retryable"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "fiscal_idempotency_request_in_progress"
+                            },
+                            "type": {
+                              "const": "urn:opencomerix:problem:fiscal_idempotency_request_in_progress"
+                            },
+                            "retryable": {
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "type",
+                            "retryable"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "fiscal_conflict"
+                            },
+                            "type": {
+                              "const": "urn:opencomerix:problem:fiscal_conflict"
+                            },
+                            "retryable": {
+                              "const": false
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "type",
+                            "retryable"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 413
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "platform_payload_too_large"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_payload_too_large"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "platform_unsupported_media_type"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_unsupported_media_type"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 422
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "fiscal_ineligible"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:fiscal_ineligible"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 429
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "platform_rate_limited"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_rate_limited"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 500
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "platform_internal_error"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_internal_error"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No receipt. Match the code and retry policy in fiscal.cae-policy.v5.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Forbid storage.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../../../../common/http/shared/v3/problem-details-v3.schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "title": {
+                          "const": "Entrega no confirmada"
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        },
+                        "detail": false,
+                        "errors": false,
+                        "correlation_id": false
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "platform_dependency_unavailable"
+                        },
+                        "type": {
+                          "const": "urn:opencomerix:problem:platform_dependency_unavailable"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workload": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ES256 JWT",
+        "description": "Authenticate a fresh ES256 workload with the exact profile specified on the operation. Check issuer, audience, caller, type, generation, purpose, key and lifetime."
+      },
+      "mutualTLS": {
+        "type": "mutualTLS",
+        "description": "Verify the exact peer and environment against independent trust."
+      }
+    }
+  },
+  "x-policy-file": "../../shared/v5/cae-policy-v5.json"
+}

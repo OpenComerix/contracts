@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.opencomerix.example/fiscal/http/shared/v1/cae-ingress-v1.schema.json",
+  "title": "Durable receipt, separate from local effect and final acknowledgement",
+  "$defs": {
+    "CommandReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_id",
+        "received_at",
+        "state",
+        "producer",
+        "receiver",
+        "purpose",
+        "environment",
+        "profile",
+        "organization_id",
+        "operation_id",
+        "message_id",
+        "message_type",
+        "schema_version",
+        "message_sha256"
+      ],
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "state": {
+          "const": "received"
+        },
+        "producer": {
+          "const": "sales-pos"
+        },
+        "receiver": {
+          "const": "fiscal-arca"
+        },
+        "purpose": {
+          "const": "deliverCaeCommand"
+        },
+        "environment": {
+          "enum": [
+            "homologation",
+            "production"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "CAE_HOMOLOGATION",
+            "CAE_PRODUCTION"
+          ]
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "message_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "message_type": {
+          "enum": [
+            "fiscal.issue-cae.v3"
+          ]
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "message_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "profile": {
+              "const": "CAE_HOMOLOGATION"
+            }
+          },
+          "required": [
+            "environment",
+            "profile"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "profile": {
+              "const": "CAE_PRODUCTION"
+            }
+          },
+          "required": [
+            "environment",
+            "profile"
+          ]
+        }
+      ]
+    },
+    "NoticeReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_id",
+        "received_at",
+        "state",
+        "producer",
+        "receiver",
+        "purpose",
+        "environment",
+        "profile",
+        "organization_id",
+        "operation_id",
+        "message_id",
+        "message_type",
+        "schema_version",
+        "message_sha256"
+      ],
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "state": {
+          "const": "received"
+        },
+        "producer": {
+          "const": "fiscal-arca"
+        },
+        "receiver": {
+          "const": "sales-pos"
+        },
+        "purpose": {
+          "const": "deliverCaeNotice"
+        },
+        "environment": {
+          "enum": [
+            "homologation",
+            "production"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "CAE_HOMOLOGATION",
+            "CAE_PRODUCTION"
+          ]
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "message_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "message_type": {
+          "enum": [
+            "fiscal.document.authorized.v4",
+            "fiscal.document.rejected.v4"
+          ]
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "message_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "environment": {
+              "const": "homologation"
+            },
+            "profile": {
+              "const": "CAE_HOMOLOGATION"
+            }
+          },
+          "required": [
+            "environment",
+            "profile"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "environment": {
+              "const": "production"
+            },
+            "profile": {
+              "const": "CAE_PRODUCTION"
+            }
+          },
+          "required": [
+            "environment",
+            "profile"
+          ]
+        }
+      ]
+    }
+  }
+}

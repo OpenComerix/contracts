@@ -141,8 +141,32 @@ const followUpAdmitted=Object.freeze({
   ".github/workflows/ci.yml": "4389a3228743ab3a98225f116a06295c5fcd3eb77ed0114d68e6cf8a0bcb78df",
   "fiscal/README.md": "d4e2fcf62a7d3ec5f92e2944f016df1f5c9eae2efe718decf693db1209b7bb63"
 });
+const h5Source=createGitReader()(fileURLToPath(new URL('../../',import.meta.url)),
+  'f65ba74f0b765e10727fe8bfc15101fc4642ac16');
+const ingressSource=Object.freeze({
+  "registry/contracts.json": "f407f3863340b923690d11ac36d24ea9986d28a7576758a65933bbc88f907a48",
+  "fiscal/index.json": "3c1ac733d933ae84fa5dfa355b62551a73ef920426c0908485caa713b5a3ec85",
+  "identity/index.json": "6e1d97730909147ddac1ef08196bf5ba4a6f283f2fa65bd9d5ec6d9c50e060d7",
+  "sales/index.json": "cfb7ff1bfa3922ff28754c2bba9203a4b0f115ba4395a0a4a52c81531d7cf5d1",
+  ".github/workflows/ci.yml": "2db8d869b333a99f6e2b945fa43dcee5f9f07b85b6cfe1677ca148bb908386f6",
+  "fiscal/README.md": "b67677808f22d64660556aa4e466096b0033bfd49622e7d0d434ce0e21e0c510",
+  "fiscal/events/v5/cae-flow-v5.asyncapi.yaml": "54fb8d754f8f16b95fb43eef2bad4acc4eedb4c9fed73e8b31c265b0611f282b",
+  "fiscal/http/shared/v5/cae-policy-v5.json": "cfc1aa686ab2036238c7fdc7ea0da286a36ae226289ae7ef2e711b6452975c23",
+  "fiscal/http/shared/v1/cae-ingress-v1.schema.json": "5b762d43a3098c2a197b63d66c33bf8bfa3c89f949c66ed94e651887f4b097c7",
+  "fiscal/http/private/v1/cae-command-ingress-v1.yaml": "e915eb0f1cd527c5aae8d3f61d30d9def8b1aed69de94f3834a362efdd47cf66",
+  "sales/http/private/v1/cae-notice-ingress-v1.yaml": "5a1d8909ebf1a34dcaf0637923c87fb089eba82a8e0b1d5c0ebf5e80f02c2d84",
+  "identity/http/shared/v20/electronic-workload-v20.schema.json": "788e51ed6c14d1e15e02afbd527738b97fa3e9ab4dbab2d774365420d866c052",
+  "identity/http/private/v20/identity-internal-auth-v20.yaml": "07ce8953bb01de8f59a81ed377ef2e0ef66345e5359808077457ab5da119f689"
+});
+export const ingressPaths=Object.freeze(Object.keys(ingressSource).filter(path=>!metadata.has(path)));
+export function beforeIngress(path,bytes,options){
+  if(!metadata.has(path)||!Object.hasOwn(ingressSource,path))return bytes;
+  return digest(bytes,options)===ingressSource[path]?h5Source(path):bytes;
+}
+
 export const followUpHash=followUpAdmitted[registry];
 export function checkFollowUpMetadata(path,bytes){
+  bytes=beforeIngress(path,bytes);
   if(Object.hasOwn(followUpAdmitted,path))assert.equal(digest(bytes),followUpAdmitted[path],'FOLLOW_UP_METADATA:'+path);
   return bytes;
 }
@@ -150,7 +174,7 @@ export const followUpPaths=Object.freeze(Object.keys(followUpSource).filter(path
 export function beforeFollowUp(path,bytes,options){
   if(!metadata.has(path)||!Object.hasOwn(followUpSource,path))return bytes;
   const actual=digest(bytes,options);
-  return actual===followUpSource[path]||actual===followUpAdmitted[path]?uf(path):bytes;
+  return actual===ingressSource[path]||actual===followUpSource[path]||actual===followUpAdmitted[path]?uf(path):bytes;
 }
 export const assignmentHash=ufAdmitted[registry];
 export function checkAssignmentMetadata(path,bytes){
@@ -188,12 +212,15 @@ export function beforeElectronic(path,bytes,options){
 
 export function electronicScope(bytes,read,options){
   const current=digest(bytes,options);
+  const ingress=current===ingressSource[registry];
   const h5=current===followUpSource[registry]||current===followUpHash;
   const uf=current===ufSource[registry]||current===assignmentHash;
-  const revision=h5?{...admitted,...ufSource,...ufAdmitted,...followUpSource,...(current===followUpHash?followUpAdmitted:{})}
+  const revision=ingress?{...admitted,...ufSource,...ufAdmitted,...followUpSource,...followUpAdmitted,...ingressSource}
+    :h5?{...admitted,...ufSource,...ufAdmitted,...followUpSource,...(current===followUpHash?followUpAdmitted:{})}
     :uf?{...admitted,...ufSource,...(current===assignmentHash?ufAdmitted:{})}
     :current===source[registry]?source:admitted;
-  const paths=h5?[...electronicPaths,...authorityPaths,...followUpPaths]:uf?[...electronicPaths,...authorityPaths]:electronicPaths;
+  const paths=ingress?[...electronicPaths,...authorityPaths,...followUpPaths,...ingressPaths]
+    :h5?[...electronicPaths,...authorityPaths,...followUpPaths]:uf?[...electronicPaths,...authorityPaths]:electronicPaths;
   if(digest(bytes,options)!==revision[registry])return {registry:bytes,read,paths:[]};
   const snapshot=new Map();
   for(const path of paths){

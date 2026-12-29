@@ -1,4 +1,4 @@
-import {beforeFollowUp,beforeAssignmentAuthority,beforeElectronic} from '../../tools/architecture/electronic-history.mjs';
+import {beforeIngress,beforeFollowUp,beforeAssignmentAuthority,beforeElectronic} from '../../tools/architecture/electronic-history.mjs';
 import {beforeHomologation} from '../../tools/architecture/homologation-history.mjs';
 import {beforeDiscount} from '../../tools/architecture/manual-discount-history.mjs';
 import {beforeCae} from '../../tools/architecture/cae-history.mjs';
@@ -291,6 +291,7 @@ test('new historical projection accepts exact source bytes and only local Window
     [file => beforeElectronic(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:HOMOLOGATION:'],
     [file => beforeAssignmentAuthority(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:ELECTRONIC:'],
     [file => beforeFollowUp(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:ELECTRONIC:'],
+    [file => beforeIngress(file, read(file), {local:true}), 'TAX_PROFILE_SOURCE_DRIFT:ELECTRONIC:'],
     [read, 'TAX_PROFILE_SOURCE_DRIFT:ELECTRONIC:'],
   ]) {
     assert.throws(() => includeCashPreparationPaths(new Set(), reader(registryPath),

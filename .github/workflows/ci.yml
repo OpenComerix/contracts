@@ -1028,6 +1028,7 @@ jobs:
           node scripts/fiscal/assignment-authority-admission-v1.mjs --revision "$GITHUB_SHA"
           node scripts/fiscal/follow-up-check-v1.mjs .ci-artifacts/sales-v2-follow-up-ci
           node scripts/fiscal/follow-up-admission-v1.mjs --revision "$GITHUB_SHA"
+          node scripts/fiscal/cae-ingress-check-v1.mjs .ci-artifacts/sales-v2-cae-ingress-ci
           node scripts/sales/identity-delivery-admission-v1.mjs --revision "$GITHUB_SHA"
           node scripts/sales/checkout-context-admission-v1.mjs --revision "$GITHUB_SHA"
           node scripts/sales/preparation-window-admission-v1.mjs --revision "$GITHUB_SHA"
@@ -1112,6 +1113,8 @@ jobs:
         run: docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh -v "$PWD:/workspace:ro" -w /workspace ghcr.io/sourcemeta/jsonschema:v16.10.0 -ec 'sh scripts/fiscal/validate-assignment-authority-v1.sh .ci-artifacts/sales-v2-assignment-authority-ci'
       - name: Validate exact disclosure and personal sale follow-up
         run: docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh -v "$PWD:/workspace:ro" -w /workspace ghcr.io/sourcemeta/jsonschema:v16.10.0 -ec 'sh scripts/fiscal/validate-follow-up-v1.sh .ci-artifacts/sales-v2-follow-up-ci'
+      - name: Validate private delivery of CAE commands and notices
+        run: docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh -v "$PWD:/workspace:ro" -w /workspace ghcr.io/sourcemeta/jsonschema:v16.10.0 -ec 'sh scripts/fiscal/validate-cae-ingress-v1.sh .ci-artifacts/sales-v2-cae-ingress-ci'
   validate_sale_flow_integration:
     name: validate:sale-flow-integration
     needs: [validation_scope]

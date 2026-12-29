@@ -1,0 +1,92 @@
+{
+  "version": 5,
+  "profiles": {
+    "homologation": "CAE_HOMOLOGATION",
+    "production": "CAE_PRODUCTION"
+  },
+  "activation": false,
+  "production_enrollment": false,
+  "runtime_demonstrated": false,
+  "external_authority": false,
+  "inherits": [
+    "fiscal.cae-policy.v3",
+    "fiscal.cae-policy.v4",
+    "sales.resolved-sale.policy.v8"
+  ],
+  "transport": {
+    "flow": "fiscal.cae-flow.v5",
+    "authentication": "identity.internal-auth.v20",
+    "command": "deliverCaeCommand",
+    "notice": "deliverCaeNotice",
+    "receipt": "fiscal.cae-ingress.schema.v1",
+    "confirmation": "local_effect_and_inbox",
+    "polling": false,
+    "long_polling": false,
+    "fallback_transport": false,
+    "double_publication": false
+  },
+  "limits": {
+    "message_utf8_bytes": 131072,
+    "json_utf8_bytes": 1048576,
+    "workload_seconds": 300,
+    "private_ms": 3000,
+    "authority_call_ms": 1000,
+    "authority_ms": 2000,
+    "lock_ms": 1000,
+    "technical_attempts": 5,
+    "window_seconds": 900,
+    "notice_publications": 5,
+    "notice_window_seconds": 900,
+    "max_receives": 5,
+    "sales_lookups": 5,
+    "backup_after_ms": 2000,
+    "initial_backoff_ms": 1000,
+    "local_backoff_cap_ms": 30000
+  },
+  "scope": [
+    "Solo sustituir en la selección explícita de v5 el transporte de fiscal.issue-cae.v3 y los dos avisos terminales fiscal.document.authorized.v4 y fiscal.document.rejected.v4, todos con schema_version 1. Aplicar ADR-019 §6 y ADR-038 §7. Conservar los demás canales y políticas, incluidos laboratorio, consulta privada v3, versiones históricas y permisos humanos.",
+    "Verificar ambos receptores antes de habilitar por ambiente. Fijar al confirmar la obligación un solo transporte para ambos sentidos y conservarlo hasta resolver y drenar. Sin migración implícita, publicación paralela, fallback ni cambio por POS o por error. Al revertir, suspender nuevas altas del transporte, preservar originales, pendientes e incertidumbres y conciliar en origen."
+  ],
+  "authentication": [
+    "HTTPS privado con mTLS hasta el destino exacto de confianza independiente. Verificar en ambos extremos los pares, servicio y ambiente, también al solicitar el token. Solo Identity deriva la tupla cerrada de x-cae-ingress-workloads-v20 del cliente Basic verificado. Credencial y generación distintas por sentido y ambiente. OAuth y JWKS conservan el protocolo anterior. Sin redirección, proxy público, sesión humana, ID-04, delegación, caché de token ni autoridad de consulta, reserva, marca o emisión.",
+    "Comprobar JWT de servicio ES256, firma, emisor, kid activo, type, caller, audiencia única, propósito, ambiente, perfil, generación confirmada vigente, iat <= ahora < exp y 0 < exp - iat <= 300. Revalidar retiro y tiempos al emitir, despachar, recibir, tras esperas, antes del commit y antes de liberar o aceptar la respuesta. Denegar ante duda o retroceso de reloj. Descontar desde antes de colas y OAuth en reloj monotónico, limitado por expires_in, expiración verificada, plazos del paso y de cada llamada. Ningún reintento amplía la vigencia.",
+    "Prueba de invocación de un uso en la conexión mTLS verificada. Ligar el jti fresco a la solicitud, cliente y generación autorizados y al X-OC-Challenge UUIDv7 nuevo e impredecible, distinto del jti. Consumir independientemente cada jti y cada desafío una vez entre réplicas, incluso al rechazar después o repetir la entrega. Exigir el mismo canal y el eco exacto y único del desafío en 200. No reutilizar pruebas ni aceptar un recibo tardío, de otra invocación o sin autoridad. Cada nuevo intento exige nuevo token y desafío."
+  ],
+  "message": [
+    "POST sin query a la ruta privada exacta de su ambiente. application/json UTF-8 sin compresión. Rechazar cabeceras repetidas, claves duplicadas, identificadores no canónicos, campos o pares críticos desconocidos y exceso de bytes antes de calcular huellas. Productores estrictos según AsyncAPI. En recepción validar solo Command o Authorized y Rejected según la ruta en fiscal.cae-flow.consumer.v4. No admitir Result ni otro sobre.",
+    "Idempotency-Key es command_id o event_id. X-OC-Message-SHA256 y message_sha256 son SHA-256 hexadecimal minúsculo de UTF-8 JCS RFC 8785 del sobre validado completo, retirando exclusivamente payload.delivery_hint opcional live o replay. Comparar en tiempo constante. Conservar el original serializado. No reconstruirlo desde datos mutables. Distinguir esta huella de intent_sha256, result_sha256 y original_sha256.",
+    "Verificar productor y destino contra el par autenticado, propósito, ruta, ambiente y perfil contra la clave de origen. Comprobar organización, operación, venta, paso, intento, revisión, fechas, correlación y causa contra el registro durable de cada dueño. El comando referencia el evento de cierre, correlation_id identifica el proceso y deadline_at conserva el límite original. El aviso referencia result_id y la operación, revisión, transición, instante, resultado y huella terminales. La revisión comercial y la fiscal son independientes. Ni cabeceras, ni hashes, ni avisos autorizan un efecto."
+  ],
+  "receipt": [
+    "El emisor confirma hecho, auditoría, outbox serializado, trabajo y señal en su propia transacción. Despachar inmediatamente después del commit fuera de SQL. El receptor autentica y valida antes de admitir. Usar RLS por organización y separar ambientes. Confirmar atómicamente identidad, mensaje, recepción, trabajo durable, auditoría y señal local en su propio PostgreSQL antes de devolver 200. Un rollback carece de recibo. Nunca esperar emisión, consulta o impresión para responder.",
+    "Deduplicar por consumidor, productor, ambiente, organización, propósito y message_id. Además cercar la obligación original por organización y operación y la identidad del paso y transición contra cambios de identificador, perfil, ambiente o transporte. Comparar ruta, método, versión, identidad y contenido canónico íntegro antes de repetir. Mismo identificador con contenido distinto o contradicción de la obligación se aísla con evidencia y alerta, sin alterar el original, confirmar ni crear trabajo.",
+    "Solo el receptor de la cola emite el recibo. Conservar receipt_id UUIDv7 y received_at UTC de la primera persistencia. Reproducir el mismo cuerpo exacto ante duplicado verificado, incluso tras acuse local, sin nueva recepción de trabajo ni renovación. Idempotency-Replayed es false en la primera entrega y true en replay. Cache-Control no-store en toda respuesta. Cotejar cada campo del recibo con el mensaje de salida, incluida la huella, el destino, el propósito y el origen, y el desafío de esta invocación en la cabecera. Solo un 200 verificado permite marcar la salida publicada bajo generación vigente. No acredita el efecto ni autoriza emitir, cobrar, imprimir o cerrar la obligación.",
+    "Ante pérdida de respuesta, desconexión o commit incierto, recuperar la misma salida con su identidad y contenido exactos dentro del saldo permitido. Una reentrega HTTP es un intento de publicación, no una recepción de trabajador, una consulta ni otro intento lógico. Un recibo perdido no rehabilita un paso cerrado. Cuando ya existe resultado terminal verificado no volver a despachar el comando."
+  ],
+  "problems": [
+    "Aplicar Problem Details v3 y los códigos de cada OpenAPI. Exigir type correspondiente al code, instance urn:uuid:<trace_id>, sin detalles privados, eco, recibo ni indicador de replay en errores. Rechazar estructura con 400, autenticación inválida con 401, perfil prohibido con 403, recurso ajeno oculto con 404, representación imposible con 406, exceso con 413, medio no admitido con 415 y semántica inválida con 422. Ningún error prueba ausencia de efecto o rechazo fiscal.",
+    "409 de clave reutilizada para contenido cambiado y de conflicto de operación para otra contradicción. Solo el 409 en curso tras espera acotada admite reintento. 429 exige Retry-After y 503 lo conserva si se conoce. Respetar todo Retry-After válido incluso si excede el tope local. No fijar 500, 503 ni fallo de transporte como resultado. Ante error no reintentable, incumplimiento de protocolo o retiro, detener el intento y conservar evidencia para resolución autorizada. No degradar credenciales."
+  ],
+  "effects": [
+    "Solo el consumidor local confirma definitivamente su entrada después de commit de efecto, inbox, auditoría y trabajo posterior en una misma transacción o de demostrar el mismo efecto e inbox ya confirmados. Registrar acuse durable local ligado al recibo y efecto comprobados. Tras caída en ese intervalo verificar ambos sin repetir efecto. Sin callback, tercer canal ni acuse por simple recepción, espera, cuarentena o vencimiento.",
+    "En Fiscal el efecto del comando registra una sola vez la obligación y su trabajo de emisión verificable, distinto de la entrada de transporte y de la autorización fiscal. Conservar getCaeIntention y ambos authorizeCaeStep de reserva y marca con pruebas independientes antes del efecto correspondiente. Después de una posible transmisión bloquear la serie, consultar únicamente la misma identidad y nunca volver a emitir. Resultado, evidencia, auditoría, documento solo si autorizado y salida de aviso son atómicos.",
+    "En Sales el efecto del aviso incorpora el resultado terminal corroborado. Con un terminal ya verificado, cotejar íntegramente el aviso con la evidencia durable y registrar el inbox y vínculo al efecto existente sin nueva consulta ni segunda aplicación. Sin aviso, aplicar la recuperación autorizada sin inventar evento, inbox o acuse. Aislar regresiones, huecos sin resolver, repeticiones cambiadas y contradicciones antes de confirmar. Conservar venta, obligaciones, stock y cobro."
+  ],
+  "recovery": [
+    "Una recepción cuenta al reclamar trabajo de entrada para procesamiento, nunca al almacenar, reentregar por HTTP o despertar una espera programada. Separar cinco recepciones máximas por entrada antes de cuarentena de los intentos técnicos, consultas y publicaciones. No gastar una recepción adicional al reanudar el mismo trabajo aplazado. Usar exclusión, propietario, lease vencible y generación para cercar réplicas. Registrar cada observación independiente, incluso tardía. El titular desplazado solo aporta evidencia.",
+    "Sales comprueba al seleccionar y bajo bloqueo antes de reclamar red que la generación durable de despacho del comando sea positiva. Sin primer intento, conservar las cinco consultas y el deadline_at original aunque pasen dos segundos. Aislar un aviso electrónico en generación cero sin consultar ni confirmar. Tras el primer reclamo, una entrega incierta sin recibo permite recuperación. El productor y el lector se excluyen entre sí por operación y revisión mientras cualquiera conserve un lease activo. Recalcular al liberar o vencer el lease sin perder el aviso.",
+    "Sales conserva un aviso temprano durable aunque haya una consulta en curso o el resultado sea pending o unknown. Recalcular al confirmar la transición y reanudar al primer vencimiento permitido. Sin terminal corroborado usar getCaeResult v3 con autoridad vigente del origen exacto. Una consulta en curso por operación y revisión y cinco consultas automáticas como máximo compartidas entre aviso y respaldo hasta el deadline_at original de quince minutos. Ausente el aviso, iniciar respaldo desde los dos segundos del paso y respetar next_check_at. El aviso puede adelantar solo esa agenda ordinaria, nunca el mínimo local, Retry-After ni el mínimo del proveedor.",
+    "Marcar el despacho de cada consulta antes de la red. Si falta su observación independiente de la misma operación, revisión y generación, bloquear toda nueva consulta, incluso por aviso o tras vencer el lease. Una observación tardía se conserva aunque falle el cierre. Respetar desde su registro el tiempo de espera observado y los demás mínimos antes de reanudar con el saldo disponible. Una observación ajena o de otra generación no habilita el relevo. Sin evidencia al vencimiento original, incluso si nunca se despachó el comando, escalar a requires_attention sin renovar el plazo ni volver a consultar automáticamente.",
+    "Mantener los cinco intentos técnicos de Fiscal en los quince minutos originales incluido lo gastado, el límite de despacho del comando en el paso original y, para publicar el aviso, cinco intentos en quince minutos desde su registro en el outbox fiscal. Espera exponencial desde un segundo con jitter y tope local de treinta segundos. Ninguna espera prorroga el vencimiento. Al agotar saldo o plazo conservar pendientes y avisos tardíos para intervención sin aceptarlos como resultado ni reiniciar automáticamente. Registrar y alertar una vez por transición.",
+    "Aislar de inmediato entradas inválidas y versiones no soportadas. Mantener cuarentena durable, alertas de edad, fallos, duplicados y profundidad, historial y replay restringido con permiso, MFA, vista previa, filtro, motivo, rate limit, compatibilidad y auditoría. Preservar identidad y contenido. Un nuevo fallo vuelve a cuarentena. No editar mensajes, reconstruir desde maestros ni activar un canal anterior."
+  ],
+  "activation_by_event": [
+    "Para despacho, emisión, consulta, publicación, conciliación, inspección y materialización del PDF registrar trabajo y señal local opaca en una misma transacción. La señal solo despierta. Escuchar pasivamente la base propia antes de recuperar pendientes al arrancar, reconectar o relevar una réplica. Recuperar trabajo vencido y leases perdidos sin depender del emisor ni de la sesión humana.",
+    "Usar índice durable de vencimientos con mínimo privilegio y aislamiento por ambiente y RLS por organización. Reclamar de inmediato lo elegible sin barridos por organización. Programar únicamente el próximo vencimiento efectivo, recalcular ante cambios y desarmar al vaciar. Sin trabajo ni vencimientos, cero consultas recurrentes del circuito. Prohibido trasladar el sondeo a otro proceso.",
+    "Sin espera activa, red bajo bloqueo SQL, acceso entre bases, conexión de trabajo retenida ni bloqueo de operaciones independientes. No retener la solicitud comercial hasta la emisión. Conservar separados confirmación comercial, autorización fiscal, entrega e impresión."
+  ],
+  "privacy": [
+    "RESTRICTED. Mensajes de fiabilidad, recibos, acuses e identificadores solo para sus dueños, ambiente y finalidad bajo acceso mínimo y almacenamiento protegido. Mantener replay HTTP siete días, identidad semántica con el hecho y retención técnica ADR-019 de 35 y 90 días. Aplicar obligaciones y holds sin purgar incertidumbres ni hechos por vencimiento técnico.",
+    "Mantener secretos, tokens y desafíos efímeros fuera de persistencia salvo barreras no secretas de repetición. Sin cuerpos, huellas de negocio, credenciales, datos del proveedor, PII ni identificadores de alta cardinalidad en telemetría. Conservar auditoría y correlación protegidas."
+  ]
+}
