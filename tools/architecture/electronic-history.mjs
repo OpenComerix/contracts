@@ -158,10 +158,24 @@ const ingressSource=Object.freeze({
   "identity/http/shared/v20/electronic-workload-v20.schema.json": "788e51ed6c14d1e15e02afbd527738b97fa3e9ab4dbab2d774365420d866c052",
   "identity/http/private/v20/identity-internal-auth-v20.yaml": "07ce8953bb01de8f59a81ed377ef2e0ef66345e5359808077457ab5da119f689"
 });
+const ingressAdmitted=Object.freeze({
+  "registry/contracts.json": "1725f6df0514b0113a3642c063f0fba506f435854f77b9c37da137aa469d0f08",
+  "fiscal/index.json": "983530eb8cd3438e3b60510bedd454138197bc0ae790ec5fd909b69ed127c3c3",
+  "identity/index.json": "7339130a6ad29ff1ca71915f0061dda049559e948da58a9b3e447709307e6cde",
+  "sales/index.json": "b9b6d21574a3c0fd52a95ddf1f0ff2aeeed93796e325cbb759a3194e91015029",
+  ".github/workflows/ci.yml": "f365b618fd449deb93ef154a873f909fd2b41dd26cdd3465eb14b21cf5ccacec",
+  "fiscal/README.md": "c67bf6baba9ee2ee0396f8a5454af5b9c55dc10e5079f0052ec199d85fae987a"
+});
+export const ingressHash=ingressAdmitted[registry];
+export function checkIngressMetadata(path,bytes){
+  if(Object.hasOwn(ingressAdmitted,path))assert.equal(digest(bytes),ingressAdmitted[path],'CAE_INGRESS_METADATA:'+path);
+  return bytes;
+}
 export const ingressPaths=Object.freeze(Object.keys(ingressSource).filter(path=>!metadata.has(path)));
 export function beforeIngress(path,bytes,options){
   if(!metadata.has(path)||!Object.hasOwn(ingressSource,path))return bytes;
-  return digest(bytes,options)===ingressSource[path]?h5Source(path):bytes;
+  const actual=digest(bytes,options);
+  return actual===ingressSource[path]||actual===ingressAdmitted[path]?h5Source(path):bytes;
 }
 
 export const followUpHash=followUpAdmitted[registry];
@@ -174,7 +188,7 @@ export const followUpPaths=Object.freeze(Object.keys(followUpSource).filter(path
 export function beforeFollowUp(path,bytes,options){
   if(!metadata.has(path)||!Object.hasOwn(followUpSource,path))return bytes;
   const actual=digest(bytes,options);
-  return actual===ingressSource[path]||actual===followUpSource[path]||actual===followUpAdmitted[path]?uf(path):bytes;
+  return actual===ingressSource[path]||actual===ingressAdmitted[path]||actual===followUpSource[path]||actual===followUpAdmitted[path]?uf(path):bytes;
 }
 export const assignmentHash=ufAdmitted[registry];
 export function checkAssignmentMetadata(path,bytes){
@@ -212,10 +226,11 @@ export function beforeElectronic(path,bytes,options){
 
 export function electronicScope(bytes,read,options){
   const current=digest(bytes,options);
-  const ingress=current===ingressSource[registry];
+  const ingress=current===ingressSource[registry]||current===ingressHash;
   const h5=current===followUpSource[registry]||current===followUpHash;
   const uf=current===ufSource[registry]||current===assignmentHash;
-  const revision=ingress?{...admitted,...ufSource,...ufAdmitted,...followUpSource,...followUpAdmitted,...ingressSource}
+  const revision=ingress?{...admitted,...ufSource,...ufAdmitted,...followUpSource,...followUpAdmitted,...ingressSource,
+    ...(current===ingressHash?ingressAdmitted:{})}
     :h5?{...admitted,...ufSource,...ufAdmitted,...followUpSource,...(current===followUpHash?followUpAdmitted:{})}
     :uf?{...admitted,...ufSource,...(current===assignmentHash?ufAdmitted:{})}
     :current===source[registry]?source:admitted;

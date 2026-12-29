@@ -12,7 +12,7 @@ import {base,domains,files,helpers,intentions,map,native,prepare,registry,roots,
 import {claims,directions,envelopes,environments,policy,profiles,receipt,suites,terminal} from '../../scripts/fiscal/cae-ingress-vectors-v1.mjs';
 
 const raw=worktreeReader(process.cwd());
-const source=raw;
+const source=createGitReader()(process.cwd(),'055a3a883e8ac7d69de5315b70d3601b40558c8e');
 const prior=createGitReader()(process.cwd(),base);
 const docs=new Map();
 const read=path=>{if(!docs.has(path))docs.set(path,JSON.parse(source(path)));return docs.get(path);};
